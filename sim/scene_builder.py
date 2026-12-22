@@ -31,22 +31,22 @@ def build_mjcf_xml(cargo_mass_kg: float = 30.0) -> str:
 
   <visual>
     <global offwidth="1280" offheight="720"/>
-    <headlight diffuse="0.65 0.65 0.65" ambient="0.32 0.32 0.32" specular="0.2 0.2 0.2"/>
-    <rgba haze="0.12 0.16 0.22 1"/>
+    <headlight diffuse="0.26 0.26 0.26" ambient="0.18 0.18 0.18" specular="0.10 0.10 0.10"/>
+    <rgba haze="0.14 0.18 0.24 1"/>
     <quality shadowsize="2048"/>
   </visual>
 
   <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.88 0.92 0.97" rgb2="0.45 0.56 0.70" width="512" height="512"/>
-    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.82 0.85 0.88" rgb2="0.72 0.76 0.80" width="512" height="512"/>
-    <material name="mat_floor" texture="grid_tex" texrepeat="12 12" reflectance="0.15"/>
-    <material name="mat_steel" rgba="0.76 0.79 0.83 1" metallic="0.85" roughness="0.25"/>
-    <material name="mat_redbox" rgba="0.86 0.22 0.18 1" metallic="0.2" roughness="0.4"/>
-    <material name="mat_alu" rgba="0.68 0.74 0.80 1" metallic="0.7" roughness="0.35"/>
-    <material name="mat_disc" rgba="0.16 0.48 0.78 1" metallic="0.15" roughness="0.45"/>
-    <material name="mat_stand" rgba="0.95 0.55 0.12 0.92" metallic="0.05" roughness="0.5"/>
-    <material name="mat_ugv" rgba="0.22 0.25 0.30 1" metallic="0.3" roughness="0.55"/>
-    <material name="mat_franka_w" rgba="0.94 0.95 0.96 1" metallic="0.1" roughness="0.3"/>
+    <texture type="skybox" builtin="gradient" rgb1="0.72 0.78 0.86" rgb2="0.28 0.36 0.48" width="512" height="512"/>
+    <texture name="grid_tex" type="2d" builtin="checker" rgb1="0.46 0.50 0.56" rgb2="0.37 0.41 0.47" width="512" height="512"/>
+    <material name="mat_floor" texture="grid_tex" texrepeat="12 12" reflectance="0.05"/>
+    <material name="mat_steel" rgba="0.58 0.63 0.69 1" metallic="0.65" roughness="0.32"/>
+    <material name="mat_redbox" rgba="0.86 0.20 0.16 1" metallic="0.15" roughness="0.45"/>
+    <material name="mat_alu" rgba="0.50 0.56 0.63 1" metallic="0.55" roughness="0.38"/>
+    <material name="mat_disc" rgba="0.14 0.44 0.76 1" metallic="0.15" roughness="0.45"/>
+    <material name="mat_stand" rgba="0.92 0.48 0.10 0.95" metallic="0.05" roughness="0.50"/>
+    <material name="mat_ugv" rgba="0.20 0.23 0.28 1" metallic="0.25" roughness="0.55"/>
+    <material name="mat_franka_w" rgba="0.84 0.86 0.89 1" metallic="0.08" roughness="0.38"/>
     <material name="mat_franka_d" rgba="0.18 0.20 0.23 1" metallic="0.2" roughness="0.4"/>
     <material name="mat_finray" rgba="0.12 0.68 0.32 1" metallic="0.05" roughness="0.55"/>
     <material name="mat_cargo" rgba="0.58 0.46 0.32 1" metallic="0.05" roughness="0.75"/>
@@ -73,8 +73,8 @@ def build_mjcf_xml(cargo_mass_kg: float = 30.0) -> str:
   </default>
 
   <worldbody>
-    <light pos="0 -1.5 2.6" dir="0 0.5 -1" directional="true" diffuse="0.8 0.8 0.8"/>
-    <light pos="2.2 -1.2 2.6" dir="0 0.4 -1" directional="true" diffuse="0.55 0.55 0.6"/>
+    <light pos="0 -1.5 2.6" dir="0 0.5 -1" directional="true" diffuse="0.46 0.46 0.46"/>
+    <light pos="2.2 -1.2 2.6" dir="0 0.4 -1" directional="true" diffuse="0.22 0.24 0.28"/>
     <geom name="floor" type="plane" size="6 6 0.1" material="mat_floor"/>
 
     <!-- ==================== DROP-OFF TARGET ZONE (X = +2.20 m, Y = 0.00 m) ==================== -->
