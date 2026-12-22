@@ -124,35 +124,46 @@ def build_mjcf_xml(cargo_mass_kg: float = 30.0) -> str:
           <site name="disc_center_site" pos="0 0 0" size="0.005" rgba="0.1 0.6 1 0.5"/>
           <site name="swivel_bot_site" pos="0 0 -0.095" size="0.005" rgba="0.9 0.8 0.1 0.9"/>
 
-          <!-- COAXIAL PARALLEL-BYPASS MECHANISM (Single composite rope: elastic core inside braided Dyneema sleeve!) -->
-          <body name="hook_swivel_frame" pos="0 0 -0.245">
-            <!-- Free Z-swivel rotation driven physically by the Franka wrist during Phase 2d! -->
-            <joint name="hook_yaw" type="hinge" axis="0 0 1" range="-180 180" damping="0.15"/>
-            <!-- High-preload coaxial retractor (~20 N preload > 8.4 N empty hook weight => ZERO stretch during pendulum swing!
-                 Compact 24 cm load-bearing bypass margin (covers +70mm alt & +-100mm diagonal pull while keeping flight pendulum short & steady!) -->
-            <joint name="bypass_slide_z" type="slide" axis="0 0 1" range="-0.24 0.0" stiffness="55.0" springref="0.36" damping="10.0"/>
-            <joint name="bypass_comp_x" type="slide" axis="1 0 0" range="-0.16 0.16" stiffness="45.0" damping="6.0"/>
-            <joint name="bypass_comp_y" type="slide" axis="0 1 0" range="-0.16 0.16" stiffness="45.0" damping="6.0"/>
+          <!-- COAXIAL PARALLEL-BYPASS MECHANISM (True universal-hinge rope exit + axial coaxial tether + carabiner gimbal!)
+               - Ground diagonal pull (barrel clamped): lower_swing_x/y bends freely while Franka holds hook vertical via carabiner gimbal.
+               - Mid-air heavy lift (barrel free): 300-2000 N tension pulls upper tether, blue barrel, and 24 cm lower tether into ONE STRAIGHT COLLINEAR LINE (zero kink!). -->
+          <body name="lower_tether_pivot" pos="0 0 -0.095">
+            <inertial pos="0 0 0" mass="0.02" diaginertia="1e-5 1e-5 1e-5"/>
+            <joint name="lower_swing_x" type="hinge" axis="0 1 0" range="-55 55" damping="0.8"/>
+            <joint name="lower_swing_y" type="hinge" axis="1 0 0" range="-55 55" damping="0.8"/>
+            <body name="lower_tether_slider" pos="0 0 0">
+              <inertial pos="0 0 0" mass="0.02" diaginertia="1e-5 1e-5 1e-5"/>
+              <!-- High-preload axial coaxial retractor (~20 N preload > 8.4 N empty hook weight => ZERO stretch during sway, compact 24 cm max stop) -->
+              <joint name="bypass_slide_z" type="slide" axis="0 0 1" range="-0.24 0.0" stiffness="55.0" springref="0.36" damping="10.0"/>
+              <!-- Top carabiner gimbal + Z-swivel right at hook_top_site (0,0,0 -> hook bore is -0.156 m below) -->
+              <body name="hook_carabiner_gimbal" pos="0 0 0">
+                <inertial pos="0 0 0" mass="0.02" diaginertia="1e-5 1e-5 1e-5"/>
+                <joint name="hook_yaw" type="hinge" axis="0 0 1" range="-180 180" damping="0.15"/>
+                <joint name="hook_pitch" type="hinge" axis="0 1 0" range="-55 55" damping="0.35"/>
+                <joint name="hook_roll" type="hinge" axis="1 0 0" range="-55 55" damping="0.35"/>
+                <body name="hook_swivel_frame" pos="0 0 -0.156">
+                  <geom name="hook_housing_vis" type="mesh" mesh="m_hook_housing" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
+                  <geom name="hook_redbox_marker" type="box" pos="0 0 0.088" size="0.032 0.0115 0.018" material="mat_redbox" contype="0" conaffinity="0"/>
+                  <geom name="hook_housing_col" type="box" pos="0 0 0.078" size="0.036 0.011 0.042" rgba="0 0 0 0" mass="0.58"/>
+                  <site name="hook_top_site" pos="0 0 0.156" size="0.005" rgba="0.9 0.8 0.1 0.9"/>
+                  <site name="hook_grasp_site" pos="0 0 0.088" size="0.005" rgba="1 0.2 0.1 0.8"/>
+                  <site name="hook_bore_site" pos="0 0 0" size="0.005" rgba="1 0.85 0.1 0.8"/>
 
-            <geom name="hook_housing_vis" type="mesh" mesh="m_hook_housing" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
-            <geom name="hook_redbox_marker" type="box" pos="0 0 0.088" size="0.032 0.0115 0.018" material="mat_redbox" contype="0" conaffinity="0"/>
-            <geom name="hook_housing_col" type="box" pos="0 0 0.078" size="0.036 0.011 0.042" rgba="0 0 0 0" mass="0.58"/>
-            <site name="hook_top_site" pos="0 0 0.156" size="0.005" rgba="0.9 0.8 0.1 0.9"/>
-            <site name="hook_grasp_site" pos="0 0 0.088" size="0.005" rgba="1 0.2 0.1 0.8"/>
-            <site name="hook_bore_site" pos="0 0 0" size="0.005" rgba="1 0.85 0.1 0.8"/>
+                  <!-- Left jaw opens OUTWARD to -X on positive angle (+Y right-hand rule swings bottom outward to -X!) -->
+                  <body name="hook_jaw_left" pos="-0.038 0 0.034">
+                    <joint name="jaw_left_hinge" type="hinge" axis="0 1 0" range="0 60" damping="0.4" springref="0"/>
+                    <geom name="jaw_left_vis" type="mesh" mesh="m_hook_jaw_l" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
+                    <geom name="jaw_left_col" type="capsule" fromto="-0.004 0 -0.020 0.030 0 -0.075" size="0.006" rgba="0 0 0 0" mass="0.14" contype="0" conaffinity="0"/>
+                  </body>
 
-            <!-- Left jaw opens OUTWARD to -X on positive angle (+Y right-hand rule swings bottom outward to -X!) -->
-            <body name="hook_jaw_left" pos="-0.038 0 0.034">
-              <joint name="jaw_left_hinge" type="hinge" axis="0 1 0" range="0 60" damping="0.4" springref="0"/>
-              <geom name="jaw_left_vis" type="mesh" mesh="m_hook_jaw_l" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
-              <geom name="jaw_left_col" type="capsule" fromto="-0.004 0 -0.020 0.030 0 -0.075" size="0.006" rgba="0 0 0 0" mass="0.14" contype="0" conaffinity="0"/>
-            </body>
-
-            <!-- Right jaw opens OUTWARD to +X on positive angle (-Y right-hand rule swings bottom outward to +X!) -->
-            <body name="hook_jaw_right" pos="0.038 0 0.034">
-              <joint name="jaw_right_hinge" type="hinge" axis="0 -1 0" range="0 60" damping="0.4" springref="0"/>
-              <geom name="jaw_right_vis" type="mesh" mesh="m_hook_jaw_r" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
-              <geom name="jaw_right_col" type="capsule" fromto="0.004 0 -0.020 -0.030 0 -0.075" size="0.006" rgba="0 0 0 0" mass="0.14" contype="0" conaffinity="0"/>
+                  <!-- Right jaw opens OUTWARD to +X on positive angle (-Y right-hand rule swings bottom outward to +X!) -->
+                  <body name="hook_jaw_right" pos="0.038 0 0.034">
+                    <joint name="jaw_right_hinge" type="hinge" axis="0 -1 0" range="0 60" damping="0.4" springref="0"/>
+                    <geom name="jaw_right_vis" type="mesh" mesh="m_hook_jaw_r" quat="{SW_QUAT}" material="mat_steel" contype="0" conaffinity="0"/>
+                    <geom name="jaw_right_col" type="capsule" fromto="0.004 0 -0.020 -0.030 0 -0.075" size="0.006" rgba="0 0 0 0" mass="0.14" contype="0" conaffinity="0"/>
+                  </body>
+                </body>
+              </body>
             </body>
           </body>
         </body>

@@ -65,8 +65,8 @@ class AutoHookController:
         self.v_swing_y = model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "tether_swing_y")]
         self.q_hook_yaw = jadr("hook_yaw")
         self.q_bypass_z = jadr("bypass_slide_z")
-        self.q_bypass_x = jadr("bypass_comp_x")
-        self.q_bypass_y = jadr("bypass_comp_y")
+        self.q_lower_sx = jadr("lower_swing_x")
+        self.q_lower_sy = jadr("lower_swing_y")
         self.q_jaw_l = jadr("jaw_left_hinge")
         self.q_jaw_r = jadr("jaw_right_hinge")
         self.q_ugv_r = jadr("ugv_right_x")
