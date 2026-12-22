@@ -1,0 +1,42 @@
+{
+  "bodies": [
+    "cargo_assembly",
+    "drone_hover_body",
+    "aerial_limit_disc",
+    "hook_swivel_frame",
+    "hook_jaw_left",
+    "hook_jaw_right",
+    "ugv_right",
+    "lrod_right",
+    "ugv_left",
+    "lrod_left",
+    "franka_link1",
+    "franka_link2",
+    "franka_link3",
+    "franka_wrist_pitch",
+    "franka_wrist",
+    "finray_front",
+    "finray_back"
+  ],
+  "sites": [
+    "drone_anchor_site",
+    "disc_center_site",
+    "swivel_bot_site",
+    "hook_top_site",
+    "hook_bore_site"
+  ],
+  "fps": 20,
+  "duration_s": 32.0,
+  "frames": 641,
+  "floats_per_frame": 136,
+  "scenarios": {
+    "s30": {
+      "label": "30 kg 偏置斜拉（Y+90, Z+50 mm）",
+      "file": "web/media/sim_traj_30kg.bin"
+    },
+    "s200": {
+      "label": "200 kg 重载参考（8 N 风扰）",
+      "file": "web/media/sim_traj_200kg.bin"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
+import { initInteractiveSim } from './sim_player.js';
 
 // ============================================================================
 // 1. V3 Parts & Assembly Catalog (Exact SolidWorks 2024 V3 Coordinates in mm)
@@ -521,7 +522,30 @@ simVideo.addEventListener('timeupdate', () => {
   });
 });
 
+// Mode switcher: Interactive 3D MuJoCo Replay vs MP4 Video
+const modeBtn3d = document.getElementById('mode-btn-3d');
+const modeBtnMp4 = document.getElementById('mode-btn-mp4');
+const pane3d = document.getElementById('sim-pane-3d');
+const paneMp4 = document.getElementById('sim-pane-mp4');
+
+if (modeBtn3d && modeBtnMp4) {
+  modeBtn3d.addEventListener('click', () => {
+    modeBtn3d.classList.add('active');
+    modeBtnMp4.classList.remove('active');
+    pane3d.style.display = 'block';
+    paneMp4.style.display = 'none';
+    if (window.__resizeSim3D) window.__resizeSim3D();
+  });
+  modeBtnMp4.addEventListener('click', () => {
+    modeBtnMp4.classList.add('active');
+    modeBtn3d.classList.remove('active');
+    pane3d.style.display = 'none';
+    paneMp4.style.display = 'block';
+  });
+}
+
 // Init
 buildSidebar();
 showSelection('assembly_v3');
 animate();
+initInteractiveSim().catch((err) => console.error('Interactive 3D sim init failed:', err));

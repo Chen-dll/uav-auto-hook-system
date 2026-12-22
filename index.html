@@ -209,15 +209,58 @@
       </div>
     </section>
 
-    <!-- Section 4: MuJoCo Simulation Demo -->
+    <!-- Section 4: Interactive 3D MuJoCo Replay + Dual-View MP4 Fallback -->
     <section id="simulation" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>四、MuJoCo 全流程仿真演示</h2>
-          <p>左侧为全程跟踪全景，右侧为挂钩与脱钩特写；点击下方步骤按钮可跳转到对应阶段查看动作逻辑。</p>
+          <h2>四、MuJoCo 全流程三维实时仿真演示</h2>
+          <p>支持在浏览器内 360° 拖拽旋转、滚轮贴近放大与倍速慢放，仔细检查手铐闭锁、机械臂避让与绳索受力细节；也可切换双视角录屏回放。</p>
         </div>
 
-        <div class="video-card">
+        <div class="sim-mode-tabs">
+          <button class="tab-btn active" id="mode-btn-3d">交互 3D 实时漫游（可拖动/放大/慢放）</button>
+          <button class="tab-btn" id="mode-btn-mp4">双视角高清视频回放（MP4）</button>
+        </div>
+
+        <!-- Mode A: Interactive 3D MuJoCo Physics Replay -->
+        <div class="sim3d-card" id="sim-pane-3d">
+          <div class="sim3d-toolbar">
+            <div class="sim3d-group">
+              <button class="sim-btn primary" id="sim3d-play">暂停</button>
+              <select class="sim-select" id="sim3d-speed" title="播放倍速">
+                <option value="0.25">0.25× 慢放</option>
+                <option value="0.5">0.5× 慢放</option>
+                <option value="1" selected>1.0× 常速</option>
+                <option value="2">2.0× 快进</option>
+              </select>
+              <select class="sim-select" id="sim3d-scenario" title="切换仿真工况">
+                <option value="s30" selected>30 kg 偏置斜拉工况</option>
+                <option value="s200">200 kg 重载参考工况</option>
+              </select>
+            </div>
+            <div class="sim3d-group">
+              <button class="sim-btn" id="sim3d-view-overview">全局视角</button>
+              <button class="sim-btn" id="sim3d-view-close">手铐特写</button>
+              <button class="sim-btn" id="sim3d-view-top">俯视视角</button>
+              <button class="sim-btn active" id="sim3d-follow">视角跟随：开</button>
+            </div>
+          </div>
+
+          <div class="sim3d-stage" id="sim3d-stage">
+            <div class="viewer-loading" id="sim3d-loading">正在加载 MuJoCo 物理仿真轨迹...</div>
+            <div class="canvas-hint">左键 360° 旋转 · 滚轮贴近放大 · 右键平移</div>
+          </div>
+
+          <div class="sim3d-timeline">
+            <input id="sim3d-scrub" type="range" min="0" max="32" step="0.05" value="0" />
+            <span id="sim3d-time">0.0s / 32s</span>
+          </div>
+
+          <div class="chapter-bar" id="sim3d-chapters"></div>
+        </div>
+
+        <!-- Mode B: Pre-rendered Dual-View MP4 Video -->
+        <div class="video-card" id="sim-pane-mp4" style="display: none;">
           <video id="sim-video" controls playsinline preload="metadata" poster="./web/media/sw_master_v3_iso.png">
             <source src="./web/media/auto_hook_sim_studio.mp4" type="video/mp4" />
             您的浏览器暂不支持 HTML5 MP4 播放，请直接下载视频查看。

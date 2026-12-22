@@ -618,6 +618,100 @@ body {
   border-top: 1px solid var(--border);
 }
 
+/* Interactive 3D MuJoCo Player */
+.sim-mode-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.sim3d-card {
+  background: #141d2e;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+  border: 1px solid #24324a;
+}
+
+.sim3d-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #1b263b;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sim3d-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sim-btn,
+.sim-select {
+  background: rgba(255, 255, 255, 0.09);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim-select option {
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.sim-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.sim-btn.primary,
+.sim-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.sim3d-stage {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: #283241;
+}
+
+.sim3d-timeline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  background: #172133;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.sim3d-timeline input[type="range"] {
+  flex: 1;
+  accent-color: #3b82f6;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .sim3d-stage {
+    height: 380px;
+  }
+}
+
 /* Video & Chapters */
 .video-card {
   background: #0f172a;
