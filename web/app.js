@@ -46,7 +46,7 @@ const PARTS = {
     name: '02b_Forged_Swivel_Bypass_v2（锻造旋转主承重卸扣）',
     shortName: '锻造旋转承重卸扣',
     cadFile: 'cad/02b_Forged_Swivel_Bypass_v2.SLDPRT',
-    stepFile: 'cad/exports/02b_Forged_Swivel_Bypass_v2.STEP',
+    stepFile: 'cad/exports/02b_Forged_Swivel_Bypass.STEP',
     stlFile: 'web/models/02b_Forged_Swivel_Bypass.STL',
     color: '#64748b',
     desc: '同轴贯穿限位长筒中心的重载受力件，上耳连接无人机主吊绳，下耳连接 24 cm 单根同轴复合迪尼玛承重套。确保 200~500 kg 重载拉升时全部载荷直通主绳，不经过回缩弹性芯与外筒。',
