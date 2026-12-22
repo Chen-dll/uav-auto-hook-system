@@ -168,7 +168,7 @@ const PARTS = {
     stepFile: 'cad/exports/04a_Cargo_RingStand_3DP.STEP',
     stlFile: 'web/models/04a_Cargo_RingStand_3DP.STL',
     color: '#ea580c',
-    desc: '固定在货物重心正上方，内置柔性卡槽将吊环扶正立起，避免平躺难以套钩；起吊时吊环直接滑脱，底座本身不承重。',
+    desc: '固定在货物重心正上方；在无人机进场作业前由人工预先设定并调好吊环高度，开始挂钩后位置保持固定。底座内置柔性卡槽将吊环扶正立起，起吊时吊环自由滑脱，底座不承重。',
     specs: [
       { k: '包络尺寸', v: '130 × 88 × 170 mm' },
       { k: '制造工艺', v: '3D 打印（PETG / ABS）' },
