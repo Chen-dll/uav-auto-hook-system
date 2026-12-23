@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=2';
+import { initInteractiveSimB } from './sim_player_b.js?v=3';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -13,16 +13,16 @@ const PARTS_B = {
     group: 'assembly',
     name: '方案 B 总装配体（轻量化倒锥自锁 + 折叠靶标）',
     shortName: '方案 B 总装配体',
-    cadFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly.SLDASM',
-    stepFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly.STEP',
+    cadFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v3.SLDASM',
+    stepFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v3.STEP',
     stlFile: null,
     color: '#2563eb',
-    desc: '针对野外山区 30 m 长绳吊运（FC100 / FC200）一机一套的轻量化总装：上部为镂空低风阻导引漏斗与双钩舌自锁芯（空中端总重 2.70 kg），下部为无源无电可折叠四脚橙色靶标与 42CrMo 蘑菇头承重顶杆。25/25 草图 100% 全定义，18/18 装配配合零报错，7/7 闭合实体 0.000 mm³ 零干涉。',
+    desc: '针对野外山区 30 m 长绳吊运（FC100 / FC200）一机一套的轻量化总装：上部为 66 孔 Ø16 mm 防穿出多孔泄压漏斗与双钩舌自锁芯（空中端总重仅 2.51 kg），下部为四条独立支腿无源折叠橙色靶标（取消硬底圈，适应不平货堆/铁桶）与 42CrMo 蘑菇头承重顶杆。全部草图 100% 全定义，18/18 装配配合零报错，7/7 闭合实体 0.000 mm³ 零干涉。',
     specs: [
       { k: '组件与配合', v: '7 件 / 18 个真实配合' },
-      { k: '总装包络尺寸', v: 'Ø708 × 1039 mm' },
-      { k: '空中端实重', v: '2.70 kg（原版 20.8 kg 的 1/7.7）' },
-      { k: '干涉与草图审计', v: '25/25 全定义 · 0.000 mm³ 零干涉' },
+      { k: '总装包络尺寸', v: '580 × 1039 × 580 mm' },
+      { k: '空中端实重', v: '2.51 kg（原版 20.8 kg 的 1/8.3）' },
+      { k: '干涉与防穿出', v: '0.000 mm³ 零干涉 · Ø16 孔 < Ø30 蘑菇头' },
     ],
   },
   B01_Latch_Housing: {
@@ -62,18 +62,18 @@ const PARTS_B = {
   B03_Vented_Funnel_Cone: {
     id: 'B03_Vented_Funnel_Cone',
     group: 'aerial',
-    name: 'Ø580 mm 镂空低风阻倒置导引漏斗',
-    shortName: 'Ø580 镂空低风阻漏斗',
-    cadFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone.SLDPRT',
-    stepFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone.STEP',
-    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL?v=2',
+    name: 'Ø580 mm 多孔防穿出低风阻导引漏斗',
+    shortName: 'Ø580 多孔防穿出漏斗',
+    cadFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone_v2.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone_v2.STEP',
+    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL?v=3',
     color: '#334155',
-    desc: '外径 Ø580 mm、锥深 262 mm（内壁倾角约 45°），单侧被动纠偏半径达 ±260 mm；锥壁开出 6 个大面积扇形泄风窗（约 60% 透风率），大幅削减 30 m 长绳下的山区横风与旋翼下洗风阻，同时保持 6 道连续骨架防撞刚度。',
+    desc: '外径 Ø580 mm、锥深 262 mm（壁厚 2.4 mm 薄壁尼龙），在锥面错列开设 4 圈共 66 个 Ø16 mm 圆形泄风孔：既大幅降低 30 m 长绳下的山区横风阻力，又严格满足孔径 Ø16 mm < 0.54 × Ø30 mm 蘑菇头直径，从几何上 100% 杜绝钢顶杆偏心扎出或卡死风险。',
     specs: [
-      { k: '外径 × 锥深', v: 'Ø580 × 262 mm（喉口 Ø44 mm）' },
-      { k: '材料与实重', v: '尼龙 101（碳纤版约 0.9 kg）· 1.32 kg' },
-      { k: '泄风镂空率', v: '约 60% 镂空抗横风设计' },
-      { k: '被动容差', v: '水平 ±260 mm 一次滑入对中' },
+      { k: '外径 × 锥深', v: 'Ø580 × 262 mm（壁厚 2.4 mm）' },
+      { k: '材料与实重', v: '尼龙 101 · 1.13 kg' },
+      { k: '防穿出泄风孔', v: '66×Ø16 mm 错列圆孔（< Ø30 顶杆）' },
+      { k: '被动容差', v: '水平 ±260 mm 顺滑导入喉口' },
     ],
   },
   B04_Upper_Swivel_Clevis: {
@@ -113,18 +113,18 @@ const PARTS_B = {
   B06_Folding_Target_Tripod: {
     id: 'B06_Folding_Target_Tripod',
     group: 'ground',
-    name: '无源折叠高反差橙色靶标架',
-    shortName: '无源折叠橙色靶标架',
-    cadFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod.SLDPRT',
-    stepFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod.STEP',
-    stlFile: 'web/models/B06_Folding_Target_Tripod.STL?v=2',
+    name: '四独立支腿无源折叠橙色靶标架',
+    shortName: '四独立支腿折叠靶标架',
+    cadFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod_v3.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod_v3.STEP',
+    stlFile: 'web/models/B06_Folding_Target_Tripod.STL?v=3',
     color: '#ea580c',
-    desc: '零供电、零电机、零电子件的被动地面支撑架，撑开高度 500 mm（底径 Ø708 mm，适应山地 ≤ 20° 倾斜）；4 个脚底带 Ø7 mm 尼龙扎带孔，作业前工人用普通扎带轻绑在货顶防风吹倒，起吊瞬间扎带自动拉断。橙色锥面同时兼做机载下视相机高反差视觉靶标。',
+    desc: '零供电、零电机的被动支撑架，取消硬质底圆环并改为 4 条独立外张支腿（可自由跨在铁桶、沙袋堆或不平货顶上），脚端带 Ø7 mm 易断尼龙扎带孔防下洗风吹倒；真正 200 kg 吊重 100% 由中心钢顶杆底部卸扣连向货网吊带直通承担，起吊瞬间扎带拉断、靶标随货物飞走。',
     specs: [
-      { k: '展开尺寸', v: 'Ø708 × 500 mm（可折叠收纳）' },
-      { k: '材料与实重', v: 'ABS PC 壳架 2.34 kg（碳管+布版 ~0.9 kg）' },
-      { k: '脚部防吹设计', v: '4×Ø7 mm 易断尼龙扎带孔' },
-      { k: '地面复杂度', v: '零电源 · 零控制器 · 人机完全分离' },
+      { k: '支腿形态', v: '4 条独立外张支腿（无硬底圈）' },
+      { k: '材料与实重', v: 'ABS PC 1.24 kg（碳管+布版 ~0.8 kg）' },
+      { k: '贴合防吹方式', v: '4 脚 Ø7 mm 易断尼龙扎带轻绑' },
+      { k: '承重路径', v: '载荷 100% 走中心钢杆底耳→货网' },
     ],
   },
 };

@@ -108,12 +108,12 @@ export async function initInteractiveSimB() {
   // Load real SolidWorks Route B STLs!
   const stlLoader = new STLLoader();
   const stlMap = {
-    housing: 'web/models/B01_Latch_Housing.STL?v=2',
-    jaw: 'web/models/B02_Load_Latch_Jaw.STL?v=2',
-    cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=2',
-    clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=2',
-    stem: 'web/models/B05_Target_Mushroom_Stem.STL?v=2',
-    tripod: 'web/models/B06_Folding_Target_Tripod.STL?v=2',
+    housing: 'web/models/B01_Latch_Housing.STL?v=3',
+    jaw: 'web/models/B02_Load_Latch_Jaw.STL?v=3',
+    cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=3',
+    clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
+    stem: 'web/models/B05_Target_Mushroom_Stem.STL?v=3',
+    tripod: 'web/models/B06_Folding_Target_Tripod.STL?v=3',
   };
   const geoms = {};
   await Promise.all(
@@ -195,10 +195,35 @@ export async function initInteractiveSimB() {
     bCargo.add(st);
   });
 
-  // 7. Ground Folding High-Vis Orange Target (uses exact SolidWorks B05 + B06!)
+  // 7. Ground Folding High-Vis Orange Target (uses exact SolidWorks B05 + B06 4-leg!)
+  // Plus explicit 4 yellow load-bearing cargo sling straps running from B05 stem bottom lug
+  // down to the 4 cargo strap corners (making the 100% direct steel-stem load path crystal clear!)
   const bTarget = makeBody('folding_orange_target');
   addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.665]);
   addSTL(bTarget, 'tripod', mats.orange, [0, 0, 0.505]);
+
+  // Steel shackle ring at B05 bottom lug (z = 0.665 - 0.196 = 0.469 m)
+  const shackleRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 10, 24), mats.steel);
+  shackleRing.position.set(0, 0, 0.462);
+  shackleRing.rotation.y = Math.PI / 2;
+  bTarget.add(shackleRing);
+
+  // 4 load-bearing cargo sling straps (stem bottom shackle -> 4 cargo strapping corners)
+  const slingAnchorTop = new THREE.Vector3(0, 0, 0.452);
+  [
+    [ 0.30,  0.26, 0.0],
+    [-0.30,  0.26, 0.0],
+    [-0.30, -0.26, 0.0],
+    [ 0.30, -0.26, 0.0],
+  ].forEach(([cx, cy, cz]) => {
+    const pBot = new THREE.Vector3(cx, cy, cz);
+    const dir = new THREE.Vector3().subVectors(pBot, slingAnchorTop);
+    const len = dir.length();
+    const strapMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, len, 10), mats.rope);
+    strapMesh.position.copy(slingAnchorTop).add(pBot).multiplyScalar(0.5);
+    strapMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+    bTarget.add(strapMesh);
+  });
 
   // Dynamic 30 m Dyneema tether connecting UAV belly to Funnel swivel clevis
   const ropeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.0, 12), mats.rope);
