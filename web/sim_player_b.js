@@ -186,43 +186,82 @@ export async function initInteractiveSimB() {
   const bJawR = makeBody('b02_latch_jaw_right');
   addSTL(bJawR, 'jaw', mats.jaw, [0, 0, 0], SW_TO_MJ_FLIP);
 
-  // 6. Cargo Crate (200 kg / 50 kg)
+  // 6. Cargo Crate (200 kg / 50 kg) wrapped in full-cradle cross lifting harness
   const bCargo = makeBody('cargo_load');
   bCargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.70, 0.60), mats.cargo));
-  [-0.30, 0.30].forEach((sx) => {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.71, 0.61), mats.strap);
+  // Longitudinal & transverse wrap-around lifting cradle straps (wrap completely underneath crate!)
+  [-0.31, 0.31].forEach((sx) => {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.716, 0.616), mats.strap);
     st.position.set(sx, 0, 0);
     bCargo.add(st);
   });
+  [-0.27, 0.27].forEach((sy) => {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.916, 0.055, 0.616), mats.strap);
+    st.position.set(0, sy, 0);
+    bCargo.add(st);
+  });
+  // 4 forged steel lifting D-rings fixed to the wrap-around harness at 0, 90, 180, 270 deg (zero interference with 45° legs!)
+  const matZiptie = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45 });
+  [
+    [ 0.31,  0.0,  0.312, 0],
+    [-0.31,  0.0,  0.312, 0],
+    [ 0.0,   0.27, 0.312, Math.PI / 2],
+    [ 0.0,  -0.27, 0.312, Math.PI / 2],
+  ].forEach(([dx, dy, dz, rz]) => {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.012), mats.steel);
+    pad.position.set(dx, dy, dz - 0.008);
+    bCargo.add(pad);
+    const dring = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 10, 20), mats.steel);
+    dring.position.set(dx, dy, dz + 0.014);
+    dring.rotation.y = Math.PI / 2;
+    dring.rotation.z = rz;
+    bCargo.add(dring);
+  });
 
-  // 7. Ground Folding High-Vis Orange Target (uses exact SolidWorks B05 + B06 4-leg!)
-  // Plus explicit 4 yellow load-bearing cargo sling straps running from B05 stem bottom lug
-  // down to the 4 cargo strap corners (making the 100% direct steel-stem load path crystal clear!)
+  // 7. Ground Folding High-Vis Orange Target (B05 steel stem + B06 4 independent legs at 45/135/225/315 deg)
+  // Load-bearing straps pass cleanly at 0/90/180/270 deg THROUGH the open gaps between legs (ZERO clipping!)
   const bTarget = makeBody('folding_orange_target');
   addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.665]);
   addSTL(bTarget, 'tripod', mats.orange, [0, 0, 0.505]);
 
-  // Steel shackle ring at B05 bottom lug (z = 0.665 - 0.196 = 0.469 m)
-  const shackleRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 10, 24), mats.steel);
+  // Steel master shackle ring at B05 bottom lug (z = 0.665 - 0.196 = 0.469 m)
+  const shackleRing = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.006, 10, 24), mats.steel);
   shackleRing.position.set(0, 0, 0.462);
   shackleRing.rotation.y = Math.PI / 2;
   bTarget.add(shackleRing);
 
-  // 4 load-bearing cargo sling straps (stem bottom shackle -> 4 cargo strapping corners)
-  const slingAnchorTop = new THREE.Vector3(0, 0, 0.452);
+  // 4 load-bearing yellow cargo sling straps at 0, 90, 180, 270 deg -> hooked onto the 4 steel D-rings on the crate harness!
+  const slingAnchorTop = new THREE.Vector3(0, 0, 0.448);
   [
-    [ 0.30,  0.26, 0.0],
-    [-0.30,  0.26, 0.0],
-    [-0.30, -0.26, 0.0],
-    [ 0.30, -0.26, 0.0],
+    [ 0.31,  0.0,  0.026],
+    [-0.31,  0.0,  0.026],
+    [ 0.0,   0.27, 0.026],
+    [ 0.0,  -0.27, 0.026],
   ].forEach(([cx, cy, cz]) => {
     const pBot = new THREE.Vector3(cx, cy, cz);
     const dir = new THREE.Vector3().subVectors(pBot, slingAnchorTop);
     const len = dir.length();
-    const strapMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, len, 10), mats.rope);
+    const strapMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, len, 12), mats.rope);
     strapMesh.position.copy(slingAnchorTop).add(pBot).multiplyScalar(0.5);
     strapMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
     bTarget.add(strapMesh);
+
+    // Metallic carabiner hook at bottom of each strap clamping into the cargo harness D-ring
+    const hookEye = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0045, 8, 18), mats.steel);
+    hookEye.position.set(cx, cy, cz + 0.010);
+    bTarget.add(hookEye);
+  });
+
+  // 4 white breakable nylon zip-tie loops pinning the 4 orange feet (at 45/135/225/315 deg) lightly to the crate harness
+  [45, 135, 225, 315].forEach((deg) => {
+    const a = (deg * Math.PI) / 180;
+    const fx = 0.340 * Math.cos(a);
+    const fy = 0.340 * Math.sin(a);
+    const ztie = new THREE.Mesh(new THREE.TorusGeometry(0.015, 0.0032, 8, 16), matZiptie);
+    ztie.position.set(fx, fy, 0.006);
+    ztie.rotation.y = Math.PI / 2;
+    ztie.rotation.z = a;
+    bTarget.add(ztie);
   });
 
   // Dynamic 30 m Dyneema tether connecting UAV belly to Funnel swivel clevis
