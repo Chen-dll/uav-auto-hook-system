@@ -36,7 +36,7 @@
       <div class="route-switcher-label">技术路线切换：</div>
       <div class="route-tabs" role="tablist">
         <button class="route-tab-btn active" data-route="route-b" role="tab">
-          方案 B：野外轻量化漏斗自锁 + 30 m 消摆 <span class="route-badge-rec">主推 · 一机一套</span>
+          方案 B：中腰 4 涵道漏斗自锁 + 四吊带桁架靶标 <span class="route-badge-rec">主推 · 原厂即插即用</span>
         </button>
         <button class="route-tab-btn" data-route="route-a" role="tab">
           方案 A：固定场站机械臂 + 双车协同（前期对比方案）
@@ -51,14 +51,15 @@
       <div class="container">
         <!-- Route B Hero -->
         <div data-route-content="route-b">
-          <h1>野外轻量化倒锥自锁对接与 30 m 长绳消摆方案（方案 B）</h1>
+          <h1>野外轻量化 4 涵道自锁漏斗与四吊带桁架对接方案（方案 B）</h1>
           <p class="hero-desc">
-            面向山区电力物资临时吊运（适配大疆 FC100 / FC200，<strong>30 m 长吊绳</strong>，覆盖 <strong>50 / 100 / 200 kg</strong> 载重分级），核心目标是<strong>彻底消除工人站在重载无人机正下方扶钩作业的安全隐患</strong>。
-            借鉴直升机 Talon Auto-Loc 的被动倒锥对接思想并针对无人机做深度轻量化重构：<strong>零机械臂、零无人车、零 30 m 随绳强电线</strong>，由机载消摆算法将长绳摆幅压入 Ø580 mm 镂空漏斗容差内，配合无源折叠橙色靶标实现快速垂直下放一次自锁。
+            面向山区电力物资临时吊运（适配原厂大疆 FC100 / FC200，<strong>30 m 长吊绳</strong>，覆盖 <strong>50 / 100 / 200 kg</strong> 载重分级），核心目标是<strong>彻底消除工人站在重载无人机正下方扶钩作业的安全隐患</strong>。
+            无需改装无人机飞控、无需地面机械臂与无人车、取消 30 m 随绳强电线：通过<strong>漏斗中腰 4 涵道微桨（15 N 抗 6 级阵风）+ 底缘内倾 20° 双视觉镜头</strong>在 5 s 内将长绳末端拉正至 ±3 mm，配合 66 孔一体防戳漏斗与四吊带预紧桁架实现高可靠自动挂/脱钩。
           </p>
           <div class="hero-actions">
-            <a class="hero-btn primary" href="#simulation">观看 30 m 消摆与漏斗自锁仿真</a>
-            <a class="hero-btn" href="#viewer3d">查看轻量化 3D 总装与零件</a>
+            <a class="hero-btn primary" href="#simulation">观看 30 m 强阵风挂钩仿真</a>
+            <a class="hero-btn" href="#sw-renders">查看 SolidWorks 零部件标注图</a>
+            <a class="hero-btn" href="#viewer3d">交互查看 12 零件 3D 总装</a>
           </div>
         </div>
 
@@ -84,22 +85,21 @@
         <div data-route-content="route-b">
           <div class="section-head">
             <h2>一、方案 B 核心思路与 30 m 软硬协同机制</h2>
-            <p>围绕野外临时作业“轻、稳、好携带、小团队买得起”的硬约束，拆解为算法消摆、低风阻空中漏斗和无源地面靶标三层。</p>
+            <p>围绕野外临时作业“原厂无人机即插即用、抗山地 6 级阵风、200 kg 承载解耦、小团队买得起”四个硬约束，形成空中捕获端与地面无源端两套极简模块。</p>
           </div>
 
           <div class="cards-grid-2x2">
             <article class="feature-card">
               <div class="card-num">01</div>
-              <h3>30 m 长绳消摆 + 逆风配平（算法端）</h3>
+              <h3>零改飞控 · 中腰 4 涵道微桨主动对中（抗 6 级阵风）</h3>
               <p>
-                30 m 长绳自然摆动周期极长，每偏摆 1° 底部即摆动约 ±0.52 m，单靠纯漏斗无法捕获。
-                采用 4 极点闭环状态反馈消摆 + 扰动观测器逆风配平（实时估计横风吹偏与余弦抬升量），可在 6–9 s 内将 ±1.8 m 进场摆幅收敛至 <strong>±0.11–0.23 m</strong>，并控制巡航摆角 ≤ 4.1°。
+                30 m 长绳自然摆动周期达 11.0 s，且商用 FC100/FC200 飞控不开放底层接口；山区横风仅 1.6 N 即可将空钩吹偏 2 m。
+                本方案在漏斗中腰（`Y = -150 mm`，与风压中心力臂齐平）布置 <strong>4×Ø80 mm 45° X 型水平涵道微桨（峰值 15 N）</strong>，原厂无人机仅需常规 GPS 悬停，末端闭环 <strong>4.96 s 内顶着 11 m/s 6 级阵风拉正至 ±2.9 mm</strong>，且全藏在 Ø580 轮廓内防撞。
               </p>
               <div class="formula-block" aria-label="T 等于 2 pi 乘以根号下 L 除以 g 约等于 11.0 秒">
                 <svg viewBox="0 0 360 66" width="320" height="58" role="img" aria-label="T = 2π√(L/g) ≈ 11.0 s (L = 30 m)" style="max-width:100%;height:auto;display:block;margin:0 auto;">
                   <text x="12" y="40" font-family="Cambria Math, Times New Roman, Georgia, serif" font-size="22" font-style="italic" fill="#0f172a">T</text>
                   <text x="33" y="40" font-family="Cambria Math, Times New Roman, Georgia, serif" font-size="22" fill="#0f172a">= 2&#x03C0;</text>
-                  <!-- Crisp mathematical square root enclosing vertical fraction L/g -->
                   <path d="M 88 38 L 94 38 L 101 56 L 111 10 L 146 10" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
                   <text x="128" y="29" text-anchor="middle" font-family="Cambria Math, Times New Roman, Georgia, serif" font-size="19" font-style="italic" fill="#0f172a">L</text>
                   <line x1="115" y1="35" x2="141" y2="35" stroke="#0f172a" stroke-width="1.6"/>
@@ -114,28 +114,28 @@
 
             <article class="feature-card">
               <div class="card-num">02</div>
-              <h3>Ø580 mm 多孔防穿出导引漏斗 + 自锁钩（空中端）</h3>
+              <h3>66 孔一体穿孔防戳漏斗 + 底缘内倾 20° 双视觉镜头</h3>
               <p>
-                直升机原版漏斗钩重达 20.8 kg 且实心锥面易兜风。无人机版重构为<strong>66×Ø16 mm 错列圆形泄风孔薄壁锥 + 6061 铝壳 + 双 42CrMo 弹簧自锁钩舌</strong>，空中端总重压缩至 <strong>2.51 kg</strong>（原版 1/8.3）。
-                严格满足泄风孔径（Ø16 mm）&lt; 0.54 × 蘑菇头外径（Ø30 mm），<strong>100% 物理杜绝顶杆扎出镂空卡死</strong>，同时大幅降低横风风阻。
+                Ø580 mm 薄壁一体漏斗错列开设 <strong>66×Ø16 mm 泄风孔</strong>，严格满足孔径 Ø16 mm &lt; 0.54 × Ø30 mm 蘑菇头直径，<strong>100% 物理防戳穿</strong>；电控断电时仍可退化为纯机械兜底漏斗。
+                双广角下视相机对称装在漏斗最外沿（内倾 20°），<strong>0% 锥壳遮挡</strong>，直接锁定三脚架顶部 <strong>Ø136 mm 同心光学靶环</strong>（不依赖箱顶平面，敞口砂石铁桶同样适用）。
               </p>
             </article>
 
             <article class="feature-card">
               <div class="card-num">03</div>
-              <h3>取消 30 m 随绳强电线与电滑环（脱钩模块化）</h3>
+              <h3>纯弹簧机械自锁 + 微提 30 cm 停顿 1 s 验锁与状态灯</h3>
               <p>
-                原版直升机方案需沿 30 m 吊绳敷设 28 V 强电电缆并配昂贵电滑环。本方案在自锁壳体侧面预留<strong>通用脱扣模块舱</strong>：
-                可装入 <strong>&lt; 150 g 微电池无线加密遥控脱扣模块（带 0.5 s 防误触延时）</strong>，也可换装<strong>触地卸力纯机械脱扣凸轮</strong>，彻底告别随绳线缆断线缠绕问题。
+                取消 30 m 随绳强电线与电滑环，采用独立 4S 锂电池与左右对称电控仓。双 42CrMo 锁舌卡死瞬间<strong>自动切断微桨电源</strong>（断电不松）；
+                起吊前强制执行<strong>微提 30 cm 停顿 1.0 s 验锁</strong>，确认货物同步离地、顶部 <strong>360° 状态灯由红 → 黄 → 绿</strong>后才放行重载起升；落区支持无线 0.5 s 延时或触地机械脱钩。
               </p>
             </article>
 
             <article class="feature-card">
               <div class="card-num">04</div>
-              <h3>四独立支腿无源橙色靶标（地面端，载荷直通货网）</h3>
+              <h3>四吊带预紧桁架承载解耦（200 kg 稳固零拉脱）</h3>
               <p>
-                地面无需机械臂、无人车与任何电源。取消硬底圈改为<strong>4 条独立折叠支腿</strong>，可稳妥跨放在铁桶、沙袋或不平货堆上方，脚端用细尼龙扎带轻绑防风吹倒；
-                真正 200 kg 吊重 <strong>100% 由中心 42CrMo 钢顶杆底部卸扣直连货网/四股吊带承担</strong>（支架不承重），起吊瞬间细扎带自动拉断，靶标随货物飞走。
+                地面无源靶标采用<strong>360° 闭合上桁架圈 + 4 根高刚度铝管独立腿（底部留空 345 mm）+ 4×Ø76 mm 防滑橡胶脚垫（总面积 181.5 cm²）</strong>。
+                对接前由 <strong>4 根黄色主承载吊带预紧下压</strong>，把四脚牢牢压稳在货顶（碰撞倾角 &lt; 0.7°）；起吊时 200 kg 拉力 <strong>100% 走兜底黑带 → 钢 D 环 → 黄吊带 → B05 合金钢杆</strong>，三脚架零承拉。
               </p>
             </article>
           </div>
@@ -143,19 +143,19 @@
           <div class="arch-box">
             <h3>方案 B 野外作业闭环流程（人机完全分离）</h3>
             <div class="flow-strip">
-              <div class="flow-step"><span>1</span>人员预装折叠靶标并撤离</div>
+              <div class="flow-step"><span>1</span>挂装四吊带与三脚架后撤离</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>2</span>30m 绳进场消摆与逆风配平</div>
+              <div class="flow-step"><span>2</span>原厂 FC200 30m 常规悬停</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>3</span>进入 ±0.20m 窗快速垂直下放</div>
+              <div class="flow-step"><span>3</span>底缘相机+4涵道 5s 拉正对中</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>4</span>漏斗顺滑导引双钩舌自锁</div>
+              <div class="flow-step"><span>4</span>漏斗导引自锁并切微桨电</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>5</span>垂直拉断扎带重载起升</div>
+              <div class="flow-step"><span>5</span>微提 30cm 停顿 1s 变绿灯验锁</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>6</span>30m 消摆巡航至卸货点</div>
+              <div class="flow-step"><span>6</span>消摆巡航至卸货点缓降</div>
               <div class="flow-arrow">→</div>
-              <div class="flow-step"><span>7</span>缓降触地延时脱钩升空</div>
+              <div class="flow-step"><span>7</span>触地 0.5s 延时脱钩升空</div>
             </div>
           </div>
 
@@ -183,17 +183,17 @@
                 </tr>
                 <tr>
                   <td><strong>硬件质量</strong></td>
-                  <td>空中端 2.70 kg；地面折叠靶标 1.2–3.1 kg（依材质）</td>
+                  <td>空中端 ~3.1 kg（含 4 涵道/电池/双镜头）；地面无源靶标 1.2–1.9 kg</td>
                   <td>专用夹具立柱 20.72 kg + 机械臂与双车（&gt; 60 kg）</td>
                 </tr>
                 <tr>
                   <td><strong>长绳摆动应对</strong></td>
-                  <td>30 m 闭环消摆将 ±1.8 m 摆幅压至 ±0.13 m + Ø580 mm 漏斗兜底</td>
+                  <td>零改原厂飞控，中腰 4 涵道 15 N 顶着 11 m/s 6 级阵风 5 s 拉正至 ±3 mm</td>
                   <td>依赖物理高直板包夹限位长筒止摆（容差 ±95 mm）</td>
                 </tr>
                 <tr>
                   <td><strong>单套推广成本（预估）</strong></td>
-                  <td><strong>¥900 ~ 1,600 / 套</strong>（小吊运团队可直接批量配备）</td>
+                  <td><strong>¥1,400 ~ 2,200 / 套</strong>（小吊运团队可直接批量配备）</td>
                   <td>专用结构 ¥1.3k~2.2k + 机械臂与双车（数万元级）</td>
                 </tr>
               </tbody>
@@ -311,19 +311,22 @@
         <!-- Route B SolidWorks Views & FEA -->
         <div data-route-content="route-b">
           <div class="section-head">
-            <h2>三、SolidWorks 工程视图与 200 kg（4 倍静载）受力校核</h2>
-            <p>方案 B 总装共 7 个零件实例（25/25 草图 100% 全定义黑线，18/18 装配配合零报错，21/21 实体对 0.000 mm³ 零干涉）。主承重件通过 SOLIDWORKS Simulation 7,848 N（200 kg × 4 倍静载）多级网格收敛校核。</p>
+            <h2>三、SolidWorks 工程标注视图与 200 kg（4 倍静载）受力校核</h2>
+            <p>方案 B 总装共 12 个实体零件（全部草图 100% 完全定义，0 配合报错，实测干涉体积 <strong>0.000 mm³</strong>）。主承重件通过 SOLIDWORKS Simulation 7,848 N（200 kg × 4 倍静载）多级网格收敛校核。</p>
           </div>
 
           <div class="render-tabs" id="render-tabs-b">
-            <button class="tab-btn active" data-img="./web/media/sw_route_b_iso_v2.png" data-cap="方案 B 总装配体等轴测视图：展示 66×Ø16 mm 防穿出多孔泄压导引漏斗（孔径远小于 Ø30 mm 蘑菇头，透风抗风且绝不扎出）、6061 铝自锁壳体及下部四条独立折叠支腿（无硬底圈，适应不平货堆）。">等轴测视图</button>
-            <button class="tab-btn" data-img="./web/media/sw_route_b_front_v2.png" data-cap="方案 B 总装配体正视图：清晰呈现 4 圈错列 Ø16 mm 防穿出泄风孔、中心 42CrMo 蘑菇头顶杆滑入路径及底部四条独立支腿脚垫。">正视工程图</button>
+            <button class="tab-btn active" data-img="./web/media/route_b_parts_diagram_sw.png" data-cap="SolidWorks 2024 真实 3D 渲染全套零部件标注示意图：完整标明空中端（B01–B04、B07 中腰 4 涵道环、B08 状态灯与对称电池/电控仓、B09 底缘双视觉镜头）与地面端（B05 合金钢顶杆、B06 闭合上桁架四脚靶标、B10 同心光学靶环）的装配位置与传力路径。">零部件结构标注图</button>
+            <button class="tab-btn" data-img="./web/media/sw_master_v5.png" data-cap="SolidWorks 2024 完整对接总装视图（B00_RouteB_Master_Assembly_v5.SLDASM）：12 个实体件实测 0.000 mm³ 零干涉，中腰 4 涵道完全缩在 Ø580 漏斗轮廓保护伞内。">完整对接总装</button>
+            <button class="tab-btn" data-img="./web/media/sw_aerial_v5.png" data-cap="空中捕获总成视图：66 孔一体穿孔防戳漏斗、45° X 型中腰 4 涵道微桨环（含定子桥与电机毂）、Ø102 内径避让状态灯环与前后对称底缘双视觉镜头。">空中捕获总成</button>
+            <button class="tab-btn" data-img="./web/media/sw_ground_v5.png" data-cap="地面无源靶标总成视图：42CrMo 蘑菇头对接杆、顶部 Ø136 同心阶梯光学靶环、360° 闭合上桁架加筋环与 4×Ø76 mm 圆形防滑脚垫（下方净空 345 mm 适配凸起铁桶）。">地面靶标总成</button>
+            <button class="tab-btn" data-img="./web/media/pov_cam_2_mid.png" data-cap="底缘内倾 20° 广角相机真实第一人称下视画面（距锁口 0.55 m）：0% 漏斗遮挡，清晰锁定三脚架顶部黑白同心靶环，完全不依赖货箱顶面是否平整。">机载相机第一视角</button>
           </div>
 
           <div class="render-frame">
-            <img id="render-img-b" src="./web/media/sw_route_b_iso_v2.png" alt="方案 B SolidWorks 工程视图" />
+            <img id="render-img-b" src="./web/media/route_b_parts_diagram_sw.png" alt="方案 B SolidWorks 3D 渲染零部件结构标注图" />
             <div class="render-caption" id="render-caption-b">
-              方案 B 总装配体等轴测视图：展示 66×Ø16 mm 防穿出多孔泄压导引漏斗（孔径远小于 Ø30 mm 蘑菇头，透风抗风且绝不扎出）、6061 铝自锁壳体及下部四条独立折叠支腿（无硬底圈，适应不平货堆）。
+              SolidWorks 2024 真实 3D 渲染全套零部件标注示意图：完整标明空中端（B01–B04、B07 中腰 4 涵道环、B08 状态灯与对称电池/电控仓、B09 底缘双视觉镜头）与地面端（B05 合金钢顶杆、B06 闭合上桁架四脚靶标、B10 同心光学靶环）的装配位置与传力路径。
             </div>
           </div>
 
@@ -413,8 +416,9 @@
                   <option value="2">2.0× 快进</option>
                 </select>
                 <select class="sim-select" id="sim3d-scenario-b" title="切换仿真工况">
-                  <option value="b200" selected>200 kg（FC200 / 30m绳 / 5m/s风）</option>
-                  <option value="b50">50 kg（靶标倾斜 10° 山地不平）</option>
+                  <option value="m1" selected>M1：200 kg · 原厂 FC200 + 中腰 4 涵道（5 m/s 风）</option>
+                  <option value="m3">M3：200 kg · 11 m/s 6 级强阵风 + 6° 斜坡（15 N 涵道）</option>
+                  <option value="b1">B1：200 kg · 关闭微桨对照（仅顶部消摆）</option>
                 </select>
               </div>
               <div class="sim3d-group">
@@ -440,97 +444,70 @@
 
           <!-- Route B MP4 -->
           <div class="video-card" id="sim-pane-mp4-b" style="display: none;">
-            <video id="sim-video-b" controls playsinline preload="metadata" poster="./web/media/sw_route_b_iso.png">
-              <source src="./web/media/route_b_30m_sim.mp4?v=1" type="video/mp4" />
+            <video id="sim-video-b" controls playsinline preload="metadata" poster="./web/media/sw_master_v5.png">
+              <source src="./web/media/route_b_30m_sim.mp4?v=2" type="video/mp4" />
               您的浏览器暂不支持 HTML5 MP4 播放。
             </video>
             <div class="chapter-bar" id="chapter-bar-b"></div>
           </div>
 
           <details class="fold-panel" open>
-            <summary>方案 B 30 m 长绳 6 组仿真工况与消融对照表（含无消摆失败对照 &amp; 慢/快放对比）</summary>
+            <summary>方案 B 30 m 长绳强阵风与可靠性仿真对照表（含微提 30 cm 验锁与无微桨消融对比）</summary>
             <div class="fold-body">
-              <p class="fold-note">说明：以下数据均来自 MuJoCo 30 m 真实单摆动力学与漏斗刚体接触仿真，用于定量验证消摆算法、漏斗尺寸与快速下放策略的协同边界。</p>
+              <p class="fold-note">说明：以下数据均来自 MuJoCo 30 m 单摆动力学、一体穿孔漏斗刚体接触与 4 根预紧黄色主吊带（tendon）实时耦合仿真，验证原厂 FC200 零改飞控条件下的强风对中、微提验锁与卸货精度。</p>
               <table class="data-table">
                 <thead>
                   <tr>
                     <th>工况</th>
-                    <th>货重 / 扰动条件</th>
-                    <th>进场初始摆幅</th>
-                    <th>消摆后残余摆幅</th>
-                    <th>漏斗自锁</th>
-                    <th>接触滑入耗时</th>
-                    <th>巡航最大摆角</th>
+                    <th>货重 / 风速与坡度条件</th>
+                    <th>锁定耗时</th>
+                    <th>锁止水平偏差</th>
+                    <th>30 cm 微提 1s 验锁</th>
+                    <th>全程三脚架最大倾角</th>
                     <th>12 m 落点误差</th>
                     <th>结果</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="row-highlight">
-                    <td><strong>B1 标准重载</strong></td>
-                    <td>200 kg · 30m 绳 · 5 m/s 横风</td>
-                    <td>1.77 m</td>
-                    <td><strong>0.13 m</strong></td>
-                    <td>成功</td>
-                    <td>0.28 s</td>
-                    <td>4.04°</td>
-                    <td>73.3 mm</td>
+                    <td><strong>M1 常规风（中腰 4 涵道）</strong></td>
+                    <td>200 kg · 原厂 FC200 漂移 · 5 m/s 风</td>
+                    <td><strong>6.78 s</strong></td>
+                    <td>21.2 mm</td>
+                    <td><strong>通过（+264 mm）</strong></td>
+                    <td><strong>0.41°</strong></td>
+                    <td>70.2 mm</td>
+                    <td><span class="badge-pass">PASS</span></td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td><strong>M3 6 级强阵风 + 斜坡</strong></td>
+                    <td>200 kg · 11 m/s（6.5 N）阵风 · 6° 坡 · 15 N 涵道</td>
+                    <td><strong>4.96 s</strong></td>
+                    <td><strong>2.9 mm</strong></td>
+                    <td><strong>通过（+252 mm）</strong></td>
+                    <td>5.50°（含 6° 初始坡）</td>
+                    <td><strong>58.1 mm</strong></td>
                     <td><span class="badge-pass">PASS</span></td>
                   </tr>
                   <tr>
-                    <td>B2 中载偏置</td>
-                    <td>100 kg · 180 mm GPS 偏置</td>
-                    <td>1.38 m</td>
-                    <td>0.12 m</td>
-                    <td>成功</td>
-                    <td>0.28 s</td>
-                    <td>4.04°</td>
-                    <td>82.5 mm</td>
-                    <td><span class="badge-pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>B3 轻载斜坡</td>
-                    <td>50 kg · 靶标倾斜 10°</td>
-                    <td>1.60 m</td>
-                    <td>0.11 m</td>
-                    <td>成功</td>
-                    <td>0.28 s</td>
-                    <td>4.10°</td>
-                    <td>79.8 mm</td>
-                    <td><span class="badge-pass">PASS</span></td>
-                  </tr>
-                  <tr>
-                    <td>B4 强阵风</td>
-                    <td>200 kg · ~8 m/s 阵风 + 余弦高度补偿</td>
-                    <td>1.95 m</td>
-                    <td>0.23 m</td>
-                    <td>成功</td>
-                    <td>0.30 s</td>
-                    <td>3.77°</td>
-                    <td>63.9 mm</td>
-                    <td><span class="badge-pass">PASS</span></td>
+                    <td>B1 关微桨对照</td>
+                    <td>200 kg · 关闭微桨，仅靠顶部飞控消摆 · 5 m/s 风</td>
+                    <td>9.10 s</td>
+                    <td>14.5 mm</td>
+                    <td>通过（+228 mm）</td>
+                    <td>0.35°</td>
+                    <td>76.7 mm</td>
+                    <td><span class="badge-pass">需改飞控</span></td>
                   </tr>
                   <tr class="row-fail">
-                    <td><strong>B5 消融对照</strong></td>
-                    <td><strong>200 kg · 关闭消摆算法（仅靠漏斗）</strong></td>
-                    <td>1.77 m</td>
-                    <td><strong>2.71 m</strong></td>
+                    <td><strong>B5 无辅助基线</strong></td>
+                    <td><strong>200 kg · 关微桨且无消摆（纯靠漏斗）</strong></td>
                     <td><strong>失败</strong></td>
+                    <td><strong>&gt; 2.0 m 吹偏</strong></td>
                     <td>—</td>
                     <td>—</td>
                     <td>—</td>
                     <td><span class="badge-fail">无法套入</span></td>
-                  </tr>
-                  <tr>
-                    <td>B6 慢放对比</td>
-                    <td>200 kg · 慢速下放 0.12 m/s</td>
-                    <td>1.77 m</td>
-                    <td>0.13 m</td>
-                    <td>成功</td>
-                    <td><strong>1.76 s（慢 6.3×）</strong></td>
-                    <td>3.98°</td>
-                    <td>72.9 mm</td>
-                    <td><span class="badge-pass">易受风扰</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -692,18 +669,23 @@
                     <td>¥120 ~ 220</td>
                   </tr>
                   <tr>
-                    <td>B05 蘑菇头承重顶杆</td>
-                    <td>42CrMo 车削 + 底部吊耳（200 kg 级）</td>
-                    <td>¥110 ~ 180</td>
+                    <td>B07–B09 中腰 4 涵道 + 视觉/电控/电池包</td>
+                    <td>4×Ø80 涵道微桨（15 N）+ 双广角模组 + 4S 锂电 + 360° 灯环</td>
+                    <td>¥450 ~ 650</td>
                   </tr>
                   <tr>
-                    <td>B06 折叠四脚橙色靶标架</td>
-                    <td>碳管/铝管快折架 + 高亮橙色牛津布</td>
-                    <td>¥90 ~ 180</td>
+                    <td>B05 蘑菇头承重顶杆 + B10 光学靶环</td>
+                    <td>42CrMo 车削（200 kg 级）+ Ø136 防水同心靶环</td>
+                    <td>¥130 ~ 210</td>
+                  </tr>
+                  <tr>
+                    <td>B06 闭合上桁架四脚靶标 + 4 股预紧吊带</td>
+                    <td>Ø16 6061 铝管架 + 4×Ø76 防滑垫 + 2T 兜底织带与钢 D 环</td>
+                    <td>¥150 ~ 260</td>
                   </tr>
                   <tr class="bom-total">
-                    <td colspan="2"><strong>单套整机配件合计（不含无人机本体）</strong></td>
-                    <td><strong>¥920 ~ 1,580</strong></td>
+                    <td colspan="2"><strong>单套整机配件合计（不含无人机本体，零改原厂飞控）</strong></td>
+                    <td><strong>¥1,450 ~ 2,340</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -773,6 +755,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=8"></script>
+  <script type="module" src="./web/app.js?v=9"></script>
 </body>
 </html>

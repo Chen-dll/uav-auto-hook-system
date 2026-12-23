@@ -15,46 +15,84 @@
     "target_latch_neck"
   ],
   "fps": 20,
-  "duration_s": 34.0,
-  "frames": 681,
-  "floats_per_frame": 64,
+  "duration_s": 32.0,
+  "frames": 641,
+  "floats_per_frame": 66,
   "phase_names": [
     "0. 30m长绳进场摆动",
-    "1. 闭环消摆与逆风配平",
-    "2. 快速垂直下放套入",
-    "3. 漏斗导引机械自锁",
-    "4. 重载垂直起吊",
+    "1. 闭环对中与逆风配平",
+    "2. 垂直下放套入漏斗",
+    "3. 机械自锁 + 微提30cm停顿1s验锁",
+    "4. 验锁通过 · 重载垂直起吊",
     "5. 消摆巡航 +12m",
     "6. 卸货区精准缓降",
     "7. 延时脱钩升空撤离"
   ],
   "scenarios": {
-    "b200": {
-      "label": "200 kg（FC200 / 30 m 绳 / 5 m/s 横风）",
-      "file": "web/media/sim_traj_b_200kg.bin",
+    "m1": {
+      "label": "200 kg · 原厂FC200 + 中腰4涵道（5 m/s 风）",
+      "file": "web/media/sim_traj_b_m1.bin",
       "phase_times": {
         "0": 0.0,
-        "1": 1.55,
-        "2": 8.85,
-        "3": 9.7,
-        "4": 10.3,
-        "5": 12.9,
-        "6": 24.75,
-        "7": 28.0
+        "1": 0.75,
+        "2": 6.0,
+        "3": 6.8,
+        "4": 8.95,
+        "5": 11.55,
+        "6": 23.35,
+        "7": 26.6
+      },
+      "metrics": {
+        "latch_time_s": 6.78,
+        "latch_radial_err_mm": 21.2,
+        "proof_lift_passed": true,
+        "proof_lift_delta_mm": 263.6,
+        "max_target_tilt_all_deg": 0.41,
+        "dropoff_err_mm": 70.2
       }
     },
-    "b50": {
-      "label": "50 kg（靶标倾斜 10° 山地不平）",
-      "file": "web/media/sim_traj_b_50kg.bin",
+    "m3": {
+      "label": "200 kg · 11 m/s 6级强阵风 + 6°斜坡（15 N 涵道）",
+      "file": "web/media/sim_traj_b_m3.bin",
+      "phase_times": {
+        "0": 0.0,
+        "1": 0.75,
+        "2": 4.2,
+        "3": 5.0,
+        "4": 7.15,
+        "5": 9.75,
+        "6": 21.1,
+        "7": 24.35
+      },
+      "metrics": {
+        "latch_time_s": 4.96,
+        "latch_radial_err_mm": 2.9,
+        "proof_lift_passed": true,
+        "proof_lift_delta_mm": 251.6,
+        "max_target_tilt_all_deg": 5.5,
+        "dropoff_err_mm": 58.1
+      }
+    },
+    "b1": {
+      "label": "200 kg · 关闭微桨对照（仅顶部消摆）",
+      "file": "web/media/sim_traj_b_b1.bin",
       "phase_times": {
         "0": 0.0,
         "1": 1.55,
         "2": 8.25,
         "3": 9.15,
-        "4": 9.75,
-        "5": 12.35,
-        "6": 24.15,
-        "7": 27.5
+        "4": 11.3,
+        "5": 13.9,
+        "6": 25.7,
+        "7": 29.0
+      },
+      "metrics": {
+        "latch_time_s": 9.1,
+        "latch_radial_err_mm": 14.5,
+        "proof_lift_passed": true,
+        "proof_lift_delta_mm": 228.1,
+        "max_target_tilt_all_deg": 0.35,
+        "dropoff_err_mm": 76.7
       }
     }
   }

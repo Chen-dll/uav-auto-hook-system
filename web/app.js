@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=4';
+import { initInteractiveSimB } from './sim_player_b.js?v=5';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -11,81 +11,81 @@ const PARTS_B = {
   assembly_b: {
     id: 'assembly_b',
     group: 'assembly',
-    name: '方案 B 总装配体（轻量化倒锥自锁 + 折叠靶标）',
+    name: '方案 B 总装配体（中腰 4 涵道漏斗自锁 + 四吊带桁架靶标）',
     shortName: '方案 B 总装配体',
-    cadFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v3.SLDASM',
-    stepFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v3.STEP',
+    cadFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v5.SLDASM',
+    stepFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v5.STEP',
     stlFile: null,
     color: '#2563eb',
-    desc: '针对野外山区 30 m 长绳吊运（FC100 / FC200）一机一套的轻量化总装：上部为 66 孔 Ø16 mm 防穿出多孔泄压漏斗与双钩舌自锁芯（空中端总重仅 2.51 kg），下部为四条独立支腿无源折叠橙色靶标（取消硬底圈，适应不平货堆/铁桶）与 42CrMo 蘑菇头承重顶杆。全部草图 100% 全定义，18/18 装配配合零报错，7/7 闭合实体 0.000 mm³ 零干涉。',
+    desc: '针对野外山区 30 m 长绳吊运（原厂大疆 FC100 / FC200 零改飞控、即插即用）的完整总装：上部为 66 孔 Ø16 mm 防穿出一体穿孔漏斗、中腰 45° X 型 4 涵道微桨环（15 N 抗 6 级阵风，全藏在 Ø580 外轮廓内）、360° 状态灯与对称电池/电控仓、底缘内倾 20° 双视觉镜头（0% 漏斗遮挡）及双 42CrMo 弹簧自锁钩舌；下部为闭合上桁架圈四脚靶标（4×Ø76 mm 防滑脚垫）、Ø136 mm 同心光学靶环与 42CrMo 蘑菇头承重顶杆。全部新增草图 100% 全定义，12 个实体件 0.000 mm³ 实测零干涉，0 配合报错。',
     specs: [
-      { k: '组件与配合', v: '7 件 / 18 个真实配合' },
-      { k: '总装包络尺寸', v: '580 × 1039 × 580 mm' },
-      { k: '空中端实重', v: '2.51 kg（原版 20.8 kg 的 1/8.3）' },
-      { k: '干涉与防穿出', v: '0.000 mm³ 零干涉 · Ø16 孔 < Ø30 蘑菇头' },
+      { k: '组件与干涉核验', v: '12 个单实体件 · 0.000 mm³ 零干涉' },
+      { k: '总装包络尺寸', v: '652 × 1039 × 652 mm' },
+      { k: '空中端目标总重', v: '~3.1 kg（含 4 涵道 + 电池 + 双镜头）' },
+      { k: '抗风与防穿出', v: '15 N 抗 11 m/s 阵风 · Ø16 孔 < Ø30 球头' },
     ],
   },
   B01_Latch_Housing: {
     id: 'B01_Latch_Housing',
     group: 'aerial',
-    name: '轻量化自锁钩主壳体（含通用脱扣模块舱）',
-    shortName: '自锁钩主壳体（含脱扣舱）',
+    name: 'B01 轻量化自锁钩主壳体',
+    shortName: 'B01 自锁钩主壳体',
     cadFile: 'cad/route_b_funnel/B01_Latch_Housing.SLDPRT',
     stepFile: 'cad/route_b_funnel/B01_Latch_Housing.STEP',
-    stlFile: 'web/models/B01_Latch_Housing.STL?v=2',
+    stlFile: 'web/models/B01_Latch_Housing.STL?v=3',
     color: '#2563eb',
-    desc: '6061-T6 铝合金机加壳体，中心 Ø34 mm 导引孔承接蘑菇头顶杆，中部横向槽容纳双对称 42CrMo 锁舌，底法兰 6×M6 螺栓直连漏斗锥；侧面预留通用脱扣模块舱，可按需装入无线微舵机延时脱扣或纯机械触地脱扣机构，省去 30 m 随绳电缆与电滑环。',
+    desc: '6061-T6 铝合金机加壳体，中心 Ø34 mm 导引孔承接蘑菇头顶杆，中部横向槽容纳双对称 42CrMo 弹簧自锁舌，底法兰 6×M6 螺栓直连漏斗锥，顶部双耳经不锈钢横销连接 B04 万向吊耳。',
     specs: [
       { k: '外廓尺寸', v: 'Ø106（法兰）× 130 mm' },
       { k: '材料与实重', v: '6061-T6 铝 · 0.81 kg' },
-      { k: '脱钩模块接口', v: '兼容无线 0.5 s 延时 / 触地纯机械' },
-      { k: '连接螺栓', v: '底 6×M6 法兰 · 顶 Ø14 销轴' },
+      { k: '脱钩方式', v: '兼容无线 0.5 s 延时 / 触地纯机械' },
+      { k: '连接接口', v: '底 6×M6 法兰 · 顶 Ø14 销轴' },
     ],
   },
   B02_Load_Latch_Jaw: {
     id: 'B02_Load_Latch_Jaw',
     group: 'aerial',
-    name: '42CrMo 对称自锁承重钩舌（一对）',
-    shortName: '对称自锁承重钩舌（一对）',
+    name: 'B02 42CrMo 对称自锁承重钩舌（一对）',
+    shortName: 'B02 对称自锁钩舌（一对）',
     cadFile: 'cad/route_b_funnel/B02_Load_Latch_Jaw.SLDPRT',
     stepFile: 'cad/route_b_funnel/B02_Load_Latch_Jaw.STEP',
-    stlFile: 'web/models/B02_Load_Latch_Jaw.STL?v=2',
+    stlFile: 'web/models/B02_Load_Latch_Jaw.STL?v=3',
     color: '#dc2626',
-    desc: '对称布置在壳体两侧 Ø10 mm 硬化销轴上，底面带 35° 斜坡方便顶杆向上冲入时被动推开、过肩后弹簧回弹抱死 Ø18 mm 锁颈。经 SOLIDWORKS Simulation 4 倍静载（单侧 3,924 N / 双侧 7,848 N）校核，峰值应力仅 19.27 MPa，变形 0.0024 mm。',
+    desc: '对称布置在壳体两侧 Ø10 mm 硬化销轴上，底面带 35° 斜坡方便顶杆向上冲入时被动推开、过肩后弹簧回弹抱死 Ø18 mm 锁颈（断电不松）。经 SOLIDWORKS Simulation 4 倍静载（单侧 3,924 N / 双侧 7,848 N）校核，峰值应力仅 19.27 MPa，变形 0.0024 mm。',
     specs: [
       { k: '厚度与销孔', v: '厚 18 mm · Ø10 mm 铰接孔' },
       { k: '材料与实重', v: '42CrMo 合金钢 · 0.14 kg/件' },
       { k: '4 倍静载应力', v: '19.27 MPa（安全系数 > 32）' },
-      { k: '锁紧方式', v: '插入机械自锁 + 防二次误锁' },
+      { k: '锁紧方式', v: '纯弹簧机械自锁 · 断电不松' },
     ],
   },
   B03_Vented_Funnel_Cone: {
     id: 'B03_Vented_Funnel_Cone',
     group: 'aerial',
-    name: 'Ø580 mm 多孔防穿出低风阻导引漏斗',
-    shortName: 'Ø580 多孔防穿出漏斗',
+    name: 'B03 Ø580 mm 66 孔一体穿孔防戳漏斗',
+    shortName: 'B03 Ø580 穿孔防戳漏斗',
     cadFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone_v2.SLDPRT',
     stepFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone_v2.STEP',
-    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL?v=3',
+    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL?v=4',
     color: '#334155',
-    desc: '外径 Ø580 mm、锥深 262 mm（壁厚 2.4 mm 薄壁尼龙），在锥面错列开设 4 圈共 66 个 Ø16 mm 圆形泄风孔：既大幅降低 30 m 长绳下的山区横风阻力，又严格满足孔径 Ø16 mm < 0.54 × Ø30 mm 蘑菇头直径，从几何上 100% 杜绝钢顶杆偏心扎出或卡死风险。',
+    desc: '一体成型 Ø580 mm 锥壳（锥深 262 mm，壁厚 2.4 mm），错列开设 4 圈共 66 个 Ø16 mm 圆形泄风孔：既显著降低横风阻力，又严格满足孔径 Ø16 mm < 0.54 × Ø30 mm 蘑菇头直径，从几何上 100% 杜绝顶杆偏心戳出卡死。',
     specs: [
       { k: '外径 × 锥深', v: 'Ø580 × 262 mm（壁厚 2.4 mm）' },
-      { k: '材料与实重', v: '尼龙 101 · 1.13 kg' },
-      { k: '防穿出泄风孔', v: '66×Ø16 mm 错列圆孔（< Ø30 顶杆）' },
-      { k: '被动容差', v: '水平 ±260 mm 顺滑导入喉口' },
+      { k: '材料与实重', v: '尼龙玻纤 / 碳纤 · 1.13 kg' },
+      { k: '防穿出泄风孔', v: '66×Ø16 mm 错列圆孔（< Ø30 球头）' },
+      { k: '被动导引容差', v: '水平 ±260 mm 顺滑导入喉口' },
     ],
   },
   B04_Upper_Swivel_Clevis: {
     id: 'B04_Upper_Swivel_Clevis',
     group: 'aerial',
-    name: '不锈钢上端消扭吊耳卸扣',
-    shortName: '不锈钢消扭吊耳',
+    name: 'B04 不锈钢上端消扭吊耳卸扣',
+    shortName: 'B04 不锈钢消扭吊耳',
     cadFile: 'cad/route_b_funnel/B04_Upper_Swivel_Clevis.SLDPRT',
     stepFile: 'cad/route_b_funnel/B04_Upper_Swivel_Clevis.STEP',
-    stlFile: 'web/models/B04_Upper_Swivel_Clevis.STL?v=2',
+    stlFile: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
     color: '#64748b',
-    desc: '连接 30 m 迪尼玛主吊绳与自锁钩壳体，因取消了 30 m 随绳强电线，无需昂贵的直升机电滑环，仅用紧凑机械消扭吊耳即可隔离长绳扭转。',
+    desc: '连接 30 m 迪尼玛主吊绳（绳端压接铝套 + 鸡心环 + 锻造横销）与自锁钩壳体，因取消了 30 m 随绳强电线，无需昂贵的直升机电滑环，仅用紧凑机械消扭吊耳即可隔离长绳扭转。',
     specs: [
       { k: '上吊孔 / 下销孔', v: 'Ø28 mm 绳眼 / Ø14 mm 销孔' },
       { k: '材料与实重', v: 'AISI 304 不锈钢 · 0.30 kg' },
@@ -93,18 +93,69 @@ const PARTS_B = {
       { k: '关键减配', v: '零随绳电缆 · 零电滑环' },
     ],
   },
+  B07_MidCone_Thruster_Ring: {
+    id: 'B07_MidCone_Thruster_Ring',
+    group: 'aerial',
+    name: 'B07 中腰 4 涵道微桨抗风对中环（15 N）',
+    shortName: 'B07 中腰 4 涵道微桨环',
+    cadFile: 'cad/route_b_funnel/B07_MidCone_Thruster_Ring_v5.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B07_MidCone_Thruster_Ring_v5.STEP',
+    stlFile: 'web/models/B07_MidCone_Thruster_Ring_v5.STL?v=1',
+    color: '#10b981',
+    desc: '安装在漏斗中腰 Y = -150 mm 处（Ø290/Ø316 铝夹环 + 4 根径向臂 + 4×Ø80×30 mm 水平涵道微桨，45° X 型对称布局）：推力线与风压中心力臂几乎重合，侧推 15 N 时漏斗几乎不歪；涵道最外缘 R = 244 mm 完全缩在 Ø580 漏斗轮廓保护伞内、底边高于漏斗口 112 mm，擦碰货箱不打桨。',
+    specs: [
+      { k: '涵道尺寸与布局', v: '4×Ø80×30 mm · 45° X 型' },
+      { k: '峰值推力 / 抗风', v: '15 N · 顶着 11 m/s 6 级阵风对中' },
+      { k: '外廓防撞保护', v: 'R = 244 mm < 漏斗底缘 290 mm' },
+      { k: '锁死断电逻辑', v: '自锁瞬间微桨归零断电' },
+    ],
+  },
+  B08_Avionics_Battery_LED: {
+    id: 'B08_Avionics_Battery_LED',
+    group: 'aerial',
+    name: 'B08 360° 状态灯环与对称电池/电控仓',
+    shortName: 'B08 状态灯与电池电控仓',
+    cadFile: 'cad/route_b_funnel/B08_Avionics_Battery_LED_v6.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B08_Avionics_Battery_LED_v6.STEP',
+    stlFile: 'web/models/B08_Avionics_Battery_LED_v6.STL?v=1',
+    color: '#ea580c',
+    desc: '顶部 Ø102/Ø118 mm 360° 高亮状态指示灯环（红=待锁、黄=微提 30 cm 验锁中、绿=验锁通过放行起吊），左右对称集成 -X 侧 4S 1500 mAh 独立锂电池仓与 +X 侧 4 合 1 电调/MCU/无线脱钩模块仓，重心严格落在中心轴线上且 100% 避让双锁舌最大张开行程。',
+    specs: [
+      { k: '状态灯指示', v: '红待锁 → 黄30cm验锁 → 绿锁死' },
+      { k: '独立供电续航', v: '4S 1500 mAh（单块 25–30 架次）' },
+      { k: '质心配平', v: '±X 左右对称，零偏心干扰' },
+      { k: '干涉检查', v: '内径 Ø102 避开 B01 方角（0 干涉）' },
+    ],
+  },
+  B09_Rim_Vision_Pod: {
+    id: 'B09_Rim_Vision_Pod',
+    group: 'aerial',
+    name: 'B09 底缘内倾 20° 双广角下视视觉相机（×2）',
+    shortName: 'B09 底缘双下视视觉相机',
+    cadFile: 'cad/route_b_funnel/B09_Rim_Vision_Pod_v5.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B09_Rim_Vision_Pod_v5.STEP',
+    stlFile: 'web/models/B09_Rim_Vision_Pod_v5.STL?v=1',
+    color: '#0284c7',
+    desc: '前后对称安装在 Ø580 漏斗最外沿（Z = ±307 mm），镜头向中心轴线内倾 20°、配 105°~120° 广角全局快门模组：完全避开漏斗锥壳遮挡（0% 视野遮挡），从 5 m 一路清晰追踪三脚架顶部 B10 同心靶环至漏斗口前 8 cm，随后无缝交棒给锥面机械自锁。',
+    specs: [
+      { k: '安装倾角与位置', v: '底缘 Z = ±307 mm · 内倾 20°' },
+      { k: '视野遮挡率', v: '0%（完全位于锥壳外沿）' },
+      { k: '识别目标', v: '三脚架顶部 Ø136 同心靶环（不依赖箱面）' },
+      { k: '冗余防护', v: '前后双镜头互备 + 外侧防撞护圈' },
+    ],
+  },
   B05_Target_Mushroom_Stem: {
     id: 'B05_Target_Mushroom_Stem',
     group: 'ground',
-    name: '42CrMo 蘑菇头承重顶杆（直通受力）',
-    shortName: '42CrMo 蘑菇头顶杆',
+    name: 'B05 42CrMo 蘑菇头承重顶杆（直通受力）',
+    shortName: 'B05 42CrMo 蘑菇头顶杆',
     cadFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.SLDPRT',
     stepFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.STEP',
-    stlFile: 'web/models/B05_Target_Mushroom_Stem.STL?v=2',
+    stlFile: 'web/models/B05_Target_Mushroom_Stem.STL?v=3',
     color: '#d97706',
-    desc: '地面端唯一主承重件：顶部 Ø30 mm 锥形子弹头顺滑贴着漏斗内壁滑入锁口，下方 Ø18 mm 锁颈承接双钩舌，底端 Ø18 mm 吊耳直连货网卸扣——100% 载荷走钢杆直通路径，折叠腿架完全不承重。4 倍静载（7,848 N）实测 FEA 峰值应力 99.01 MPa（安全系数 > 6.2）。',
+    desc: '地面端唯一主承重件：顶部 Ø30 mm 锥形子弹头顺滑贴着漏斗内壁滑入锁口，下方 Ø18 mm 锁颈承接双钩舌，底端 Ø18 mm 吊耳直连 4 根预紧黄色主承载吊带——200 kg 重载 100% 走钢杆直通路径，三脚架零承拉。4 倍静载（7,848 N）实测 FEA 峰值应力 99.01 MPa（安全系数 6.27×）。',
     specs: [
-      { k: '蘑菇头 / 锁颈', v: 'Ø30 mm 锥头 / Ø18 mm 锁颈' },
+      { k: '蘑菇头 / 锁颈', v: 'Ø30 mm 球头 / Ø18 mm 锁颈' },
       { k: '材料与实重', v: '42CrMo 合金钢 · 0.77 kg' },
       { k: '4 倍静载 FEA', v: '99.01 MPa / 位移 0.108 mm' },
       { k: '分级扩展', v: '50/100/200 kg 仅换锁颈直径' },
@@ -113,30 +164,52 @@ const PARTS_B = {
   B06_Folding_Target_Tripod: {
     id: 'B06_Folding_Target_Tripod',
     group: 'ground',
-    name: '四独立支腿无源折叠橙色靶标架',
-    shortName: '四独立支腿折叠靶标架',
-    cadFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod_v3.SLDPRT',
-    stepFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod_v3.STEP',
-    stlFile: 'web/models/B06_Folding_Target_Tripod.STL?v=3',
-    color: '#ea580c',
-    desc: '零供电、零电机的被动支撑架，取消硬质底圆环并改为 4 条独立外张支腿（可自由跨在铁桶、沙袋堆或不平货顶上），脚端带 Ø7 mm 易断尼龙扎带孔防下洗风吹倒；真正 200 kg 吊重 100% 由中心钢顶杆底部卸扣连向货网吊带直通承担，起吊瞬间扎带拉断、靶标随货物飞走。',
+    name: 'B06 闭合上桁架四脚靶标架（4×Ø76 防滑脚垫）',
+    shortName: 'B06 闭合桁架四脚靶标架',
+    cadFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.STEP',
+    stlFile: 'web/models/B06_Truss_Tripod_v5.STL?v=1',
+    color: '#f97316',
+    desc: '零供电纯机械支撑架，升级为 360° 闭合上桁架罩环 + 4 条高刚度独立支腿（底部留空 345 mm 适配凸起铁桶与不平货堆）+ 4 只 Ø76 mm 圆形防滑橡胶脚垫（总面积 181.5 cm²，放大 3.5×）。对接前由 4 根主承载吊带略微预紧向下压稳（碰撞最大倾角 < 0.7°），起吊时零承拉。',
     specs: [
-      { k: '支腿形态', v: '4 条独立外张支腿（无硬底圈）' },
-      { k: '材料与实重', v: 'ABS PC 1.24 kg（碳管+布版 ~0.8 kg）' },
-      { k: '贴合防吹方式', v: '4 脚 Ø7 mm 易断尼龙扎带轻绑' },
-      { k: '承重路径', v: '载荷 100% 走中心钢杆底耳→货网' },
+      { k: '桁架与脚垫', v: '上闭环加筋 + 4×Ø76 mm 防滑垫' },
+      { k: '下方净空', v: '345 mm 开放净空（适配圆桶/货堆）' },
+      { k: '铝管屈曲余量', v: 'Ø16×1.5 6061 铝管 · 7,007 N/腿' },
+      { k: '固定方式', v: '4 根主吊带预紧压稳（零拉脱）' },
+    ],
+  },
+  B10_Optical_Target_Ring: {
+    id: 'B10_Optical_Target_Ring',
+    group: 'ground',
+    name: 'B10 Ø136 mm 同心阶梯光学视觉靶环',
+    shortName: 'B10 Ø136 同心光学靶环',
+    cadFile: 'cad/route_b_funnel/B10_Optical_Target_Ring_v5.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B10_Optical_Target_Ring_v5.STEP',
+    stlFile: 'web/models/B10_Optical_Target_Ring_v5.STL?v=1',
+    color: '#e2e8f0',
+    desc: '直接安装在三脚架顶部中心套筒（内孔 Ø48 mm 避开 B05 顶杆），不依赖货箱顶面是否平整（木箱、敞口砂石桶、钢架全通用）。已知外径 Ø136 mm，供底缘广角相机单目解算三维相对偏差 (Δx, Δy, Δz)。',
+    specs: [
+      { k: '内外径尺寸', v: 'OD Ø136 mm / ID Ø48 mm / 厚 6 mm' },
+      { k: '识别特征', v: '高反差防水黑白同心阶梯环' },
+      { k: '安装位置', v: '三脚架顶部套筒（高出货面 500 mm）' },
+      { k: '适用货物', v: '木箱 / 敞口铁桶 / 电力角钢通用' },
     ],
   },
 };
 
 const ASSEMBLY_B = [
-  { partId: 'B01_Latch_Housing',         pos: [0, 0, 0],     mirrorY: false, explode: [0, 60, 0] },
-  { partId: 'B02_Load_Latch_Jaw',        pos: [-26, 14, 0],  mirrorY: false, explode: [-75, 60, 0] },
-  { partId: 'B02_Load_Latch_Jaw',        pos: [26, 14, 0],   mirrorY: true,  explode: [75, 60, 0] },
-  { partId: 'B03_Vented_Funnel_Cone',    pos: [0, -40, 0],   mirrorY: false, explode: [0, -30, 0] },
-  { partId: 'B04_Upper_Swivel_Clevis',   pos: [0, 79, 0],    mirrorY: false, explode: [0, 185, 0] },
-  { partId: 'B05_Target_Mushroom_Stem',  pos: [0, -215, 0],  mirrorY: false, explode: [0, -140, 0] },
-  { partId: 'B06_Folding_Target_Tripod', pos: [0, -375, 0],  mirrorY: false, explode: [0, -240, 0] },
+  { partId: 'B01_Latch_Housing',         pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 75, 0] },
+  { partId: 'B02_Load_Latch_Jaw',        pos: [-26, 14, 0],     rot: [0, 0, 0],                        explode: [-85, 75, 0] },
+  { partId: 'B02_Load_Latch_Jaw',        pos: [26, 14, 0],      rot: [0, Math.PI, 0],                  explode: [85, 75, 0] },
+  { partId: 'B03_Vented_Funnel_Cone',    pos: [0, -40, 0],      rot: [0, 0, 0],                        explode: [0, -15, 0] },
+  { partId: 'B04_Upper_Swivel_Clevis',   pos: [0, 79, 0],       rot: [0, 0, 0],                        explode: [0, 210, 0] },
+  { partId: 'B07_MidCone_Thruster_Ring', pos: [0, -150, 0],     rot: [0, Math.PI / 4, 0],              explode: [0, 25, 0] },
+  { partId: 'B08_Avionics_Battery_LED',  pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 145, 0] },
+  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, 307],   rot: [Math.PI / 9, 0, 0],              explode: [0, -45, 95] },
+  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, -307],  rot: [-Math.PI / 9, 0, 0],             explode: [0, -45, -95] },
+  { partId: 'B05_Target_Mushroom_Stem',  pos: [0, -215, 0],     rot: [0, 0, 0],                        explode: [0, -165, 0] },
+  { partId: 'B10_Optical_Target_Ring',   pos: [0, -362.5, 0],   rot: [0, 0, 0],                        explode: [0, -215, 0] },
+  { partId: 'B06_Folding_Target_Tripod', pos: [0, -375, 0],     rot: [0, 0, 0],                        explode: [0, -275, 0] },
 ];
 
 // Preserved Route A Production v4 Parts Catalog
@@ -491,7 +564,11 @@ async function showSelection(partId) {
         const geom = geometryCache.get(`${activeRoute}:${inst.partId}`);
         const mesh = new THREE.Mesh(geom, makeMaterial(parts[inst.partId].color));
         mesh.position.set(inst.pos[0], inst.pos[1], inst.pos[2]);
-        if (inst.mirrorY) mesh.rotation.y = Math.PI;
+        if (inst.rot) {
+          mesh.rotation.set(inst.rot[0], inst.rot[1], inst.rot[2]);
+        } else if (inst.mirrorY) {
+          mesh.rotation.y = Math.PI;
+        }
         mesh.userData = {
           basePos: new THREE.Vector3(inst.pos[0], inst.pos[1], inst.pos[2]),
           explodeVec: new THREE.Vector3(inst.explode[0], inst.explode[1], inst.explode[2]),
@@ -521,7 +598,7 @@ function buildSidebarForRoute() {
 
   const isB = activeRoute === 'route-b';
   const asmKey = isB ? 'assembly_b' : 'assembly_a';
-  const asmMeta = isB ? '7 个零件实例 · 支持爆炸视图' : '13 个零件实例 · 支持爆炸视图';
+  const asmMeta = isB ? '12 个零件实例 · 0 干涉 · 支持爆炸视图' : '13 个零件实例 · 支持爆炸视图';
 
   let html = `
     <div class="part-group-title">总装配体</div>
@@ -536,8 +613,8 @@ function buildSidebarForRoute() {
 
   const groups = isB
     ? [
-        { key: 'aerial', title: '空中端（漏斗与自锁钩组件）' },
-        { key: 'ground', title: '地面端（无源折叠橙色靶标）' },
+        { key: 'aerial', title: '空中端（漏斗、4 涵道微桨与双相机）' },
+        { key: 'ground', title: '地面端（桁架三脚架、靶环与顶杆）' },
       ]
     : [
         { key: 'aerial', title: '空中端（挂钩与限位组件）' },

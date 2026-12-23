@@ -1,19 +1,18 @@
-"""MuJoCo 4.2 scene builder for Route B (MJCF XML via MjSpec.from_string):
-30 m Long-Line Heavy-Lift UAV (FC100/FC200) + Lightweight Vented Inverted-Cone
-Auto-Latching Hook + Passive Folding High-Vis Orange Ground Target.
-
-Coordinate conventions (world frame, meters):
-- Ground plane at Z = 0.0
-- Pickup cargo crate center at (X = 0.0, Y = 0.0), height 0.60 m (top at Z = 0.60 m)
-- Ground folding orange target sits atop cargo: base at Z = 0.60 m, tripod hub at Z = 1.10 m,
-  mushroom stem tip at Z = 1.32 m, latch neck center at Z = 1.265 m.
-- UAV starts at Z = 31.85 m with L = 30.0 m taut sling -> funnel rim initially ~Z = 1.54 m.
-- Drop-off zone at X = +12.0 m, Y = 0.0 m.
+"""MuJoCo 4.2 local verification scene builder for Route B (Upgraded v5 — Real SolidWorks STL Visuals):
+- Real 1-piece SolidWorks smooth perforated anti-poke funnel cone (B03_Vented_Funnel_Cone.STL, 66x Ø16 mm holes)
+  backed by invisible 12-slat concave inner-glide collision proxies (group="3", zero patchwork visuals!)
+- Real SolidWorks B01 latch housing, B04 upper swivel clevis, and B05 machined mushroom stem
+- Realistic 30 m rope termination: crimped aluminum ferrule + steel eye thimble + forged shackle cross-pin
+  with hinge pivot placed strictly at the shackle pin (z = +0.172 m) -> ZERO rope piercing on tilt!
+- 4 horizontal 4-inch shrouded micro-thrusters in unobstructed X-layout (45/135/225/315 deg, 15 N peak)
+- 360-deg status LED beacon ring (RED armed -> AMBER 30 cm proof-lift -> GREEN verified locked)
+- 4-leg closed-truss orange tripod with Ø76 mm circular anti-slip feet + 4 pre-tensioned yellow tendons.
 """
 
 from __future__ import annotations
 
 import math
+import pathlib
 import numpy as np
 import mujoco
 
@@ -29,6 +28,36 @@ CARGO_HALF_X = 0.450
 CARGO_HALF_Y = 0.350
 DROPOFF_X_M = 12.0
 
+# Hinge articulation pivot height inside aerial_funnel_unit = exact centerline of B04 upper ring
+CLEVIS_PIN_Z_LOCAL = 0.139
+
+_STL_NAMES = (
+    "B01_Latch_Housing.STL",
+    "B03_Vented_Funnel_Cone.STL",
+    "B04_Upper_Swivel_Clevis.STL",
+    "B05_Target_Mushroom_Stem.STL",
+)
+
+
+def _load_cad_stl_assets() -> dict[str, bytes]:
+    """Load real SolidWorks STL bytes in Python to bypass Windows Unicode fopen paths."""
+    sim_dir = pathlib.Path(__file__).resolve().parent
+    candidate_dirs = [
+        sim_dir.parent / "web" / "models",
+        sim_dir / "meshes",
+        sim_dir.parent / "cad" / "route_b_funnel",
+    ]
+    assets: dict[str, bytes] = {}
+    for name in _STL_NAMES:
+        for d in candidate_dirs:
+            p = d / name
+            if p.exists():
+                assets[name] = p.read_bytes()
+                break
+        if name not in assets:
+            raise FileNotFoundError(f"Required SolidWorks mesh not found: {name}")
+    return assets
+
 
 def _quat_str(R: np.ndarray) -> str:
     q = np.zeros(4)
@@ -36,9 +65,124 @@ def _quat_str(R: np.ndarray) -> str:
     return f"{q[0]:.6f} {q[1]:.6f} {q[2]:.6f} {q[3]:.6f}"
 
 
-def _build_funnel_xml(n_panels: int = 12) -> str:
-    """Generate XML geoms for hollow 3D vented inverted funnel cone (Ø580 mm -> Ø50 mm)."""
+def _build_mid_cone_thrusters_and_rim_cams_xml() -> str:
+    """Mid-cone envelope-protected 4 shrouded micro-thrusters (z=-0.150 m, R=0.235 m, inside Ø580 mm envelope)
+    + bottom-rim 20-deg inward-tilted wide-angle vision cameras (R=0.295 m, z=-0.292 m, 0% cone occlusion!)."""
     lines: list[str] = []
+    z_ring = -0.150
+    r_cone_ring = 0.136  # Exact outer surface of B03 cone at z = -0.150 m
+    r_duct = 0.235       # Center of Ø80 mm x 30 mm duct -> outer face at 0.250 m (< 0.290 m rim!)
+
+    # 1. Machined dark-anodized mounting clamp ring around mid-cone exterior (z = -0.150 m)
+    n_seg = 16
+    for i in range(n_seg):
+        a0 = 2.0 * math.pi * i / n_seg
+        a1 = 2.0 * math.pi * (i + 1) / n_seg
+        x0, y0 = r_cone_ring * math.cos(a0), r_cone_ring * math.sin(a0)
+        x1, y1 = r_cone_ring * math.cos(a1), r_cone_ring * math.sin(a1)
+        lines.append(
+            f'            <geom name="mid_clamp_seg_{i:02d}" type="capsule" '
+            f'fromto="{x0:.4f} {y0:.4f} {z_ring:.4f} {x1:.4f} {y1:.4f} {z_ring:.4f}" size="0.007" '
+            f'contype="0" conaffinity="0" mass="0.005" rgba="0.14 0.17 0.21 1"/>'
+        )
+
+    # 2. 4 Radial Carbon Arms + Ø80 mm Shrouded Micro-Thrusters at 45/135/225/315 deg (15 N total thrust)
+    for i, ang_deg in enumerate([45, 135, 225, 315]):
+        az = math.radians(ang_deg)
+        ca, sa = math.cos(az), math.sin(az)
+        # Carbon strut anchored to mid-cone clamp ring + diagonal brace up to top collar
+        x_in, y_in = r_cone_ring * ca, r_cone_ring * sa
+        x_arm, y_arm = (r_duct - 0.016) * ca, (r_duct - 0.016) * sa
+        lines.append(
+            f'            <geom name="duct_arm_{i}" type="capsule" '
+            f'fromto="{x_in:.4f} {y_in:.4f} {z_ring:.4f} {x_arm:.4f} {y_arm:.4f} {z_ring:.4f}" size="0.0075" '
+            f'contype="0" conaffinity="0" mass="0.025" rgba="0.15 0.18 0.22 1"/>'
+        )
+        # Upper diagonal tension strut from duct top to upper cone collar for rock-solid stiffness
+        lines.append(
+            f'            <geom name="duct_brace_{i}" type="capsule" '
+            f'fromto="{0.056 * ca:.4f} {0.056 * sa:.4f} -0.052 {x_arm:.4f} {y_arm:.4f} {z_ring + 0.036:.4f}" size="0.0045" '
+            f'contype="0" conaffinity="0" mass="0.010" rgba="0.22 0.25 0.30 1"/>'
+        )
+
+        # Exact radial orientation: local +Z points radially outward along (ca, sa, 0)
+        ez = np.array([ca, sa, 0.0])
+        ey = np.array([-sa, ca, 0.0])
+        ex = np.cross(ey, ez)
+        q_rad = _quat_str(np.column_stack([ex, ey, ez]))
+
+        px, py = r_duct * ca, r_duct * sa
+        # Outer protective duct shroud (emerald green) + inner spinning rotor disc (gold) + motor hub (dark)
+        lines.append(
+            f'            <geom name="duct_shroud_{i}" type="cylinder" size="0.040 0.015" '
+            f'pos="{px:.4f} {py:.4f} {z_ring:.4f}" quat="{q_rad}" '
+            f'contype="0" conaffinity="0" mass="0.11" rgba="0.10 0.72 0.52 0.94"/>'
+        )
+        lines.append(
+            f'            <geom name="duct_prop_{i}" type="cylinder" size="0.033 0.003" '
+            f'pos="{(r_duct + 0.004) * ca:.4f} {(r_duct + 0.004) * sa:.4f} {z_ring:.4f}" quat="{q_rad}" '
+            f'contype="0" conaffinity="0" mass="0.01" rgba="0.96 0.80 0.16 0.78"/>'
+        )
+        lines.append(
+            f'            <geom name="duct_hub_{i}" type="cylinder" size="0.011 0.017" '
+            f'pos="{px:.4f} {py:.4f} {z_ring:.4f}" quat="{q_rad}" '
+            f'contype="0" conaffinity="0" rgba="0.16 0.19 0.24 1"/>'
+        )
+
+    # 3. Dual Symmetric Bottom-Rim 20-deg Inward-Tilted Downward Vision Cameras (R=0.294 m, z=-0.292 m)
+    # Completely outside the cone shadow -> 0% funnel occlusion from 5.0 m down to 0.08 m before capture!
+    tilt = math.radians(20.0)
+    for idx, sign_y in enumerate([-1.0, 1.0]):
+        cy = sign_y * 0.294
+        cz = -0.290
+        # Camera optical axis points inward (-sign_y along Y) and downward (-Z) at 20 deg
+        ez = np.array([0.0, -sign_y * math.sin(tilt), -math.cos(tilt)])
+        ex = np.array([1.0, 0.0, 0.0])
+        ey = np.cross(ez, ex)
+        q_cam = _quat_str(np.column_stack([ex, ey, ez]))
+
+        # Protective aluminum rim housing + blue wide-angle global-shutter lens
+        lines.append(
+            f'            <geom name="rim_cam_guard_{idx}" type="box" size="0.022 0.018 0.016" '
+            f'pos="0.0 {cy:.4f} {cz + 0.006:.4f}" quat="{q_cam}" '
+            f'contype="0" conaffinity="0" mass="0.035" rgba="0.15 0.18 0.22 1"/>'
+        )
+        lx = 0.0
+        ly = cy + ez[1] * 0.016
+        lz = (cz + 0.006) + ez[2] * 0.016
+        lines.append(
+            f'            <geom name="rim_cam_lens_{idx}" type="cylinder" size="0.011 0.005" '
+            f'pos="{lx:.4f} {ly:.4f} {lz:.4f}" quat="{q_cam}" '
+            f'contype="0" conaffinity="0" rgba="0.16 0.68 0.98 1"/>'
+        )
+        # Orange protective roll-cage lip around outer rim edge of camera
+        lines.append(
+            f'            <geom name="rim_cam_bumper_{idx}" type="capsule" '
+            f'fromto="-0.026 {sign_y * 0.308:.4f} -0.304 0.026 {sign_y * 0.308:.4f} -0.304" size="0.006" '
+            f'contype="0" conaffinity="0" rgba="0.95 0.62 0.08 1"/>'
+        )
+        # Real First-Person Onboard Wide-Angle Camera (105 deg FOV, tilted 20 deg inward!) on front -Y rim
+        if idx == 0:
+            # Looks along -Z_cam = (0, +sin(20), -cos(20)) -> X=(1,0,0), Y=(0, cos(20), sin(20))
+            lines.append(
+                f'            <camera name="cam_onboard_rim" pos="0.0 {ly + ez[1]*0.008:.4f} {lz + ez[2]*0.008:.4f}" '
+                f'xyaxes="1 0 0 0 {math.cos(tilt):.4f} {math.sin(tilt):.4f}" fovy="105"/>'
+            )
+
+    return "\n".join(lines)
+
+
+def _build_funnel_xml(n_panels: int = 12) -> str:
+    """Real 1-piece SolidWorks smooth perforated cone (visual) + invisible convex collision shell (physics)."""
+    lines: list[str] = []
+    # 1. Real 1-piece SolidWorks perforated cone mesh (smooth seamless circular shell, 66x Ø16 mm laser holes!)
+    lines.append(
+        '            <geom name="b03_vented_funnel_vis" type="mesh" mesh="b03_cone" '
+        'pos="0 0 -0.046" quat="0.707107 0.707107 0 0" '
+        'contype="0" conaffinity="0" mass="0.01" rgba="0.18 0.22 0.28 1"/>'
+    )
+
+    # 2. Invisible 12-slat concave inner-glide collision shell (group="3", alpha=0, exact inner cone physics!)
     z_top = -0.048
     z_bot = -0.308
     r_top = 0.028
@@ -50,10 +194,9 @@ def _build_funnel_xml(n_panels: int = 12) -> str:
     r_mid = 0.5 * (r_top + r_bot)
     z_mid = 0.5 * (z_top + z_bot)
 
-    col_half_w = 0.052
-    col_half_t = 0.008
+    col_half_w = 0.054
+    col_half_t = 0.006
 
-    # 12 seamless inner guide panels (low-friction real contact with mushroom stem)
     for i in range(n_panels):
         az = 2.0 * math.pi * i / n_panels
         ez = np.array([-math.sin(tilt_rad) * math.cos(az), -math.sin(tilt_rad) * math.sin(az), math.cos(tilt_rad)])
@@ -61,80 +204,88 @@ def _build_funnel_xml(n_panels: int = 12) -> str:
         ex = np.cross(ey, ez)
         R = np.column_stack([ex, ey, ez])
         pos = np.array([r_mid * math.cos(az), r_mid * math.sin(az), z_mid]) + ex * col_half_t
-        rgba = "0.16 0.20 0.25 0.90" if (i % 2 == 0) else "0.78 0.85 0.92 0.18"
         lines.append(
-            f'            <geom name="funnel_col_panel_{i:02d}" type="box" '
+            f'            <geom name="funnel_col_panel_{i:02d}" type="box" group="3" '
             f'size="{col_half_t:.4f} {col_half_w:.4f} {0.5 * slope_len:.4f}" '
             f'pos="{pos[0]:.4f} {pos[1]:.4f} {pos[2]:.4f}" quat="{_quat_str(R)}" '
             f'contype="2" conaffinity="4" friction="0.10 0.002 0.0005" '
-            f'solref="0.008 1" solimp="0.92 0.98 0.001" mass="0.035" rgba="{rgba}"/>'
+            f'solref="0.008 1" solimp="0.92 0.98 0.001" mass="0.068" rgba="0.20 0.24 0.30 0"/>'
         )
 
-    # 6 structural dark carbon-fiber exterior ribs
-    for i in range(6):
-        az = 2.0 * math.pi * i / 6
-        ez = np.array([-math.sin(tilt_rad) * math.cos(az), -math.sin(tilt_rad) * math.sin(az), math.cos(tilt_rad)])
-        ey = np.array([-math.sin(az), math.cos(az), 0.0])
-        ex = np.cross(ey, ez)
-        R = np.column_stack([ex, ey, ez])
-        pos = np.array([r_mid * math.cos(az), r_mid * math.sin(az), z_mid]) + ex * 0.016
-        lines.append(
-            f'            <geom name="funnel_rib_vis_{i:02d}" type="box" '
-            f'size="0.008 0.014 {0.5 * slope_len + 0.006:.4f}" '
-            f'pos="{pos[0]:.4f} {pos[1]:.4f} {pos[2]:.4f}" quat="{_quat_str(R)}" '
-            f'contype="0" conaffinity="0" mass="0.045" rgba="0.12 0.14 0.18 1"/>'
-        )
-
-    # Bottom Ø580 mm safety bumper ring (12 segments)
-    n_seg = 12
+    # 3. Invisible Ø580 mm rim contact ring (group="3") + sleek high-vis yellow/orange edge bumper
+    n_seg = 24
     for i in range(n_seg):
         a0 = 2.0 * math.pi * i / n_seg
         a1 = 2.0 * math.pi * (i + 1) / n_seg
         x0, y0 = r_bot * math.cos(a0), r_bot * math.sin(a0)
         x1, y1 = r_bot * math.cos(a1), r_bot * math.sin(a1)
-        rgba = "0.95 0.62 0.08 1" if (i % 2 == 0) else "0.15 0.18 0.22 1"
         lines.append(
             f'            <geom name="funnel_rim_seg_{i:02d}" type="capsule" '
-            f'fromto="{x0:.4f} {y0:.4f} {z_bot:.4f} {x1:.4f} {y1:.4f} {z_bot:.4f}" size="0.013" '
-            f'contype="2" conaffinity="4" friction="0.12 0.002 0.0005" mass="0.025" rgba="{rgba}"/>'
+            f'fromto="{x0:.4f} {y0:.4f} {z_bot:.4f} {x1:.4f} {y1:.4f} {z_bot:.4f}" size="0.0075" '
+            f'contype="2" conaffinity="4" friction="0.12 0.002 0.0005" mass="0.012" rgba="0.95 0.62 0.08 1"/>'
         )
     return "\n".join(lines)
 
 
-def _build_target_tripod_xml() -> str:
-    """Generate XML geoms for passive 4-leg folding orange ground target."""
+def _build_target_truss_xml() -> str:
+    """Upgraded B06 v5: 4 aluminum-tube truss legs at 45/135/225/315 deg + closed upper truss collar
+    + 4x Ø76 mm circular anti-slip rubber foot pads + lower shackle site for 4 pre-tensioned yellow tendons."""
     lines: list[str] = []
-    foot_r = 0.340
+    foot_r = 0.338
     hub_z = 0.500
+    truss_z = 0.345
+    truss_r = 0.130
+
+    for i in range(4):
+        a0 = math.radians(45 + 90 * i)
+        a1 = math.radians(45 + 90 * ((i + 1) % 4))
+        x0, y0 = truss_r * math.cos(a0), truss_r * math.sin(a0)
+        x1, y1 = truss_r * math.cos(a1), truss_r * math.sin(a1)
+        lines.append(
+            f'        <geom name="truss_collar_bar_{i}" type="capsule" '
+            f'fromto="{x0:.4f} {y0:.4f} {truss_z:.4f} {x1:.4f} {y1:.4f} {truss_z:.4f}" size="0.011" '
+            f'contype="0" conaffinity="0" mass="0.06" rgba="0.94 0.38 0.06 1"/>'
+        )
+
     for i in range(4):
         az = math.radians(45 + 90 * i)
         fx, fy = foot_r * math.cos(az), foot_r * math.sin(az)
-        hx, hy = 0.032 * math.cos(az), 0.032 * math.sin(az)
+        hx, hy = 0.028 * math.cos(az), 0.028 * math.sin(az)
         lines.append(
-            f'        <geom name="target_leg_{i}" type="capsule" '
-            f'fromto="{fx:.4f} {fy:.4f} 0.015 {hx:.4f} {hy:.4f} {hub_z:.4f}" size="0.010" '
-            f'contype="0" conaffinity="0" mass="0.14" rgba="0.18 0.21 0.25 1"/>'
+            f'        <geom name="truss_leg_{i}" type="capsule" '
+            f'fromto="{fx:.4f} {fy:.4f} 0.008 {hx:.4f} {hy:.4f} {hub_z:.4f}" size="0.014" '
+            f'contype="0" conaffinity="0" mass="0.18" rgba="0.96 0.42 0.06 1"/>'
         )
-        # Orange high-vis triangular fabric panel
-        az_mid = az + math.radians(45)
-        px, py, pz = 0.175 * math.cos(az_mid), 0.175 * math.sin(az_mid), 0.245
-        tilt_p = math.atan2(foot_r * math.cos(math.radians(45)) - 0.025, hub_z)
-        ez = np.array([-math.sin(tilt_p) * math.cos(az_mid), -math.sin(tilt_p) * math.sin(az_mid), math.cos(tilt_p)])
-        ey = np.array([-math.sin(az_mid), math.cos(az_mid), 0.0])
-        ex = np.cross(ey, ez)
-        R = np.column_stack([ex, ey, ez])
         lines.append(
-            f'        <geom name="target_orange_panel_{i}" type="box" size="0.003 0.145 0.215" '
-            f'pos="{px:.4f} {py:.4f} {pz:.4f}" quat="{_quat_str(R)}" '
-            f'contype="0" conaffinity="0" mass="0.05" rgba="0.96 0.40 0.06 0.94"/>'
+            f'        <geom name="foot_pad_76mm_{i}" type="cylinder" size="0.038 0.005" '
+            f'pos="{fx:.4f} {fy:.4f} 0.005" contype="0" conaffinity="0" mass="0.08" rgba="0.16 0.18 0.22 1"/>'
         )
-        # Yellow cargo sling strap tying stem lug down to cargo corners
-        sx, sy = 0.30 * math.cos(az), 0.24 * math.sin(az)
+        zx, zy = (foot_r + 0.024) * math.cos(az), (foot_r + 0.024) * math.sin(az)
         lines.append(
-            f'        <geom name="cargo_sling_strap_{i}" type="capsule" '
-            f'fromto="0 0 0.45 {sx:.4f} {sy:.4f} 0.0" size="0.007" '
-            f'contype="0" conaffinity="0" mass="0.04" rgba="0.90 0.82 0.20 1"/>'
+            f'        <geom name="foot_tie_loop_{i}" type="sphere" size="0.009" '
+            f'pos="{zx:.4f} {zy:.4f} 0.009" contype="0" conaffinity="0" rgba="0.94 0.96 0.98 1"/>'
         )
+
+    lines.append(
+        '        <geom name="stem_bottom_shackle" type="sphere" size="0.016" pos="0 0 0.458" '
+        'contype="0" conaffinity="0" rgba="0.78 0.82 0.86 1"/>'
+    )
+    # High-contrast waterproof concentric optical target ring right on the tripod top hub (works on crates OR open drums!)
+    lines.append(
+        '        <geom name="hub_marker_outer_w" type="cylinder" size="0.068 0.004" pos="0 0 0.502" '
+        'contype="0" conaffinity="0" rgba="0.96 0.98 1.00 1"/>'
+    )
+    lines.append(
+        '        <geom name="hub_marker_mid_b" type="cylinder" size="0.050 0.005" pos="0 0 0.503" '
+        'contype="0" conaffinity="0" rgba="0.08 0.10 0.12 1"/>'
+    )
+    lines.append(
+        '        <geom name="hub_marker_inner_w" type="cylinder" size="0.032 0.006" pos="0 0 0.504" '
+        'contype="0" conaffinity="0" rgba="0.96 0.98 1.00 1"/>'
+    )
+    lines.append(
+        '        <site name="stem_shackle_site" pos="0 0 0.452" size="0.012" rgba="0.95 0.80 0.14 1"/>'
+    )
     return "\n".join(lines)
 
 
@@ -142,12 +293,19 @@ def build_mjcf_xml_route_b(
     cargo_mass_kg: float = 200.0,
     sling_length_m: float = SLING_LENGTH_M,
     target_tilt_deg: float = 0.0,
+    tripod_stiffness: float = 95.0,
 ) -> str:
+    del tripod_stiffness
     uav_hover_z0 = 1.85 + sling_length_m
     tilt_rad = math.radians(target_tilt_deg)
     t_quat = f"{math.cos(0.5 * tilt_rad):.6f} 0 {math.sin(0.5 * tilt_rad):.6f} 0"
 
-    # Build UAV rotor arms XML
+    # Rope bottom ends cleanly at the crimped ferrule above the shackle cross-pin!
+    body_z_off = -(sling_length_m - 0.18)
+    z_pin_in_sling = body_z_off + CLEVIS_PIN_Z_LOCAL
+    z_ferrule_in_sling = z_pin_in_sling + 0.068
+    z_rope_end_in_sling = z_pin_in_sling + 0.090
+
     uav_arms = []
     for i, ang_deg in enumerate([45, 135, 225, 315]):
         ang = math.radians(ang_deg)
@@ -162,15 +320,16 @@ def build_mjcf_xml_route_b(
         )
     uav_arms_xml = "\n".join(uav_arms)
 
-    return f"""<mujoco model="uav_route_b_funnel_autoloc">
+    return f"""<mujoco model="uav_route_b_truss_v5">
   <compiler angle="radian" coordinate="local" autolimits="true"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast" cone="pyramidal" iterations="80"/>
+  <statistic extent="2.4" center="0 0 1.0"/>
 
   <visual>
     <global offwidth="1280" offheight="720"/>
-    <headlight diffuse="0.34 0.34 0.32" ambient="0.22 0.24 0.26" specular="0.14 0.14 0.14"/>
+    <headlight diffuse="0.38 0.38 0.36" ambient="0.25 0.27 0.29" specular="0.18 0.18 0.18"/>
     <rgba haze="0.72 0.80 0.88 1"/>
-    <map zfar="180"/>
+    <map znear="0.004" zfar="220"/>
     <quality shadowsize="2048"/>
   </visual>
 
@@ -178,15 +337,18 @@ def build_mjcf_xml_route_b(
     <texture type="skybox" builtin="gradient" rgb1="0.46 0.65 0.84" rgb2="0.82 0.88 0.94" width="512" height="512"/>
     <texture name="gnd_tex" type="2d" builtin="checker" rgb1="0.35 0.42 0.34" rgb2="0.30 0.37 0.29" width="512" height="512"/>
     <material name="mat_gnd" texture="gnd_tex" texrepeat="45 45" reflectance="0.03" roughness="0.95"/>
+    <mesh name="b01_housing" file="B01_Latch_Housing.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b03_cone" file="B03_Vented_Funnel_Cone.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b04_swivel" file="B04_Upper_Swivel_Clevis.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b05_stem" file="B05_Target_Mushroom_Stem.STL" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>
     <light name="sun_key" pos="10 -16 36" dir="-0.25 0.40 -0.88" directional="true" diffuse="0.58 0.56 0.52" castshadow="true"/>
-    <light name="sky_fill" pos="-10 12 24" dir="0.3 -0.3 -0.9" directional="true" diffuse="0.20 0.22 0.26" castshadow="false"/>
+    <light name="sky_fill" pos="-10 12 24" dir="0.3 -0.3 -0.9" directional="true" diffuse="0.22 0.24 0.28" castshadow="false"/>
 
     <geom name="terrain_ground" type="plane" size="65 65 0.1" material="mat_gnd" friction="0.85 0.01 0.001" contype="1" conaffinity="1"/>
 
-    <!-- Pickup pad (X=0) & Drop-off pad (X=+12 m) -->
     <geom name="pickup_pad" type="cylinder" size="1.45 0.006" pos="0 0 0.003" rgba="0.20 0.26 0.32 1" contype="0" conaffinity="0"/>
     <geom name="pickup_ring" type="cylinder" size="1.56 0.003" pos="0 0 0.0015" rgba="0.95 0.65 0.12 1" contype="0" conaffinity="0"/>
     <geom name="dropoff_pad" type="cylinder" size="1.45 0.006" pos="{DROPOFF_X_M:.2f} 0 0.003" rgba="0.14 0.44 0.32 1" contype="0" conaffinity="0"/>
@@ -202,67 +364,145 @@ def build_mjcf_xml_route_b(
 {uav_arms_xml}
       <site name="uav_sling_anchor" pos="0 0 -0.18" size="0.04" rgba="0.95 0.78 0.15 1"/>
 
-      <!-- ==================== 2. 30 m LONG SLING PENDULUM + LIGHTWEIGHT VENTED FUNNEL ==================== -->
+      <!-- ==================== 2. 30 m LONG SLING + EYE THIMBLE + SHACKLE PIN ==================== -->
       <body name="long_sling_30m" pos="0 0 -0.18">
         <joint name="sling_swing_y" type="hinge" axis="0 1 0" range="-0.95 0.95" damping="0.8"/>
         <joint name="sling_swing_x" type="hinge" axis="1 0 0" range="-0.95 0.95" damping="0.8"/>
-        <geom name="sling_rope_vis" type="capsule" fromto="0 0 0 0 0 -{sling_length_m - 0.18:.3f}" size="0.011"
+        <!-- Main 30 m Dyneema/UHMWPE braided sling terminating cleanly at the crimped aluminum ferrule -->
+        <geom name="sling_rope_vis" type="capsule" fromto="0 0 0 0 0 {z_rope_end_in_sling:.4f}" size="0.009"
               rgba="0.96 0.76 0.12 1" mass="0.85" contype="0" conaffinity="0"/>
+        <!-- Crimped aluminum ferrule sleeve (压接铝套) -->
+        <geom name="rope_crimp_ferrule" type="cylinder" size="0.0155 0.022" pos="0 0 {z_ferrule_in_sling:.4f}"
+              rgba="0.72 0.76 0.80 1" mass="0.04" contype="0" conaffinity="0"/>
+        <!-- Steel wire-rope eye thimble (鸡心环) looping cleanly onto the forged shackle cross-pin -->
+        <geom name="rope_eye_leg_l" type="capsule" fromto="-0.004 0 {z_ferrule_in_sling - 0.018:.4f} -0.017 0 {z_pin_in_sling + 0.012:.4f}"
+              size="0.0055" rgba="0.88 0.70 0.12 1" contype="0" conaffinity="0"/>
+        <geom name="rope_eye_leg_r" type="capsule" fromto="0.004 0 {z_ferrule_in_sling - 0.018:.4f} 0.017 0 {z_pin_in_sling + 0.012:.4f}"
+              size="0.0055" rgba="0.88 0.70 0.12 1" contype="0" conaffinity="0"/>
+        <geom name="rope_eye_thimble_l" type="capsule" fromto="-0.017 0 {z_pin_in_sling + 0.012:.4f} -0.011 0 {z_pin_in_sling - 0.006:.4f}"
+              size="0.0058" rgba="0.65 0.70 0.76 1" contype="0" conaffinity="0"/>
+        <geom name="rope_eye_thimble_r" type="capsule" fromto="0.017 0 {z_pin_in_sling + 0.012:.4f} 0.011 0 {z_pin_in_sling - 0.006:.4f}"
+              size="0.0058" rgba="0.65 0.70 0.76 1" contype="0" conaffinity="0"/>
+        <geom name="rope_eye_bight" type="capsule" fromto="-0.011 0 {z_pin_in_sling - 0.006:.4f} 0.011 0 {z_pin_in_sling - 0.006:.4f}"
+              size="0.0062" rgba="0.65 0.70 0.76 1" contype="0" conaffinity="0"/>
+        <!-- Forged Steel Shackle Cross-Pin (卸扣横销) + Red Safety Locking Bolt Head -->
+        <geom name="shackle_cross_pin" type="capsule" fromto="0 -0.029 {z_pin_in_sling:.4f} 0 0.029 {z_pin_in_sling:.4f}"
+              size="0.0085" rgba="0.52 0.56 0.62 1" mass="0.06" contype="0" conaffinity="0"/>
+        <geom name="shackle_pin_cap_1" type="cylinder" size="0.0115 0.005" pos="0 -0.032 {z_pin_in_sling:.4f}"
+              quat="0.7071 0.7071 0 0" rgba="0.88 0.22 0.18 1" contype="0" conaffinity="0"/>
+        <geom name="shackle_pin_cap_2" type="cylinder" size="0.0115 0.005" pos="0 0.032 {z_pin_in_sling:.4f}"
+              quat="0.7071 0.7071 0 0" rgba="0.88 0.22 0.18 1" contype="0" conaffinity="0"/>
 
-        <body name="aerial_funnel_unit" pos="0 0 -{sling_length_m - 0.18:.3f}">
-          <joint name="funnel_pitch" type="hinge" axis="0 1 0" range="-0.75 0.75" damping="1.4" stiffness="2.8"/>
-          <joint name="funnel_roll" type="hinge" axis="1 0 0" range="-0.75 0.75" damping="1.4" stiffness="2.8"/>
-          <joint name="funnel_yaw" type="hinge" axis="0 0 1" range="-0.75 0.75" damping="0.6" stiffness="0.8"/>
+        <!-- ==================== 3. AERIAL FUNNEL UNIT (PIVOTS AT SHACKLE PIN Z=+0.172 m!) ==================== -->
+        <body name="aerial_funnel_unit" pos="0 0 {body_z_off:.3f}">
+          <joint name="funnel_pitch" type="hinge" pos="0 0 {CLEVIS_PIN_Z_LOCAL:.4f}" axis="0 1 0" range="-0.75 0.75" damping="1.4" stiffness="2.8"/>
+          <joint name="funnel_roll" type="hinge" pos="0 0 {CLEVIS_PIN_Z_LOCAL:.4f}" axis="1 0 0" range="-0.75 0.75" damping="1.4" stiffness="2.8"/>
+          <joint name="funnel_yaw" type="hinge" pos="0 0 {CLEVIS_PIN_Z_LOCAL:.4f}" axis="0 0 1" range="-0.75 0.75" damping="0.6" stiffness="0.8"/>
 
-          <geom name="b04_swivel_clevis" type="cylinder" size="0.022 0.036" pos="0 0 0.105" rgba="0.76 0.79 0.83 1" mass="0.30" contype="0" conaffinity="0"/>
-          <geom name="b01_latch_housing" type="box" size="0.044 0.036 0.068" pos="0 0 0.012" rgba="0.16 0.46 0.76 1" mass="0.65" contype="0" conaffinity="0"/>
-          <geom name="wireless_release_pod" type="box" size="0.024 0.016 0.032" pos="0 0.050 0.025" rgba="0.92 0.32 0.12 1" mass="0.14" contype="0" conaffinity="0"/>
-          <geom name="funnel_top_collar" type="cylinder" size="0.059 0.012" pos="0 0 -0.046" rgba="0.22 0.25 0.30 1" mass="0.15" contype="0" conaffinity="0"/>
+          <!-- Real SolidWorks B04 Swivel Clevis seated concentrically inside B01 top clevis ears (Z=0.072 m) -->
+          <geom name="b04_swivel_clevis" type="mesh" mesh="b04_swivel" pos="0 0 0.072" quat="0.707107 0.707107 0 0"
+                rgba="0.78 0.81 0.85 1" mass="0.30" contype="0" conaffinity="0"/>
+          <!-- Stainless clevis pin locking B04 tongue into B01 top ears -->
+          <geom name="b01_b04_clevis_pin" type="capsule" fromto="0 -0.024 0.072 0 0.024 0.072" size="0.0062"
+                rgba="0.45 0.49 0.54 1" contype="0" conaffinity="0"/>
+          <!-- 360-deg High-Visibility Status LED Collar flush on B01 upper shoulder (RED=Armed, AMBER=30cm Check, GREEN=Locked) -->
+          <geom name="latch_status_led" type="cylinder" size="0.044 0.007" pos="0 0 0.056"
+                rgba="0.98 0.16 0.14 1" mass="0.04" contype="0" conaffinity="0"/>
+          <!-- Real SolidWorks B01 Machined 6061-T6 Latch Housing (front/back faces unobstructed!) -->
+          <geom name="b01_latch_housing" type="mesh" mesh="b01_housing" pos="0 0 -0.006" quat="0.707107 0.707107 0 0"
+                rgba="0.16 0.46 0.76 1" mass="0.65" contype="0" conaffinity="0"/>
+          <!-- Symmetric Upper Avionics & 4S 1500mAh Battery Pods on ±X sides of B01 (100% clear of max jaw swing!) -->
+          <geom name="pod_mount_bar" type="capsule" fromto="-0.066 0 0.020 0.066 0 0.020" size="0.007"
+                rgba="0.16 0.19 0.23 1" contype="0" conaffinity="0"/>
+          <geom name="battery_pack_4s" type="box" size="0.016 0.028 0.024" pos="-0.074 0 0.020"
+                rgba="0.18 0.20 0.24 1" mass="0.16" contype="0" conaffinity="0"/>
+          <geom name="battery_band_vis" type="box" size="0.017 0.029 0.005" pos="-0.074 0 0.020"
+                rgba="0.96 0.76 0.14 1" contype="0" conaffinity="0"/>
+          <geom name="esc_mcu_release_box" type="box" size="0.016 0.028 0.024" pos="0.074 0 0.020"
+                rgba="0.90 0.32 0.12 1" mass="0.14" contype="0" conaffinity="0"/>
+
+{_build_mid_cone_thrusters_and_rim_cams_xml()}
 {_build_funnel_xml(12)}
 
-          <!-- Dual Opposing 42CrMo Self-Latching Jaws -->
           <body name="b02_latch_jaw_left" pos="-0.028 0 0.015">
             <joint name="latch_jaw_left" type="hinge" axis="0 1 0" range="-0.05 0.65" damping="0.15"/>
-            <geom name="b02_jaw_geom_left" type="box" size="0.011 0.016 0.032" pos="0.0118 0 -0.016" rgba="0.88 0.22 0.18 1" mass="0.16" contype="0" conaffinity="0"/>
+            <geom name="b02_jaw_geom_left" type="box" size="0.012 0.032 0.030" pos="0.0118 0 -0.015" rgba="0.92 0.22 0.18 1" mass="0.16" contype="0" conaffinity="0"/>
           </body>
           <body name="b02_latch_jaw_right" pos="0.028 0 0.015">
             <joint name="latch_jaw_right" type="hinge" axis="0 -1 0" range="-0.05 0.65" damping="0.15"/>
-            <geom name="b02_jaw_geom_right" type="box" size="0.011 0.016 0.032" pos="-0.0118 0 -0.016" rgba="0.88 0.22 0.18 1" mass="0.16" contype="0" conaffinity="0"/>
+            <geom name="b02_jaw_geom_right" type="box" size="0.012 0.032 0.030" pos="-0.0118 0 -0.015" rgba="0.92 0.22 0.18 1" mass="0.16" contype="0" conaffinity="0"/>
           </body>
 
+          <camera name="cam_funnel_closeup" mode="track" pos="0.0 -0.92 0.12" xyaxes="1 0 0 0 0.14 0.990" fovy="44"/>
+          <camera name="cam_latch_jaws" mode="track" pos="0.0 -0.45 0.09" xyaxes="1 0 0 0 0.12 0.993" fovy="44"/>
           <site name="funnel_latch_center" pos="0 0 0" size="0.016" rgba="0.15 0.90 0.35 0.9"/>
-          <site name="funnel_clevis_site" pos="0 0 0.12" size="0.015" rgba="0.95 0.85 0.15 0.9"/>
+          <site name="funnel_clevis_site" pos="0 0 {CLEVIS_PIN_Z_LOCAL:.4f}" size="0.015" rgba="0.95 0.85 0.15 0.9"/>
         </body>
       </body>
     </body>
 
-    <!-- ==================== 3. CARGO + PASSIVE FOLDING ORANGE TARGET ==================== -->
+    <!-- ==================== 4. CARGO WITH CROSS-CRADLE HARNESS + TRUSS TRIPOD ==================== -->
     <body name="cargo_load" pos="0 0 {0.5 * CARGO_HEIGHT_M:.3f}">
       <freejoint name="cargo_free"/>
       <geom name="cargo_crate_geom" type="box" size="{CARGO_HALF_X:.3f} {CARGO_HALF_Y:.3f} {0.5 * CARGO_HEIGHT_M:.3f}"
             rgba="0.62 0.46 0.29 1" mass="{cargo_mass_kg:.2f}" friction="0.85 0.01 0.001" contype="1" conaffinity="1"/>
-      <geom name="cargo_strap_l" type="box" size="0.025 {CARGO_HALF_Y + 0.004:.3f} {0.5 * CARGO_HEIGHT_M + 0.004:.3f}"
-            pos="-0.30 0 0" rgba="0.22 0.24 0.28 1" mass="0.2" contype="0" conaffinity="0"/>
-      <geom name="cargo_strap_r" type="box" size="0.025 {CARGO_HALF_Y + 0.004:.3f} {0.5 * CARGO_HEIGHT_M + 0.004:.3f}"
-            pos="0.30 0 0" rgba="0.22 0.24 0.28 1" mass="0.2" contype="0" conaffinity="0"/>
+      <geom name="cargo_strap_xl" type="box" size="0.028 {CARGO_HALF_Y + 0.006:.3f} {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
+            pos="-0.31 0 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
+      <geom name="cargo_strap_xr" type="box" size="0.028 {CARGO_HALF_Y + 0.006:.3f} {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
+            pos="0.31 0 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
+      <geom name="cargo_strap_yf" type="box" size="{CARGO_HALF_X + 0.006:.3f} 0.028 {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
+            pos="0 -0.27 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
+      <geom name="cargo_strap_yb" type="box" size="{CARGO_HALF_X + 0.006:.3f} 0.028 {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
+            pos="0 0.27 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
+      <geom name="cargo_dring_0" type="cylinder" size="0.024 0.008" pos="0.31 0 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
+      <geom name="cargo_dring_1" type="cylinder" size="0.024 0.008" pos="-0.31 0 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
+      <geom name="cargo_dring_2" type="cylinder" size="0.024 0.008" pos="0 0.27 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
+      <geom name="cargo_dring_3" type="cylinder" size="0.024 0.008" pos="0 -0.27 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
+      <site name="cargo_dring_site_0" pos="0.31 0 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
+      <site name="cargo_dring_site_1" pos="-0.31 0 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
+      <site name="cargo_dring_site_2" pos="0 0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
+      <site name="cargo_dring_site_3" pos="0 -0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
 
       <body name="folding_orange_target" pos="0 0 {0.5 * CARGO_HEIGHT_M:.3f}" quat="{t_quat}">
-        <joint name="target_tip_x" type="hinge" axis="1 0 0" range="-0.55 0.55" stiffness="28" damping="3.5"/>
-        <joint name="target_tip_y" type="hinge" axis="0 1 0" range="-0.55 0.55" stiffness="28" damping="3.5"/>
-{_build_target_tripod_xml()}
-        <geom name="b05_stem_hub" type="cylinder" size="0.034 0.025" pos="0 0 0.500" rgba="0.26 0.28 0.32 1" mass="0.18" contype="0" conaffinity="0"/>
-        <geom name="b05_stem_neck" type="capsule" fromto="0 0 0.500 0 0 {LATCH_NECK_Z_LOCAL + 0.018:.4f}" size="0.009"
-              rgba="0.78 0.82 0.86 1" mass="0.15" contype="4" conaffinity="2" friction="0.10 0.002 0.0005"/>
-        <geom name="b05_mushroom_head" type="sphere" size="0.0155" pos="0 0 {STEM_TIP_Z_LOCAL - 0.016:.4f}"
-              rgba="0.96 0.84 0.16 1" mass="0.12" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.008 1"/>
+        <joint name="target_tip_x" type="hinge" axis="1 0 0" range="-0.18 0.18" stiffness="420" damping="18"/>
+        <joint name="target_tip_y" type="hinge" axis="0 1 0" range="-0.18 0.18" stiffness="420" damping="18"/>
+{_build_target_truss_xml()}
+        <!-- Real SolidWorks B05 42CrMo Machined Mushroom Stem (visual) + exact invisible contact proxy -->
+        <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.678" quat="0.707107 0.707107 0 0"
+              rgba="0.94 0.78 0.18 1" mass="0.01" contype="0" conaffinity="0"/>
+        <geom name="b05_stem_hub" type="cylinder" group="3" size="0.032 0.020" pos="0 0 0.500" rgba="0.26 0.28 0.32 0" mass="0.18" contype="0" conaffinity="0"/>
+        <geom name="b05_stem_neck" type="capsule" group="3" fromto="0 0 0.500 0 0 {LATCH_NECK_Z_LOCAL + 0.018:.4f}" size="0.009"
+              rgba="0.78 0.82 0.86 0" mass="0.15" contype="4" conaffinity="2" friction="0.10 0.002 0.0005"/>
+        <geom name="b05_mushroom_head" type="sphere" group="3" size="0.0155" pos="0 0 {STEM_TIP_Z_LOCAL - 0.016:.4f}"
+              rgba="0.96 0.84 0.16 0" mass="0.12" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.008 1"/>
         <site name="target_latch_neck" pos="0 0 {LATCH_NECK_Z_LOCAL:.4f}" size="0.014" rgba="0.98 0.25 0.15 0.9"/>
       </body>
+      <camera name="cam_cargo_harness" mode="track" pos="0.85 -1.15 0.78" xyaxes="0.80 0.60 0 -0.22 0.29 0.93" fovy="44"/>
+      <camera name="cam_mission_wide" mode="track" pos="0.0 -7.2 2.8" xyaxes="1 0 0 0 0.28 0.96" fovy="46"/>
     </body>
 
-    <!-- Studio Cameras -->
     <camera name="cam_wide" pos="5.5 -14.8 4.8" xyaxes="1 0 0 0 0.18 0.98" fovy="46"/>
     <camera name="cam_dock" pos="0.0 -2.35 1.48" xyaxes="1 0 0 0 0.08 0.997" fovy="42"/>
   </worldbody>
+
+  <tendon>
+    <spatial name="sling_strap_px" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.534" stiffness="35000" damping="220">
+      <site site="stem_shackle_site"/>
+      <site site="cargo_dring_site_0"/>
+    </spatial>
+    <spatial name="sling_strap_nx" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.534" stiffness="35000" damping="220">
+      <site site="stem_shackle_site"/>
+      <site site="cargo_dring_site_1"/>
+    </spatial>
+    <spatial name="sling_strap_py" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.512" stiffness="35000" damping="220">
+      <site site="stem_shackle_site"/>
+      <site site="cargo_dring_site_2"/>
+    </spatial>
+    <spatial name="sling_strap_ny" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.512" stiffness="35000" damping="220">
+      <site site="stem_shackle_site"/>
+      <site site="cargo_dring_site_3"/>
+    </spatial>
+  </tendon>
 
   <equality>
     <connect name="auto_latch_lock" site1="funnel_latch_center" site2="target_latch_neck"
@@ -290,4 +530,4 @@ def build_spec_route_b(
         sling_length_m=sling_length_m,
         target_tilt_deg=target_tilt_deg,
     )
-    return mujoco.MjSpec.from_string(xml)
+    return mujoco.MjSpec.from_string(xml, assets=_load_cad_stl_assets())
