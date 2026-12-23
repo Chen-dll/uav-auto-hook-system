@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=7';
+import { initInteractiveSimB } from './sim_player_b.js?v=8';
 import { initLatch3DViewer } from './latch_3d_viewer.js?v=7';
 
 // ============================================================================
@@ -20,7 +20,7 @@ const PARTS_B = {
     color: '#2563eb',
     desc: '上部为空中捕获端（66 孔穿孔漏斗、中腰 4 涵道微桨、状态灯与电池/电控仓、底缘双镜头及双弹簧自锁钩舌）；下部为地面无电三脚架（闭合上桁架圈、4 只 Ø76 mm 防滑脚垫、顶部同心靶环与 42CrMo 合金钢承重杆）。',
     specs: [
-      { k: '零部件数量', v: '12 个零件 · 装配无干涉' },
+      { k: '零部件数量', v: '16 个零件（含锁钩内部组件）' },
       { k: '总装尺寸', v: '652 × 1039 × 652 mm' },
       { k: '空中端重量', v: '约 3.1 kg（含微桨与电池）' },
       { k: '抗风能力', v: '峰值推力 15 N（抗 6 级阵风）' },
@@ -29,15 +29,15 @@ const PARTS_B = {
   B01_Latch_Housing: {
     id: 'B01_Latch_Housing',
     group: 'aerial',
-    name: 'B01 自锁钩主壳体（含内部滑槽与载荷互锁座）',
+    name: 'B01 自锁钩主壳体（含内部剖窗与载荷互锁座）',
     shortName: 'B01 自锁钩主壳体',
     cadFile: 'cad/route_b_funnel/latch_internal/B01_Latch_Housing_Cutaway_v2.SLDPRT',
     stepFile: 'cad/route_b_funnel/latch_internal/B01_Latch_Housing_Cutaway_v2.STEP',
-    stlFile: 'web/models/B01_Latch_Housing.STL?v=3',
+    stlFile: 'web/models/B01_Latch_Housing_v2.STL?v=1',
     color: '#2563eb',
-    desc: '6061-T6 铝合金 CNC 壳体，底部 Ø34 mm 导引喉口承接蘑菇头顶杆，内部布置 Ø10 mm 下铰链轴、B11 蓝绿死点锁套、B12 居中 ▲ 楔块与右侧拨叉竖槽，顶部吊耳旁集成 B14 载荷微动开关硬件断电互锁（完整内部子总成见 B00_Latch_Internal_SubAsm.SLDASM）。',
+    desc: '6061-T6 铝合金 CNC 壳体，底部 Ø106 法兰直连漏斗，前侧带视窗便于展示内部一体式 ┓/┏ 双钩舌、蓝绿死点锁套与居中 ▲ 楔块，顶部吊耳旁集成 B14 载荷微动开关硬件断电互锁（完整内部子总成见 B00_Latch_Internal_SubAsm.SLDASM）。',
     specs: [
-      { k: '外廓与内部', v: '右侧拨叉竖槽 · 底部 Ø34 导引喉口' },
+      { k: '外廓与内部', v: '底 Ø106 法兰 · 顶 B04 双耳 · 视窗' },
       { k: '材料与实重', v: '6061-T6 铝 · 0.81 kg' },
       { k: '防误开互锁', v: 'B14 载荷微动开关（>5 kg 硬件断电）' },
       { k: '内部子总成', v: 'B00_Latch_Internal_SubAsm.SLDASM' },
@@ -50,7 +50,7 @@ const PARTS_B = {
     shortName: 'B02 一体式 ┓/┏ 自锁钩舌',
     cadFile: 'cad/route_b_funnel/latch_internal/B02_Load_Latch_Jaw_Left_v2.SLDPRT',
     stepFile: 'cad/route_b_funnel/latch_internal/B02_Load_Latch_Jaw_Left_v2.STEP',
-    stlFile: 'web/models/B02_Load_Latch_Jaw.STL?v=3',
+    stlFile: 'web/models/B02_Load_Latch_Jaw_v2.STL?v=1',
     color: '#dc2626',
     desc: '一体式 ┓/┏ 形状 42CrMo 合金钢双钩舌（厚 18 mm），Ø10 mm 转轴位于承重面下方，200 kg 载荷产生 15.7 N·m/侧向内自咬紧力矩；下端 32° 进钩斜面支持断电被动冲入，6° 内凹倒扣面防震动脱出，顶端短耳配 Ø8 mm 不锈钢滚销由居中 ▲ 楔块切触撑开。',
     specs: [
@@ -58,6 +58,74 @@ const PARTS_B = {
       { k: '材料与实重', v: '42CrMo 合金钢 · 0.14 kg/件' },
       { k: '4 倍静载应力', v: '19.27 MPa（安全系数 > 32）' },
       { k: '锁紧方式', v: '下铰链自咬紧 + 死点外爪双重锁死' },
+    ],
+  },
+  B11_DeadCenter_Collar: {
+    id: 'B11_DeadCenter_Collar',
+    group: 'aerial',
+    name: 'B11 蓝绿死点防抖锁套 + 水平 U 形拨叉槽',
+    shortName: 'B11 死点锁套与拨叉槽',
+    cadFile: 'cad/route_b_funnel/latch_internal/B11_DeadCenter_Collar.SLDPRT',
+    stepFile: 'cad/route_b_funnel/latch_internal/B11_DeadCenter_Collar.STEP',
+    stlFile: 'web/models/B11_DeadCenter_Collar.STL?v=1',
+    color: '#10b981',
+    desc: '常闭螺旋弹簧向下压底的 U 形死点锁套：左右外爪包住双红钩舌顶肩，断电或 0g 失重绝不松脱；前侧伸出水平 U 形拨叉滑槽与 B13 微舵机摇臂滚销配合，避开两侧电池仓。',
+    specs: [
+      { k: '驱动接口', v: '水平 U 形拨叉滑槽（避让 ±X 电池仓）' },
+      { k: '复位方式', v: '顶部常闭螺旋压缩弹簧自动压底' },
+      { k: '安全作用', v: '断电 / 震动 / 0g 失重物理箍死双爪' },
+      { k: '材料', v: '6061-T6 铝合金 CNC' },
+    ],
+  },
+  B12_Arrowhead_Wedge: {
+    id: 'B12_Arrowhead_Wedge',
+    group: 'aerial',
+    name: 'B12 居中橙色 ▲ 开爪楔块',
+    shortName: 'B12 居中 ▲ 开爪楔块',
+    cadFile: 'cad/route_b_funnel/latch_internal/B12_Arrowhead_Wedge.SLDPRT',
+    stepFile: 'cad/route_b_funnel/latch_internal/B12_Arrowhead_Wedge.STEP',
+    stlFile: 'web/models/B12_Arrowhead_Wedge.STL?v=1',
+    color: '#f97316',
+    desc: '居中垂挂于 B11 死点锁套下方，悬停于蘑菇头顶尖上方（零穿模）：触地 0 N 卸力后随锁套上提，斜面与两侧竖直保位面切触推开双钩舌滚销至 ~23°；带载 200 kg 时遇自咬紧直接物理堵转。',
+    specs: [
+      { k: '轮廓结构', v: '对称 ▲ 斜面 + 两侧竖直保位面' },
+      { k: '开爪角度', v: '满行程稳定撑开双钩舌至 22.8°' },
+      { k: '带载防呆', v: '200 kg 下遇 15.7 N·m 自咬紧堵转' },
+      { k: '材料', v: '42CrMo / 7075-T6 机加' },
+    ],
+  },
+  B13_Release_Servo_Horn: {
+    id: 'B13_Release_Servo_Horn',
+    group: 'aerial',
+    name: 'B13 单舵机无线脱钩模组（1.6 N·m + 摇臂滚销）',
+    shortName: 'B13 1.6 N·m 单舵机拨叉',
+    cadFile: 'cad/route_b_funnel/latch_internal/B13_Release_Servo_Horn.SLDPRT',
+    stepFile: 'cad/route_b_funnel/latch_internal/B13_Release_Servo_Horn.STEP',
+    stlFile: 'web/models/B13_Release_Servo_Horn.STL?v=1',
+    color: '#ea580c',
+    desc: '布置于壳体前右（+Z）外侧，完全避让 ±X 电池/电控仓；同心输出轴带动摇臂与不锈钢滚销在 B11 水平 U 形拨叉槽内滑动，单颗舵机完成“先解外爪、再推 ▲ 楔块开爪”两段动作。',
+    specs: [
+      { k: '额定扭矩', v: '1.6 N·m（16 kg·cm）数字微舵机' },
+      { k: '传动方式', v: '同心摇臂滚销 + 水平 U 形拨叉' },
+      { k: '供电互锁', v: '串联 B14 载荷开关（>5 kg 硬件断电）' },
+      { k: '安装位置', v: 'B01 前右侧（+Z），零电池仓干涉' },
+    ],
+  },
+  B14_Load_Interlock_Switch: {
+    id: 'B14_Load_Interlock_Switch',
+    group: 'aerial',
+    name: 'B14 顶部载荷微动开关硬件断电互锁',
+    shortName: 'B14 载荷硬件断电开关',
+    cadFile: 'cad/route_b_funnel/latch_internal/B14_Load_Interlock_Switch.SLDPRT',
+    stepFile: 'cad/route_b_funnel/latch_internal/B14_Load_Interlock_Switch.STEP',
+    stlFile: 'web/models/B14_Load_Interlock_Switch.STL?v=1',
+    color: '#334155',
+    desc: '安装在 B01 顶部、紧贴 B04 消扭吊耳底座：绳索承重超过 5 kg 时顶杆动作，在硬件电路层直接物理断开 B13 脱钩舵机供电，彻底封堵“舵机失控通电 + 0g 失重”复合故障风险。',
+    specs: [
+      { k: '动作阈值', v: '承重 > 5 kg 物理断电 / 0 N 接通' },
+      { k: '防护层级', v: '硬件电路级互锁（不依赖飞控软件）' },
+      { k: '安装位置', v: 'B01 顶面紧邻 B04 吊耳底座' },
+      { k: '串联对象', v: 'B13 无线脱钩微舵机主供电回路' },
     ],
   },
   B03_Vented_Funnel_Cone: {
@@ -200,12 +268,16 @@ const PARTS_B = {
 
 const ASSEMBLY_B = [
   { partId: 'B01_Latch_Housing',         pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 75, 0] },
-  { partId: 'B02_Load_Latch_Jaw',        pos: [-26, 14, 0],     rot: [0, 0, 0],                        explode: [-85, 75, 0] },
-  { partId: 'B02_Load_Latch_Jaw',        pos: [26, 14, 0],      rot: [0, Math.PI, 0],                  explode: [85, 75, 0] },
+  { partId: 'B02_Load_Latch_Jaw',        pos: [-20, -10, 0],    rot: [0, 0, 0],                        explode: [-85, 75, 0] },
+  { partId: 'B02_Load_Latch_Jaw',        pos: [20, -10, 0],     rot: [0, Math.PI, 0],                  explode: [85, 75, 0] },
+  { partId: 'B11_DeadCenter_Collar',     pos: [0, 48, 0],       rot: [0, 0, 0],                        explode: [0, 140, 28] },
+  { partId: 'B12_Arrowhead_Wedge',       pos: [0, 48, 0],       rot: [0, 0, 0],                        explode: [0, 115, 58] },
+  { partId: 'B13_Release_Servo_Horn',    pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [48, 95, 72] },
+  { partId: 'B14_Load_Interlock_Switch', pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [65, 165, 0] },
   { partId: 'B03_Vented_Funnel_Cone',    pos: [0, -40, 0],      rot: [0, 0, 0],                        explode: [0, -15, 0] },
   { partId: 'B04_Upper_Swivel_Clevis',   pos: [0, 79, 0],       rot: [0, 0, 0],                        explode: [0, 210, 0] },
   { partId: 'B07_MidCone_Thruster_Ring', pos: [0, -150, 0],     rot: [0, Math.PI / 4, 0],              explode: [0, 35, 0] },
-  { partId: 'B08_Avionics_Battery_LED',  pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 145, 0] },
+  { partId: 'B08_Avionics_Battery_LED',  pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 145, -35] },
   // B09 C-clamp grips B03 bottom rim directly at Z = ±288 mm, Y = -296 mm (ZERO air gap!)
   { partId: 'B09_Rim_Vision_Pod',        pos: [0, -296, 288],   rot: [Math.PI / 9, 0, 0],              explode: [0, -45, 95] },
   { partId: 'B09_Rim_Vision_Pod',        pos: [0, -296, -288],  rot: [Math.PI / 9, Math.PI, 0],        explode: [0, -45, -95] },

@@ -117,11 +117,15 @@ export async function initInteractiveSimB() {
   addPad(0, mats.padPick);
   addPad(12.0, mats.padDrop);
 
-  // Load real SolidWorks 2024 v5 Route B STLs!
+  // Load updated Route B STLs (including internal single-servo latch B01_v2, B02_v2, B11-B14!) in bounded batches with retry
   const stlLoader = new STLLoader();
   const stlMap = {
-    housing: 'web/models/B01_Latch_Housing.STL?v=3',
-    jaw: 'web/models/B02_Load_Latch_Jaw.STL?v=3',
+    housing: 'web/models/B01_Latch_Housing_v2.STL?v=1',
+    jaw: 'web/models/B02_Load_Latch_Jaw_v2.STL?v=1',
+    collar: 'web/models/B11_DeadCenter_Collar.STL?v=1',
+    wedge: 'web/models/B12_Arrowhead_Wedge.STL?v=1',
+    servo: 'web/models/B13_Release_Servo_Horn.STL?v=1',
+    interlock: 'web/models/B14_Load_Interlock_Switch.STL?v=1',
     cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=4',
     clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
     stem: 'web/models/B05_Target_Mushroom_Stem_v2.STL?v=1',
@@ -132,23 +136,30 @@ export async function initInteractiveSimB() {
     targetRing: 'web/models/B10_Optical_Target_Ring_v5.STL?v=1',
   };
   const geoms = {};
-  await Promise.all(
-    Object.entries(stlMap).map(
-      ([k, url]) =>
-        new Promise((res, rej) => {
-          stlLoader.load(
-            `./${url}`,
-            (g) => {
-              g.computeVertexNormals();
-              geoms[k] = g;
-              res();
-            },
-            undefined,
-            rej
-          );
-        })
-    )
-  );
+  const entries = Object.entries(stlMap);
+  for (let i = 0; i < entries.length; i += 3) {
+    await Promise.all(
+      entries.slice(i, i + 3).map(async ([k, url]) => {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 8000);
+          try {
+            const res = await fetch(`./${url}`, { signal: ctrl.signal });
+            clearTimeout(timer);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const g = stlLoader.parse(await res.arrayBuffer());
+            g.computeVertexNormals();
+            geoms[k] = g;
+            return;
+          } catch (err) {
+            clearTimeout(timer);
+            if (attempt === 2) throw err;
+            await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+          }
+        }
+      })
+    );
+  }
 
   function addSTL(parent, key, mat, posXYZ = [0, 0, 0], quat = SW_TO_MJ) {
     const m = new THREE.Mesh(geoms[key], mat);
@@ -190,9 +201,13 @@ export async function initInteractiveSimB() {
   // 2. Long sling body
   makeBody('long_sling_30m');
 
-  // 3. Aerial Funnel Unit (Real SolidWorks B01 + B03 + B04 + B07_v5 + B08_v6 + 2x B09_v5 + live Status LED!)
+  // 3. Aerial Funnel Unit (Updated B01_v2 + B11-B14 internal latch + B03 + B04 + B07 + B08 + 2x B09 + live Status LED!)
   const bFunnel = makeBody('aerial_funnel_unit');
   addSTL(bFunnel, 'housing', mats.housing, [0, 0, -0.006]);
+  addSTL(bFunnel, 'collar', mats.duct, [0, 0, 0.042]);
+  addSTL(bFunnel, 'wedge', mats.orange, [0, 0, 0.042]);
+  addSTL(bFunnel, 'servo', mats.avionics, [0, 0, -0.006]);
+  addSTL(bFunnel, 'interlock', mats.uavDark, [0, 0, -0.006]);
   addSTL(bFunnel, 'cone', mats.cone, [0, 0, -0.046]);
   addSTL(bFunnel, 'clevis', mats.steel, [0, 0, 0.072]);
   addSTL(bFunnel, 'ducts', mats.duct, [0, 0, -0.150], SW_TO_MJ_ROT45Z);

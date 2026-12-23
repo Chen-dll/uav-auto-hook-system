@@ -32,7 +32,11 @@ DROPOFF_X_M = 12.0
 CLEVIS_PIN_Z_LOCAL = 0.139
 
 _STL_NAMES = (
-    "B01_Latch_Housing.STL",
+    "B01_Latch_Housing_v2.STL",
+    "B11_DeadCenter_Collar.STL",
+    "B12_Arrowhead_Wedge.STL",
+    "B13_Release_Servo_Horn.STL",
+    "B14_Load_Interlock_Switch.STL",
     "B03_Vented_Funnel_Cone.STL",
     "B04_Upper_Swivel_Clevis.STL",
     "B05_Target_Mushroom_Stem_v2.STL",
@@ -337,7 +341,11 @@ def build_mjcf_xml_route_b(
     <texture type="skybox" builtin="gradient" rgb1="0.46 0.65 0.84" rgb2="0.82 0.88 0.94" width="512" height="512"/>
     <texture name="gnd_tex" type="2d" builtin="checker" rgb1="0.35 0.42 0.34" rgb2="0.30 0.37 0.29" width="512" height="512"/>
     <material name="mat_gnd" texture="gnd_tex" texrepeat="45 45" reflectance="0.03" roughness="0.95"/>
-    <mesh name="b01_housing" file="B01_Latch_Housing.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b01_housing" file="B01_Latch_Housing_v2.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b11_collar" file="B11_DeadCenter_Collar.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b12_wedge" file="B12_Arrowhead_Wedge.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b13_servo" file="B13_Release_Servo_Horn.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b14_interlock" file="B14_Load_Interlock_Switch.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b03_cone" file="B03_Vented_Funnel_Cone.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b04_swivel" file="B04_Upper_Swivel_Clevis.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b05_stem" file="B05_Target_Mushroom_Stem_v2.STL" scale="0.001 0.001 0.001"/>
@@ -408,9 +416,17 @@ def build_mjcf_xml_route_b(
           <!-- 360-deg High-Visibility Status LED Collar flush on B01 upper shoulder (RED=Armed, AMBER=30cm Check, GREEN=Locked) -->
           <geom name="latch_status_led" type="cylinder" size="0.044 0.007" pos="0 0 0.056"
                 rgba="0.98 0.16 0.14 1" mass="0.04" contype="0" conaffinity="0"/>
-          <!-- Real SolidWorks B01 Machined 6061-T6 Latch Housing (front/back faces unobstructed!) -->
+          <!-- Updated B01_v2 Cutaway Housing + B11 Dead-Center Collar + B12 ▲ Wedge + B13 Side Servo + B14 Load-Interlock Switch -->
           <geom name="b01_latch_housing" type="mesh" mesh="b01_housing" pos="0 0 -0.006" quat="0.707107 0.707107 0 0"
                 rgba="0.16 0.46 0.76 1" mass="0.65" contype="0" conaffinity="0"/>
+          <geom name="b11_deadcenter_collar" type="mesh" mesh="b11_collar" pos="0 0 0.042" quat="0.707107 0.707107 0 0"
+                rgba="0.08 0.76 0.54 1" contype="0" conaffinity="0"/>
+          <geom name="b12_arrowhead_wedge" type="mesh" mesh="b12_wedge" pos="0 0 0.042" quat="0.707107 0.707107 0 0"
+                rgba="0.98 0.46 0.10 1" contype="0" conaffinity="0"/>
+          <geom name="b13_release_servo" type="mesh" mesh="b13_servo" pos="0 0 -0.006" quat="0.707107 0.707107 0 0"
+                rgba="0.92 0.36 0.08 1" contype="0" conaffinity="0"/>
+          <geom name="b14_load_interlock" type="mesh" mesh="b14_interlock" pos="0 0 -0.006" quat="0.707107 0.707107 0 0"
+                rgba="0.18 0.22 0.29 1" contype="0" conaffinity="0"/>
           <!-- Symmetric Upper Avionics & 4S 1500mAh Battery Pods on ±X sides of B01 (100% clear of max jaw swing!) -->
           <geom name="pod_mount_bar" type="capsule" fromto="-0.066 0 0.020 0.066 0 0.020" size="0.007"
                 rgba="0.16 0.19 0.23 1" contype="0" conaffinity="0"/>
