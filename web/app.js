@@ -3,7 +3,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
 import { initInteractiveSimB } from './sim_player_b.js?v=7';
-import { initLatch3DViewer } from './latch_3d_viewer.js?v=6';
+import { initLatch3DViewer } from './latch_3d_viewer.js?v=7';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -473,23 +473,29 @@ function getActiveInstances() {
   return activeRoute === 'route-b' ? ASSEMBLY_B : ASSEMBLY_A;
 }
 
-function loadGeometry(partId) {
+async function loadGeometry(partId) {
   const parts = getActiveCatalog();
   const key = `${activeRoute}:${partId}`;
-  if (geometryCache.has(key)) return Promise.resolve(geometryCache.get(key));
+  if (geometryCache.has(key)) return geometryCache.get(key);
   const url = parts[partId].stlFile;
-  return new Promise((resolve, reject) => {
-    loader.load(
-      url,
-      (geom) => {
-        geom.computeVertexNormals();
-        geometryCache.set(key, geom);
-        resolve(geom);
-      },
-      undefined,
-      reject
-    );
-  });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      const geom = loader.parse(buf);
+      geom.computeVertexNormals();
+      geometryCache.set(key, geom);
+      return geom;
+    } catch (err) {
+      clearTimeout(timer);
+      if (attempt === 2) throw err;
+      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
+    }
+  }
 }
 
 function makeMaterial(hexColor) {
@@ -561,7 +567,10 @@ async function showSelection(partId) {
       explodeVal.textContent = '0%';
       const insts = getActiveInstances();
       const uniqueIds = [...new Set(insts.map((i) => i.partId))];
-      await Promise.all(uniqueIds.map((id) => loadGeometry(id)));
+      // Load in bounded batches of 3 to avoid saturating browser/CDN connection pools
+      for (let i = 0; i < uniqueIds.length; i += 3) {
+        await Promise.all(uniqueIds.slice(i, i + 3).map((id) => loadGeometry(id)));
+      }
 
       insts.forEach((inst) => {
         const geom = geometryCache.get(`${activeRoute}:${inst.partId}`);
@@ -843,8 +852,26 @@ setupSimPane(
   '__resizeSim3D'
 );
 
-// Init default Route B immediately
+// Init latch 3D cutaway immediately (lightweight 38 KB JSON), then stagger CAD viewer & lazy-load 30m sim!
+initLatch3DViewer();
 switchRoute('route-b');
 animateCad();
-initLatch3DViewer();
-initInteractiveSimB().catch((err) => console.error('Route B 3D sim init failed:', err));
+
+let simBInitialized = false;
+function ensureSimBInit() {
+  if (simBInitialized) return;
+  simBInitialized = true;
+  initInteractiveSimB().catch((err) => console.error('Route B 3D sim init failed:', err));
+}
+const simSectionEl = document.getElementById('simulation');
+if (simSectionEl && 'IntersectionObserver' in window) {
+  const simObs = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) {
+      simObs.disconnect();
+      ensureSimBInit();
+    }
+  }, { rootMargin: '450px' });
+  simObs.observe(simSectionEl);
+} else {
+  setTimeout(ensureSimBInit, 1200);
+}

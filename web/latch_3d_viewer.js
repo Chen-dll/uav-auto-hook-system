@@ -763,9 +763,34 @@ export function initLatch3DViewer() {
   });
   ro.observe(host);
 
-  // Load real MuJoCo 4-stage pure-contact trajectory asynchronously
-  fetch('./web/media/latch_sim_traj.json?v=1')
-    .then(r => r.json())
+  // Track viewport visibility so off-screen WebGL pauses cleanly and never starves other viewers
+  let isCanvasVisible = true;
+  if ('IntersectionObserver' in window) {
+    const visObs = new IntersectionObserver((entries) => {
+      isCanvasVisible = entries.some((e) => e.isIntersecting);
+    }, { rootMargin: '250px' });
+    visObs.observe(host);
+  }
+
+  // Load real MuJoCo 4-stage pure-contact trajectory with timeout + retry (prevents CDN/connection-pool stall)
+  async function fetchTrajWithRetry(url, attempts = 3) {
+    for (let i = 0; i < attempts; i++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, cache: 'default' });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timer);
+        if (i === attempts - 1) throw err;
+        await new Promise((r) => setTimeout(r, 350 * (i + 1)));
+      }
+    }
+  }
+
+  fetchTrajWithRetry('./web/media/latch_sim_traj.json?v=1')
     .then(data => {
       traj = data;
       if (traj && traj.frames && traj.frames.length > 0) {
@@ -782,6 +807,7 @@ export function initLatch3DViewer() {
   function tick() {
     requestAnimationFrame(tick);
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (!isCanvasVisible) return;
     curExplode += (tgtExplode - curExplode) * Math.min(1, dt * 8.5);
 
     if (camAnim) {
