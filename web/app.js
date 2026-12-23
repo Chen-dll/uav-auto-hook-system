@@ -3,6 +3,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
 import { initInteractiveSimB } from './sim_player_b.js?v=7';
+import { initLatch3DViewer } from './latch_3d_viewer.js?v=2';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -845,4 +846,5 @@ setupSimPane(
 // Init default Route B immediately
 switchRoute('route-b');
 animateCad();
+initLatch3DViewer();
 initInteractiveSimB().catch((err) => console.error('Route B 3D sim init failed:', err));

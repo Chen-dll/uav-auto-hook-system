@@ -97,7 +97,8 @@ def build_latch_testbed_xml() -> str:
     <body name="jaw_left" pos="-0.028 0.0 -0.012">
       <joint name="j_jaw_l" type="hinge" axis="0 -1 0" range="0.0 0.48" stiffness="1.4" springref="-0.04" damping="0.05" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
       <geom name="jl_arm" type="box" size="0.0065 0.009 0.018" pos="0.002 0 0.014" rgba="0.88 0.22 0.18 1" mass="0.14" contype="0" conaffinity="0"/>
-      <!-- Clean outer vertical post (x_world = -0.0395..-0.0325, z_world = +0.022..+0.066) ALSO locked at top outer corner by green prong! -->
+      <!-- Clean outer vertical post (x_world = -0.0395..-0.0325, z_world = +0.022..+0.066) continuously joined to jl_arm! -->
+      <geom name="jl_step_gusset" type="box" size="0.0085 0.0085 0.007" pos="-0.0030 0 0.032" rgba="0.90 0.24 0.19 1" mass="0.01" contype="0" conaffinity="0"/>
       <geom name="jl_block_shoulder" type="box" size="0.0035 0.0085 0.022" pos="-0.0080 0 0.056" rgba="0.92 0.26 0.20 1" mass="0.04"
             contype="8" conaffinity="16" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
       <!-- Top horizontal inward lip + white cam follower pin at world (-0.0075, +0.066) -->
@@ -116,6 +117,7 @@ def build_latch_testbed_xml() -> str:
     <body name="jaw_right" pos="0.028 0.0 -0.012">
       <joint name="j_jaw_r" type="hinge" axis="0 1 0" range="0.0 0.48" stiffness="1.4" springref="-0.04" damping="0.05" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
       <geom name="jr_arm" type="box" size="0.0065 0.009 0.018" pos="-0.002 0 0.014" rgba="0.88 0.22 0.18 1" mass="0.14" contype="0" conaffinity="0"/>
+      <geom name="jr_step_gusset" type="box" size="0.0085 0.0085 0.007" pos="0.0030 0 0.032" rgba="0.90 0.24 0.19 1" mass="0.01" contype="0" conaffinity="0"/>
       <geom name="jr_block_shoulder" type="box" size="0.0035 0.0085 0.022" pos="0.0080 0 0.056" rgba="0.92 0.26 0.20 1" mass="0.04"
             contype="8" conaffinity="16" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
       <geom name="jr_cam_lip" type="capsule" fromto="0.0080 0 0.078 -0.0205 0 0.078" size="0.0030" rgba="0.90 0.24 0.20 1" mass="0.01" contype="0" conaffinity="0"/>
@@ -164,10 +166,11 @@ def build_latch_testbed_xml() -> str:
 
     <!-- ==================== B05 42CrMo MUSHROOM STEM (REAL RIGID CONTACT, ZERO EQUALITY!) ==================== -->
     <body name="b05_stem" pos="0.0 0.0 -0.088">
-      <joint name="j_stem_z" type="slide" axis="0 0 1" range="-0.065 0.104" damping="1.8" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
-      <geom name="stem_cone_l" type="capsule" fromto="0 0 0.044 -0.0132 0 0.025" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
+      <joint name="j_stem_z" type="slide" axis="0 0 1" range="-0.065 0.100" damping="1.8" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
+      <!-- Compact bullet cone (tip at z_local=+0.038 -> stays strictly BELOW orange ▲ wedge bottom bar with clean air gap!) -->
+      <geom name="stem_cone_l" type="capsule" fromto="0 0 0.038 -0.0132 0 0.024" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
             contype="4" conaffinity="2" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
-      <geom name="stem_cone_r" type="capsule" fromto="0 0 0.044 0.0132 0 0.025" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
+      <geom name="stem_cone_r" type="capsule" fromto="0 0 0.038 0.0132 0 0.024" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
             contype="4" conaffinity="2" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <geom name="stem_seat_l" type="box" size="0.0072 0.0085 0.0036" pos="-0.0092 0 0.021" quat="{_quat_y(undercut)}" rgba="0.98 0.84 0.20 1" mass="0.06"
             contype="4" conaffinity="2" friction="0.26 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
