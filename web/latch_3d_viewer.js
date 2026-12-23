@@ -81,16 +81,17 @@ function makeOnePieceJawGeometry(side) {
 }
 
 function makeArrowheadWedgeGeometry() {
-  // Solid CNC-milled ▲ prismatic wedge with short vertical hold-open side flats (mm, local origin at collar y_base)
+  // Solid CNC-milled ▲ prismatic wedge with 11 mm vertical hold-open side flats (mm, local origin at collar y_base)
+  // Center arch stays at y=-33 (6.5 mm clear above golden cone tip when locked); side flats extend to y=-42 so pins NEVER slip underneath at 100%!
   const pts = [
     [0, -17],
     [-30.5, -31],
-    [-30.5, -40],
-    [-25.5, -40],
-    [-25.5, -35],
-    [25.5, -35],
-    [25.5, -40],
-    [30.5, -40],
+    [-30.5, -42],
+    [-25.5, -42],
+    [-25.5, -33],
+    [25.5, -33],
+    [25.5, -42],
+    [30.5, -42],
     [30.5, -31],
   ];
   const shape = new THREE.Shape();
@@ -435,11 +436,11 @@ export function initLatch3DViewer() {
     const [px, py] = rightPinWorldPos(jawRad);
     const yApex = COLLAR_BASE_Y + liftMm - 17.0;
     const yCorner = COLLAR_BASE_Y + liftMm - 31.0;
-    const yBot = COLLAR_BASE_Y + liftMm - 40.0;
+    const yBot = COLLAR_BASE_Y + liftMm - 42.0;
     const wMax = 30.5;
     const minDist = PIN_RADIUS + 0.85; // Roller radius 4.0 + wedge bevel 0.80 + 0.05 mm hairline clearance
 
-    // Check if pin center is strictly inside the right half of the wedge polygon
+    // Check if pin center is strictly inside the right half of the wedge envelope (incl. hold-open side tab down to yBot)
     if (px >= 0 && px <= wMax && py >= yBot && py <= yApex) {
       const yRampAtX = yApex + (yCorner - yApex) * (px / wMax);
       if (py <= yRampAtX) return true;
@@ -489,8 +490,8 @@ export function initLatch3DViewer() {
   let camAnim = null;
 
   function applyKinematics(stroke, explode, mode, dt) {
-    // Collar lift: 0 -> 28 mm (in stall mode, physically stops right at exact tangent contact STALL_LIFT_MM!)
-    let liftMm = stroke * 28.0;
+    // Collar lift: 0 -> 24.0 mm so at 100% stroke the vertical hold-open flats (y = 60..71 mm) cradle the pins (y = 65.6 mm) dead-center!
+    let liftMm = stroke * 24.0;
     if (mode === 'stall') {
       stallTime += dt;
       liftMm = STALL_LIFT_MM + Math.sin(stallTime * 36.0) * 0.12;
