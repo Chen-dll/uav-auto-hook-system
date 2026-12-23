@@ -22,6 +22,7 @@
       </div>
       <nav class="nav-links">
         <a href="#overview">设计方案</a>
+        <a href="#latch-design">核心锁钩设计</a>
         <a href="#viewer3d">3D 零件与装配</a>
         <a href="#sw-renders">工程视图与校核</a>
         <a href="#simulation">仿真演示</a>
@@ -249,6 +250,92 @@
               <div class="flow-step"><span>9</span>触地卸力</div><div class="flow-arrow">→</div>
               <div class="flow-step"><span>10</span>自动脱钩回卷</div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1.5: DEDICATED CORE LATCH MECHANISM DESIGN ==================== -->
+    <section id="latch-design" class="section section-alt">
+      <div class="container">
+        <div data-route-content="route-b">
+          <div class="section-head">
+            <h2>核心锁钩机构设计：防脱落自锁、断电保持与卸力脱钩</h2>
+            <p>针对重载吊运最敏感的“空中脱落、断电松钩、误触脱钩”风险，单独建立零约束捷径的纯刚体接触物理测试台，对挂钩、断电悬吊、带载误触和卸力脱钩 4 项关键动作完成实测验证。</p>
+          </div>
+
+          <div class="cards-grid-2x2" style="margin-bottom: 22px;">
+            <article class="feature-card">
+              <div class="card-num">机构 01</div>
+              <h3>下铰链自咬紧 + 6° 内凹倒扣面（带载越拉越死）</h3>
+              <p>
+                双 42CrMo 钩舌铰链销布置在承重锁肩下方。200 kg 载重向下拉时，会对两侧钩舌产生每侧 <strong>15.7 N·m 的向内自咬紧力矩</strong>，叠加 6° 倒扣锁肩——带载状态下哪怕误触发 35 N 脱钩舵机（0.95 N·m），物理上根本拉不开。
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="card-num">机构 02</div>
+              <h3>外包式弹簧死点锁套（断电与 0g 失重不松脱）</h3>
+              <p>
+                顶杆冲入推开钩舌、过肩回弹闭合后，上方绿色弹簧死点锁套自动落下包住双钩舌外侧，彻底锁死钩舌向外张开的通道。即使彻底断电或遇到强阵风剧烈震动、瞬间 0g 失重，钩舌也无法震开；起吊前再配合微提 30 cm 绿灯验锁双重确认。
+              </p>
+            </article>
+          </div>
+
+          <div class="render-frame" style="margin-bottom: 18px;">
+            <img src="./web/media/latch_4stage_proof.png?v=1" alt="核心锁钩机构四阶段纯接触物理实测图" />
+            <div class="render-caption">
+              核心锁钩机构 MuJoCo 纯刚体接触四阶段实测（无任何绑定约束捷径）：1. 断电被动冲入自锁 → 2. 200 kg 断电悬吊 + 震动/0g 失重 → 3. 200 kg 带载误触脱钩防呆 → 4. 触地卸力安全脱钩。
+            </div>
+          </div>
+
+          <div class="video-card" style="margin-bottom: 18px;">
+            <video controls playsinline preload="metadata" poster="./web/media/latch_4stage_proof.png?v=1" style="max-height: 460px; background: #0b1120;">
+              <source src="./web/media/latch_mechanism_test.mp4?v=1" type="video/mp4" />
+              您的浏览器暂不支持 HTML5 MP4 播放。
+            </video>
+            <div class="render-caption">
+              锁钩机构剖切动作实测视频（9.8 s 完整连续回放：红灯待锁 → 绿灯 200 kg 断电震动与失重 → 黄灯带载误触锁死 → 蓝灯卸力脱钩）。
+            </div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <h3>锁钩机构 4 项纯接触物理实测结果</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>测试项目</th>
+                  <th>测试条件（纯刚体接触，无绑定约束）</th>
+                  <th>实测数据</th>
+                  <th>结论</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 断电被动挂钩</strong></td>
+                  <td>全断电，顶杆向上冲入推开 32° 斜面</td>
+                  <td>峰值插入力 47.8 N · 钩舌张开 21.3° 后自动锁死 · 死点锁套落位 0.0 mm</td>
+                  <td><span class="badge-pass">通过</span></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>2. 200 kg 断电悬吊与抗震</strong></td>
+                  <td>全断电 · 1,962 N 静载 + ±800 N 14 Hz 震动 + 0g 瞬间失重</td>
+                  <td>峰值冲击 2,762 N 下最大滑移 <strong>1.36 mm</strong> · 0 脱落</td>
+                  <td><span class="badge-pass">通过</span></td>
+                </tr>
+                <tr class="row-highlight">
+                  <td><strong>3. 200 kg 带载误触脱钩</strong></td>
+                  <td>悬吊 200 kg 时满额触发 35 N（0.95 N·m）脱钩舵机</td>
+                  <td>自咬紧力矩 15.7 N·m/侧完全压制舵机 · 滑移 1.07 mm · 0 脱落</td>
+                  <td><span class="badge-pass">物理防误开</span></td>
+                </tr>
+                <tr>
+                  <td><strong>4. 触地卸力安全脱钩</strong></td>
+                  <td>货物落地卸力（0 N）后触发同一 35 N 舵机</td>
+                  <td>死点锁套提起、钩舌顺畅张开 · 顶杆向下脱出 <strong>150.9 mm</strong></td>
+                  <td><span class="badge-pass">通过</span></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -749,6 +836,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=11"></script>
+  <script type="module" src="./web/app.js?v=12"></script>
 </body>
 </html>

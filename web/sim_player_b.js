@@ -12,8 +12,8 @@ const SW_TO_MJ_CAM_FRONT = new THREE.Quaternion()
   .setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 9)
   .multiply(SW_TO_MJ);
 const SW_TO_MJ_CAM_BACK = new THREE.Quaternion()
-  .setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 9)
-  .multiply(SW_TO_MJ);
+  .setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI)
+  .multiply(SW_TO_MJ_CAM_FRONT);
 
 function orientCylinderBetween(mesh, p1, p2) {
   const dir = new THREE.Vector3().subVectors(p2, p1);
@@ -125,10 +125,10 @@ export async function initInteractiveSimB() {
     cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=4',
     clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
     stem: 'web/models/B05_Target_Mushroom_Stem_v2.STL?v=1',
-    tripod: 'web/models/B06_Truss_Tripod_v5.STL?v=1',
-    ducts: 'web/models/B07_MidCone_Thruster_Ring_v5.STL?v=1',
-    avionics: 'web/models/B08_Avionics_Battery_LED_v6.STL?v=1',
-    camPod: 'web/models/B09_Rim_Vision_Pod_v5.STL?v=1',
+    tripod: 'web/models/B06_Truss_Tripod_v6.STL?v=2',
+    ducts: 'web/models/B07_MidCone_Thruster_Ring_v6.STL?v=2',
+    avionics: 'web/models/B08_Avionics_Battery_LED_v7.STL?v=2',
+    camPod: 'web/models/B09_Rim_Vision_Pod_v6.STL?v=2',
     targetRing: 'web/models/B10_Optical_Target_Ring_v5.STL?v=1',
   };
   const geoms = {};
@@ -197,8 +197,8 @@ export async function initInteractiveSimB() {
   addSTL(bFunnel, 'clevis', mats.steel, [0, 0, 0.072]);
   addSTL(bFunnel, 'ducts', mats.duct, [0, 0, -0.150], SW_TO_MJ_ROT45Z);
   addSTL(bFunnel, 'avionics', mats.avionics, [0, 0, -0.006]);
-  addSTL(bFunnel, 'camPod', mats.camPod, [0, -0.307, -0.294], SW_TO_MJ_CAM_FRONT);
-  addSTL(bFunnel, 'camPod', mats.camPod, [0, 0.307, -0.294], SW_TO_MJ_CAM_BACK);
+  addSTL(bFunnel, 'camPod', mats.camPod, [0, -0.288, -0.302], SW_TO_MJ_CAM_BACK);
+  addSTL(bFunnel, 'camPod', mats.camPod, [0, 0.288, -0.302], SW_TO_MJ_CAM_FRONT);
 
   // 360-deg Live Status LED Collar (RED -> AMBER -> GREEN)
   const ledRing = new THREE.Mesh(new THREE.CylinderGeometry(0.059, 0.059, 0.013, 32), mats.led);

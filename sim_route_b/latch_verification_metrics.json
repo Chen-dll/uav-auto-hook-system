@@ -1,0 +1,19 @@
+{
+  "stage1_peak_insert_force_n": 47.8,
+  "stage1_max_jaw_open_deg": 21.3,
+  "stage1_locked_stem_z_mm": 2.21,
+  "stage1_wedge_seated_mm": -0.07,
+  "stage2_power_off_load_n": 1962.0,
+  "stage2_vib_peak_n": 2762.0,
+  "stage2_zero_g_tested": true,
+  "stage2_max_stem_slip_mm": 1.36,
+  "stage2_max_jaw_open_deg": 3.9,
+  "stage2_passed": true,
+  "stage3_loaded_false_trigger_servo_n": 35.0,
+  "stage3_stem_dropped": false,
+  "stage3_max_slip_mm": 1.07,
+  "stage3_passed": true,
+  "stage4_unloaded_release_dropped": true,
+  "stage4_drop_distance_mm": 150.9,
+  "stage4_passed": true
+}

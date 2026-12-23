@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=6';
+import { initInteractiveSimB } from './sim_player_b.js?v=7';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -100,11 +100,11 @@ const PARTS_B = {
     shortName: 'B07 中腰 4 涵道微桨环',
     cadFile: 'cad/route_b_funnel/B07_MidCone_Thruster_Ring_v5.SLDPRT',
     stepFile: 'cad/route_b_funnel/B07_MidCone_Thruster_Ring_v5.STEP',
-    stlFile: 'web/models/B07_MidCone_Thruster_Ring_v5.STL?v=1',
+    stlFile: 'web/models/B07_MidCone_Thruster_Ring_v6.STL?v=2',
     color: '#10b981',
-    desc: '安装在漏斗中腰 Y = -150 mm 处（Ø290/Ø316 铝夹环 + 4 根径向臂 + 4×Ø80×30 mm 水平涵道微桨，45° X 型对称布局）：推力线与风压中心力臂几乎重合，侧推 15 N 时漏斗几乎不歪；涵道最外缘 R = 244 mm 完全缩在 Ø580 漏斗轮廓保护伞内、底边高于漏斗口 112 mm，擦碰货箱不打桨。',
+    desc: '安装在漏斗中腰 Y = -150 mm 处（Ø286/Ø314 铝夹环 + 4 根径向臂 + 4 根碳纤维斜撑 + 4×Ø80×30 mm 水平涵道微桨，45° X 型四向完全对称）：推力线对齐风压中心，侧推 15 N 不歪斜；外缘 R = 244 mm 缩在 Ø580 漏斗保护伞内防撞。',
     specs: [
-      { k: '涵道尺寸与布局', v: '4×Ø80×30 mm · 45° X 型' },
+      { k: '涵道尺寸与布局', v: '4×Ø80×30 mm · 45° X 型四向对称' },
       { k: '峰值推力 / 抗风', v: '15 N · 顶着 11 m/s 6 级阵风对中' },
       { k: '外廓防撞保护', v: 'R = 244 mm < 漏斗底缘 290 mm' },
       { k: '锁死断电逻辑', v: '自锁瞬间微桨归零断电' },
@@ -117,14 +117,14 @@ const PARTS_B = {
     shortName: 'B08 状态灯与电池电控仓',
     cadFile: 'cad/route_b_funnel/B08_Avionics_Battery_LED_v6.SLDPRT',
     stepFile: 'cad/route_b_funnel/B08_Avionics_Battery_LED_v6.STEP',
-    stlFile: 'web/models/B08_Avionics_Battery_LED_v6.STL?v=1',
+    stlFile: 'web/models/B08_Avionics_Battery_LED_v7.STL?v=2',
     color: '#ea580c',
-    desc: '顶部 Ø102/Ø118 mm 360° 高亮状态指示灯环（红=待锁、黄=微提 30 cm 验锁中、绿=验锁通过放行起吊），左右对称集成 -X 侧 4S 1500 mAh 独立锂电池仓与 +X 侧 4 合 1 电调/MCU/无线脱钩模块仓，重心严格落在中心轴线上且 100% 避让双锁舌最大张开行程。',
+    desc: '顶部 Ø102/Ø118 mm 360° 高亮状态指示灯环（红待锁 → 黄微提 30 cm 验锁 → 绿锁死起吊），左右对称贴合锁体两侧布置 4S 锂电池仓与电控/无线脱钩仓，重心严格居中且避让双锁舌行程。',
     specs: [
       { k: '状态灯指示', v: '红待锁 → 黄30cm验锁 → 绿锁死' },
       { k: '独立供电续航', v: '4S 1500 mAh（单块 25–30 架次）' },
-      { k: '质心配平', v: '±X 左右对称，零偏心干扰' },
-      { k: '干涉检查', v: '内径 Ø102 避开 B01 方角（0 干涉）' },
+      { k: '质心配平', v: '±X 左右对称贴合，零偏心干扰' },
+      { k: '干涉检查', v: '内径 Ø102 避开 B01 方角（无干涉）' },
     ],
   },
   B09_Rim_Vision_Pod: {
@@ -134,14 +134,14 @@ const PARTS_B = {
     shortName: 'B09 底缘双下视视觉相机',
     cadFile: 'cad/route_b_funnel/B09_Rim_Vision_Pod_v5.SLDPRT',
     stepFile: 'cad/route_b_funnel/B09_Rim_Vision_Pod_v5.STEP',
-    stlFile: 'web/models/B09_Rim_Vision_Pod_v5.STL?v=1',
+    stlFile: 'web/models/B09_Rim_Vision_Pod_v6.STL?v=2',
     color: '#0284c7',
-    desc: '前后对称安装在 Ø580 漏斗最外沿（Z = ±307 mm），镜头向中心轴线内倾 20°、配 105°~120° 广角全局快门模组：完全避开漏斗锥壳遮挡（0% 视野遮挡），从 5 m 一路清晰追踪三脚架顶部 B10 同心靶环至漏斗口前 8 cm，随后无缝交棒给锥面机械自锁。',
+    desc: '带抱箍支架紧固于 Ø580 漏斗底缘前后对称位（内倾 20°，带向下广角镜头罩与外侧防撞护杠）：视野完全无漏斗遮挡，精准追踪三脚架顶部同心靶环，木箱与敞口铁桶均适用。',
     specs: [
-      { k: '安装倾角与位置', v: '底缘 Z = ±307 mm · 内倾 20°' },
+      { k: '安装方式', v: '漏斗底缘抱箍紧固 · 内倾 20°' },
       { k: '视野遮挡率', v: '0%（完全位于锥壳外沿）' },
-      { k: '识别目标', v: '三脚架顶部 Ø136 同心靶环（不依赖箱面）' },
-      { k: '冗余防护', v: '前后双镜头互备 + 外侧防撞护圈' },
+      { k: '识别目标', v: '三脚架顶部 Ø136 同心靶环' },
+      { k: '冗余防护', v: '前后双镜头互备 + 外侧防撞杠' },
     ],
   },
   B05_Target_Mushroom_Stem: {
@@ -164,17 +164,17 @@ const PARTS_B = {
   B06_Folding_Target_Tripod: {
     id: 'B06_Folding_Target_Tripod',
     group: 'ground',
-    name: 'B06 闭合上桁架四脚靶标架（4×Ø76 防滑脚垫）',
-    shortName: 'B06 闭合桁架四脚靶标架',
+    name: 'B06 闭合上桁架铝管四脚靶标架（4×Ø76 防滑脚垫）',
+    shortName: 'B06 铝管桁架四脚靶标架',
     cadFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.SLDPRT',
     stepFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.STEP',
-    stlFile: 'web/models/B06_Truss_Tripod_v5.STL?v=1',
+    stlFile: 'web/models/B06_Truss_Tripod_v6.STL?v=2',
     color: '#f97316',
-    desc: '零供电纯机械支撑架，升级为 360° 闭合上桁架罩环 + 4 条高刚度独立支腿（底部留空 345 mm 适配凸起铁桶与不平货堆）+ 4 只 Ø76 mm 圆形防滑橡胶脚垫（总面积 181.5 cm²，放大 3.5×）。对接前由 4 根主承载吊带略微预紧向下压稳（碰撞最大倾角 < 0.7°），起吊时零承拉。',
+    desc: '零供电纯机械高刚度铝管桁架：4 根 Ø16×1.5 mm 6061-T6 圆管独立支腿 + 360° 闭合管式上桁架圈（下方留空 345 mm 适配敞口铁桶与凸起货堆）+ 4 只 Ø76 mm 圆形防滑橡胶脚垫（总面积 181.5 cm²）。对接前由 4 根主吊带预紧压稳，起吊时零承拉。',
     specs: [
-      { k: '桁架与脚垫', v: '上闭环加筋 + 4×Ø76 mm 防滑垫' },
-      { k: '下方净空', v: '345 mm 开放净空（适配圆桶/货堆）' },
-      { k: '铝管屈曲余量', v: 'Ø16×1.5 6061 铝管 · 7,007 N/腿' },
+      { k: '管材与桁架', v: 'Ø16 6061-T6 圆铝管 + 闭合管式上环' },
+      { k: '脚垫与净空', v: '4×Ø76 防滑垫 · 下方净空 345 mm' },
+      { k: '抗屈曲余量', v: '7,007 N / 腿（高侧向抗撞刚度）' },
       { k: '固定方式', v: '4 根主吊带预紧压稳（零拉脱）' },
     ],
   },
@@ -203,13 +203,15 @@ const ASSEMBLY_B = [
   { partId: 'B02_Load_Latch_Jaw',        pos: [26, 14, 0],      rot: [0, Math.PI, 0],                  explode: [85, 75, 0] },
   { partId: 'B03_Vented_Funnel_Cone',    pos: [0, -40, 0],      rot: [0, 0, 0],                        explode: [0, -15, 0] },
   { partId: 'B04_Upper_Swivel_Clevis',   pos: [0, 79, 0],       rot: [0, 0, 0],                        explode: [0, 210, 0] },
-  { partId: 'B07_MidCone_Thruster_Ring', pos: [0, -150, 0],     rot: [0, Math.PI / 4, 0],              explode: [0, 25, 0] },
+  { partId: 'B07_MidCone_Thruster_Ring', pos: [0, -150, 0],     rot: [0, Math.PI / 4, 0],              explode: [0, 35, 0] },
   { partId: 'B08_Avionics_Battery_LED',  pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, 145, 0] },
-  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, 307],   rot: [Math.PI / 9, 0, 0],              explode: [0, -45, 95] },
-  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, -307],  rot: [-Math.PI / 9, 0, 0],             explode: [0, -45, -95] },
-  { partId: 'B05_Target_Mushroom_Stem',  pos: [0, -215, 0],     rot: [0, 0, 0],                        explode: [0, -165, 0] },
-  { partId: 'B10_Optical_Target_Ring',   pos: [0, -432.5, 0],   rot: [0, 0, 0],                        explode: [0, -235, 0] },
-  { partId: 'B06_Folding_Target_Tripod', pos: [0, -445, 0],     rot: [0, 0, 0],                        explode: [0, -295, 0] },
+  // B09 C-clamp grips B03 bottom rim directly at Z = ±288 mm, Y = -296 mm (ZERO air gap!)
+  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -296, 288],   rot: [Math.PI / 9, 0, 0],              explode: [0, -45, 95] },
+  { partId: 'B09_Rim_Vision_Pod',        pos: [0, -296, -288],  rot: [Math.PI / 9, Math.PI, 0],        explode: [0, -45, -95] },
+  // B05_v2 locked cleanly into B01/B02 jaws (Y=0 -> 6-deg undercut seat rests on jaws at +14 mm; +70 mm shank puts B06/B10 at Y=-242/-232 -> >= 30 deg swing clearance!)
+  { partId: 'B05_Target_Mushroom_Stem',  pos: [0, 0, 0],        rot: [0, 0, 0],                        explode: [0, -195, 0] },
+  { partId: 'B10_Optical_Target_Ring',   pos: [0, -232, 0],     rot: [0, 0, 0],                        explode: [0, -265, 0] },
+  { partId: 'B06_Folding_Target_Tripod', pos: [0, -240, 0],     rot: [0, 0, 0],                        explode: [0, -330, 0] },
 ];
 
 // Preserved Route A Production v4 Parts Catalog
