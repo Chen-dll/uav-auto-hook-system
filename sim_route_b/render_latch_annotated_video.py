@@ -29,8 +29,8 @@ BANNER_SPECS = [
     ("s3_pre",    "阶段 3 / 4 · 200 kg 带载误触脱钩测试（准备）",   "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "即将满额误触发 35 N 脱钩舵机，检验空中防误开"),
     ("s3_fire",   "阶段 3 / 4 · 200 kg 带载满额误触舵机（锁死！）", "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "误触 35 N 提起绿套 → 15.7 N·m 自咬紧锁死，拉不开！"),
     ("s3_reset",  "阶段 3 / 4 · 误触结束，死点锁套自动弹回锁死",    "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "误触信号撤销 · 绿锁套靠弹簧自动弹回恢复双保险"),
-    ("s4_off",    "阶段 4 / 4 · 货物触地卸力，解除自咬紧",          "0.3× 慢放拆解", "#38bdf8", "载重：0 N（已落地卸力）", "向下拉力归零，15.7 N·m 自咬紧力矩随之消失"),
-    ("s4_rel",    "阶段 4 / 4 · 触地卸力安全脱钩（顺畅脱出）",      "0.3× 慢放拆解", "#38bdf8", "载重：0 N（卸力脱钩）", "同一 35 N 舵机轻松提绿套开双爪，顶杆顺畅脱出"),
+    ("s4_off",    "阶段 4 / 4 · 货物触地卸力，解除自咬紧",          "0.25× 慢放",    "#38bdf8", "载重：0 N（已落地卸力）", "向下拉力归零，15.7 N·m 自咬紧力矩随之消失"),
+    ("s4_rel",    "阶段 4 / 4 · 右上舵机提绿套 → 开双爪 → 顺畅脱出", "0.08× 超慢放拆解", "#38bdf8", "载重：0 N（安全脱钩）", "右上橙色微舵机旋臂拉起绿套并推开红钩舌，顶杆滑出"),
 ]
 
 
@@ -115,9 +115,9 @@ def _render_hud_banners() -> tuple[dict[str, np.ndarray], np.ndarray]:
     blocks.append(f"""
     <div class="ftr" style="height:{H_FTR}px;">
       <span><i style="background:#facc15"></i>金：6°倒扣蘑菇头</span>
-      <span><i style="background:#ef4444"></i>红：下铰链自咬紧双钩舌</span>
-      <span><i style="background:#10b981"></i>绿：弹簧死点防抖锁套</span>
-      <span><i style="background:#e2e8f0"></i>白点：下方铰链销轴</span>
+      <span><i style="background:#ef4444"></i>红：下铰链双钩舌</span>
+      <span><i style="background:#10b981"></i>绿：死点防抖锁套</span>
+      <span><i style="background:#f97316"></i>橙(右上)：无线脱钩舵机与摇臂</span>
     </div>""")
 
     html = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><style>
@@ -159,7 +159,7 @@ def _render_hud_banners() -> tuple[dict[str, np.ndarray], np.ndarray]:
 def _phase_banner_and_speed(t: float) -> tuple[str, float]:
     """Return (banner_key, playback_speed_ratio) for exact sim time t."""
     if t < 1.32:
-        return "s1_enter", 0.30     # Slow-mo 0.30x on cone entry & jaw opening!
+        return "s1_enter", 0.25     # Slow-mo 0.25x on cone entry & jaw opening!
     if t < 2.20:
         return "s1_lock", 0.35      # Slow-mo 0.35x on jaw snap-close & green collar drop!
     if t < 3.10:
@@ -176,9 +176,11 @@ def _phase_banner_and_speed(t: float) -> tuple[str, float]:
         return "s3_fire", 0.70
     if t < 7.20:
         return "s3_reset", 0.60
-    if t < 7.62:
-        return "s4_off", 0.30       # Slow-mo 0.30x on touchdown offload!
-    return "s4_rel", 0.30           # Slow-mo 0.30x on collar lift, jaw open & clean stem drop!
+    if t < 7.50:
+        return "s4_off", 0.25       # Slow-mo 0.25x on touchdown offload!
+    if t < 7.95:
+        return "s4_rel", 0.08       # ULTRA SLOW-MO 0.08x (~5.6s!) watching servo horn -> collar lift -> jaw open -> stem exit!
+    return "s4_rel", 0.35
 
 
 def main() -> None:
@@ -194,6 +196,7 @@ def main() -> None:
     bid_stem = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "b05_stem")
     gid_led = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "led_bar")
     act_w = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_wedge_release")
+    act_horn = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_servo_horn")
     act_jl = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_l_open")
     act_jr = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_r_open")
     q_w = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_wedge_z")]
@@ -203,7 +206,7 @@ def main() -> None:
     mujoco.mj_forward(model, data)
 
     dt = model.opt.timestep
-    sim_dur = 9.05  # Ends cleanly right after stem drops fully out
+    sim_dur = 8.40  # Ends cleanly right after ultra-slow-mo exit completes!
     n_steps = int(sim_dur / dt)
     fps = 30.0
     rend = mujoco.Renderer(model, height=600, width=800)
@@ -264,6 +267,7 @@ def main() -> None:
             data.xfrc_applied[bid_stem, 2] = -1962.0
             if 5.5 <= t <= 6.8:
                 data.ctrl[act_w] = 35.0
+                data.ctrl[act_horn] = 0.78
                 data.ctrl[act_jl] = 0.95
                 data.ctrl[act_jr] = 0.95
         else:
@@ -272,7 +276,8 @@ def main() -> None:
             data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
             if t >= 7.50:
                 data.ctrl[act_w] = 35.0
-            if t >= 7.65:
+                data.ctrl[act_horn] = 0.78
+            if t >= 7.62:
                 data.ctrl[act_jl] = 0.95
                 data.ctrl[act_jr] = 0.95
 
@@ -287,7 +292,7 @@ def main() -> None:
             proc.stdin.write(frame.tobytes())
             frame_count += 1
             next_frame_t += 1.0 / fps
-            for chk_key, chk_t in [("touchdown", 7.52), ("opening", 7.82), ("release", 8.20)]:
+            for chk_key, chk_t in [("mid_drop1", 7.68), ("mid_drop2", 7.76), ("mid_drop3", 7.84)]:
                 if chk_key not in saved_checks and t >= chk_t:
                     _save_png(OUT_DIR / f"latch_vid_check_{chk_key}.png", frame)
                     saved_checks.add(chk_key)

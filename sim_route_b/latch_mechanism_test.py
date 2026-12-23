@@ -78,6 +78,17 @@ def build_latch_testbed_xml() -> str:
     <!-- Status LED Bar at housing top -->
     <geom name="led_bar" type="box" size="0.038 0.006 0.005" pos="0 -0.013 0.088" rgba="0.95 0.20 0.18 1" contype="0" conaffinity="0"/>
 
+    <!-- ==================== VISIBLE WIRELESS RELEASE MICRO-SERVO + ROTATING HORN (右上侧脱钩舵机) ==================== -->
+    <geom name="servo_body" type="box" size="0.013 0.014 0.020" pos="0.066 0.002 0.068" rgba="0.92 0.36 0.10 1" contype="0" conaffinity="0"/>
+    <geom name="servo_mount_tab" type="box" size="0.006 0.012 0.005" pos="0.053 0.002 0.076" rgba="0.22 0.26 0.32 1" contype="0" conaffinity="0"/>
+    <geom name="servo_shaft_hub" type="cylinder" size="0.006 0.006" pos="0.066 -0.014 0.074" quat="0.7071 0.7071 0 0" rgba="0.88 0.90 0.94 1" contype="0" conaffinity="0"/>
+    <!-- Rotating servo horn arm (rotates UPWARD visibly when lifting the green collar!) -->
+    <body name="servo_horn" pos="0.066 -0.016 0.066">
+      <joint name="j_servo_horn" type="hinge" axis="0 1 0" range="-0.1 0.95" stiffness="1.2" damping="0.05"/>
+      <geom name="servo_horn_arm" type="capsule" fromto="0 0 0 -0.024 0 -0.008" size="0.0036" rgba="0.96 0.45 0.14 1" mass="0.01" contype="0" conaffinity="0"/>
+      <geom name="servo_horn_pin" type="sphere" size="0.0042" pos="-0.024 0 -0.008" rgba="0.92 0.95 0.98 1" contype="0" conaffinity="0"/>
+    </body>
+
     <!-- ==================== B02 LEFT 42CrMo SELF-ENERGIZING JAW (LOWER PIVOT!) ==================== -->
     <body name="jaw_left" pos="-0.028 0.0 -0.012">
       <!-- Opens outward (-X) around -Y (range 0.0 closed -> 0.48 rad open); return spring closes firmly onto hard stop 0.0 -->
@@ -119,8 +130,12 @@ def build_latch_testbed_xml() -> str:
             contype="16" conaffinity="8" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
       <geom name="wedge_prong_r" type="box" size="0.0040 0.0085 0.017" pos="0.0418 0 -0.015" rgba="0.12 0.82 0.56 1" mass="0.03"
             contype="16" conaffinity="8" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
-      <!-- Visual return spring rod -->
+      <!-- Visual return spring rod + Side lift-link lug engaging the orange servo horn! -->
       <geom name="wedge_spring_rod" type="cylinder" size="0.003 0.012" pos="0 0 0.018" rgba="0.88 0.92 0.96 1" contype="0" conaffinity="0"/>
+      <geom name="wedge_servo_link" type="capsule" fromto="0.040 -0.008 0.004 0.044 -0.014 0.012" size="0.0028" rgba="0.94 0.96 0.98 1" contype="0" conaffinity="0"/>
+      <!-- Twin spreader cam pins (visual linkage showing how collar upper stroke pries jaws open once unloaded) -->
+      <geom name="cam_pin_l" type="cylinder" size="0.0035 0.006" pos="-0.022 -0.010 -0.004" quat="0.7071 0.7071 0 0" rgba="0.96 0.45 0.14 1" contype="0" conaffinity="0"/>
+      <geom name="cam_pin_r" type="cylinder" size="0.0035 0.006" pos="0.022 -0.010 -0.004" quat="0.7071 0.7071 0 0" rgba="0.96 0.45 0.14 1" contype="0" conaffinity="0"/>
     </body>
 
     <!-- ==================== B05 42CrMo MUSHROOM STEM (REAL RIGID CONTACT, ZERO EQUALITY!) ==================== -->
@@ -143,12 +158,14 @@ def build_latch_testbed_xml() -> str:
       <geom name="stem_lug" type="cylinder" size="0.014 0.008" pos="0 0 -0.070" quat="0.7071 0.7071 0 0" rgba="0.96 0.65 0.12 1" mass="0.12" contype="0" conaffinity="0"/>
     </body>
 
-    <camera name="cam_cutaway" pos="0.0 -0.285 0.010" xyaxes="1 0 0 0 0 1" fovy="44"/>
+    <camera name="cam_cutaway" pos="0.008 -0.305 0.012" xyaxes="1 0 0 0 0 1" fovy="44"/>
   </worldbody>
 
   <actuator>
     <!-- Release micro-servo lifting the dead-center safety collar (max 35 N) -->
     <motor name="act_wedge_release" joint="j_wedge_z" gear="1" ctrlrange="0 35"/>
+    <!-- Visible rotating servo horn actuator synchronized with release servo command -->
+    <position name="act_servo_horn" joint="j_servo_horn" kp="6.0" kv="0.25" ctrlrange="0 0.85"/>
     <!-- Release cam opening torque on jaws (max 0.95 N·m -> opens unloaded jaws cleanly, 16x BELOW 15.7 N·m 200 kg self-locking torque!) -->
     <motor name="act_jaw_l_open" joint="j_jaw_l" gear="1" ctrlrange="0 0.95"/>
     <motor name="act_jaw_r_open" joint="j_jaw_r" gear="1" ctrlrange="0 0.95"/>
