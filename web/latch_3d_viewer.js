@@ -42,10 +42,10 @@ function makeOnePieceJawGeometry(side) {
     [inX * 1.0, 27.2],      // 6-deg undercut load-bearing seat shoulder
     [inX * 1.0, 35.0],      // inner corner rising to vertical post
     [outX * 4.5, 39.0],     // smooth inner fillet stepping to outer vertical post
-    [outX * 4.5, 74.0],     // inner wall of vertical post (leaves 65 mm open pocket for ▲ wedge!)
-    [inX * 18.5, 74.0],     // underside of top horizontal inward ear
-    [inX * 18.5, 81.0],     // top of inward ear (roller pin sits at (inX*20.5, 77.5))
-    [outX * 11.5, 81.0],    // top-outer locking shoulder corner (locked by cyan outer prongs!)
+    [outX * 4.5, 76.5],     // inner wall of vertical post (2.5 mm clear above roller pin contact!)
+    [inX * 18.0, 76.5],     // raised underside of top horizontal inward ear -> roller pin protrudes cleanly!
+    [inX * 18.0, 82.0],     // top of inward ear
+    [outX * 11.5, 82.0],    // top-outer locking shoulder corner (locked by cyan outer prongs!)
     [outX * 11.5, 30.0],    // outer face of vertical locking shoulder
     [outX * 7.5, 22.0],     // tapered transition down to lower pivot boss
   ];
@@ -205,29 +205,29 @@ export function initLatch3DViewer() {
   const gHousing = new THREE.Group();
   root.add(gHousing);
 
-  const backPlate = new THREE.Mesh(new THREE.BoxGeometry(142, 174, 8), matHousingBack);
+  const backPlate = new THREE.Mesh(new THREE.BoxGeometry(168, 174, 8), matHousingBack);
   backPlate.position.set(0, 38, -20);
   gHousing.add(backPlate);
 
   const wallL = new THREE.Mesh(new THREE.BoxGeometry(10, 174, 42), matHousing);
-  wallL.position.set(-66, 38, -3);
+  wallL.position.set(-79, 38, -3);
   gHousing.add(wallL);
 
   // Right wall split cleanly around y = 64..112 so the green fork passes through a REAL machined slot!
   const wallRBot = new THREE.Mesh(new THREE.BoxGeometry(10, 114, 42), matHousing);
-  wallRBot.position.set(66, 8, -3);
+  wallRBot.position.set(79, 8, -3);
   gHousing.add(wallRBot);
 
   const wallRTop = new THREE.Mesh(new THREE.BoxGeometry(10, 14, 42), matHousing);
-  wallRTop.position.set(66, 118, -3);
+  wallRTop.position.set(79, 118, -3);
   gHousing.add(wallRTop);
 
   // Rear bridge stiffening the right wall behind the fork slot
   const wallRBackRib = new THREE.Mesh(new THREE.BoxGeometry(10, 50, 12), matHousingBack);
-  wallRBackRib.position.set(66, 88, -18);
+  wallRBackRib.position.set(79, 88, -18);
   gHousing.add(wallRBackRib);
 
-  const topCap = new THREE.Mesh(new THREE.BoxGeometry(146, 12, 42), matHousing);
+  const topCap = new THREE.Mesh(new THREE.BoxGeometry(172, 12, 42), matHousing);
   topCap.position.set(0, 122, -3);
   gHousing.add(topCap);
 
@@ -237,20 +237,20 @@ export function initLatch3DViewer() {
   gHousing.add(topStub);
 
   // 360° Status LED strip recessed into top bezel
-  const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(96, 8, 6), matLed);
+  const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(104, 8, 6), matLed);
   ledStrip.position.set(0, 122, 18);
   gHousing.add(ledStrip);
 
   // Bottom throat guide bushing (Ø34 mm bore)
-  const throatL = new THREE.Mesh(new THREE.BoxGeometry(46, 14, 42), matThroat);
-  throatL.position.set(-43, -44, -3);
+  const throatL = new THREE.Mesh(new THREE.BoxGeometry(62, 14, 42), matThroat);
+  throatL.position.set(-48, -44, -3);
   gHousing.add(throatL);
-  const throatR = new THREE.Mesh(new THREE.BoxGeometry(46, 14, 42), matThroat);
-  throatR.position.set(43, -44, -3);
+  const throatR = new THREE.Mesh(new THREE.BoxGeometry(62, 14, 42), matThroat);
+  throatR.position.set(48, -44, -3);
   gHousing.add(throatR);
 
   // Optional translucent front inspection cover (shows full 3D enclosed envelope!)
-  const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(142, 174, 4), matGlassFront);
+  const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(168, 174, 4), matGlassFront);
   frontGlass.position.set(0, 38, 20);
   frontGlass.visible = false;
   gHousing.add(frontGlass);
@@ -268,15 +268,19 @@ export function initLatch3DViewer() {
   gPins.add(pinR);
 
   // ==================== 3. 1-PIECE FORGED 42CrMo ┓/┏ DUAL JAWS ====================
+  const PIN_LOCAL_IN = 19.5;
+  const PIN_LOCAL_Y = 76.0;
+  const PIN_RADIUS = 4.0;
+
   const jawLeftPivot = new THREE.Group();
   jawLeftPivot.position.set(-28, -12, 0);
   root.add(jawLeftPivot);
   const jawLeftMesh = new THREE.Mesh(makeOnePieceJawGeometry(-1), matJaw);
   jawLeftPivot.add(jawLeftMesh);
-  const rollerGeo = new THREE.CylinderGeometry(3.8, 3.8, 22, 20);
+  const rollerGeo = new THREE.CylinderGeometry(PIN_RADIUS, PIN_RADIUS, 22, 24);
   rollerGeo.rotateX(Math.PI / 2);
   const pinCamL = new THREE.Mesh(rollerGeo, matSteel);
-  pinCamL.position.set(20.5, 77.5, 0);
+  pinCamL.position.set(PIN_LOCAL_IN, PIN_LOCAL_Y, 0);
   jawLeftPivot.add(pinCamL);
 
   const jawRightPivot = new THREE.Group();
@@ -285,7 +289,7 @@ export function initLatch3DViewer() {
   const jawRightMesh = new THREE.Mesh(makeOnePieceJawGeometry(+1), matJaw);
   jawRightPivot.add(jawRightMesh);
   const pinCamR = new THREE.Mesh(rollerGeo, matSteel);
-  pinCamR.position.set(-20.5, 77.5, 0);
+  pinCamR.position.set(-PIN_LOCAL_IN, PIN_LOCAL_Y, 0);
   jawRightPivot.add(pinCamR);
 
   // ==================== 4. BLUE-GREEN DEAD-CENTER LOCKING COLLAR + HORIZONTAL U-FORK + HELICAL SPRING ====================
@@ -308,14 +312,14 @@ export function initLatch3DViewer() {
   gCollar.add(prongR);
 
   // Right-side horizontal U-shaped slotted drive fork protruding through the housing wall!
-  const forkNeck = new THREE.Mesh(new THREE.BoxGeometry(14, 16, 18), matCollar);
-  forkNeck.position.set(58, 4, 7);
+  const forkNeck = new THREE.Mesh(new THREE.BoxGeometry(28, 16, 18), matCollar);
+  forkNeck.position.set(68, 4, 7);
   gCollar.add(forkNeck);
   const forkTop = new THREE.Mesh(new THREE.BoxGeometry(24, 4.5, 14), matCollar);
-  forkTop.position.set(74, 10.6, 14);
+  forkTop.position.set(87, 10.6, 14);
   gCollar.add(forkTop);
   const forkBot = new THREE.Mesh(new THREE.BoxGeometry(24, 4.5, 14), matCollar);
-  forkBot.position.set(74, -2.6, 14);
+  forkBot.position.set(87, -2.6, 14);
   gCollar.add(forkBot);
 
   // Center guide rod (fixed to collar top)
@@ -345,22 +349,22 @@ export function initLatch3DViewer() {
   root.add(gServo);
 
   const servoBox = new THREE.Mesh(new THREE.BoxGeometry(30, 48, 30), matServoBody);
-  servoBox.position.set(97, 95, -2);
+  servoBox.position.set(110, 95, -2);
   gServo.add(servoBox);
   const servoCap = new THREE.Mesh(new THREE.BoxGeometry(31, 9, 31), matServoDark);
-  servoCap.position.set(97, 116, -2);
+  servoCap.position.set(110, 116, -2);
   gServo.add(servoCap);
 
   // Top & bottom machined mounting brackets + M3 bolts
   const tabTop = new THREE.Mesh(new THREE.BoxGeometry(16, 7, 26), matThroat);
-  tabTop.position.set(77, 118, -2);
+  tabTop.position.set(90, 118, -2);
   gServo.add(tabTop);
   const tabBot = new THREE.Mesh(new THREE.BoxGeometry(16, 7, 26), matThroat);
-  tabBot.position.set(77, 62, -2);
+  tabBot.position.set(90, 62, -2);
   gServo.add(tabBot);
 
-  // Concentric splined output shaft at EXACTLY (95, 95, 14)
-  const SERVO_X = 95;
+  // Concentric splined output shaft at EXACTLY (108, 95, 14)
+  const SERVO_X = 108;
   const SERVO_Y = 95;
   const HORN_R = 26;
   const shaftHub = new THREE.Mesh(new THREE.CylinderGeometry(6.4, 6.4, 10, 24), matSteel);
@@ -408,6 +412,71 @@ export function initLatch3DViewer() {
   clevisEye.position.set(0, -92, 0);
   gStem.add(clevisEye);
 
+  // ==================== EXACT ZERO-PENETRATION CAM CONTACT SOLVER ====================
+  function pointToSegDist(px, py, ax, ay, bx, by) {
+    const abx = bx - ax;
+    const aby = by - ay;
+    const t = THREE.MathUtils.clamp(((px - ax) * abx + (py - ay) * aby) / (abx * abx + aby * aby), 0, 1);
+    const cx = ax + t * abx;
+    const cy = ay + t * aby;
+    return Math.hypot(px - cx, py - cy);
+  }
+
+  function rightPinWorldPos(jawRad) {
+    // Right jaw pivots around (28, -12) by rotation.z = -jawRad
+    const c = Math.cos(-jawRad);
+    const s = Math.sin(-jawRad);
+    const lx = -PIN_LOCAL_IN;
+    const ly = PIN_LOCAL_Y;
+    return [28 + lx * c - ly * s, -12 + lx * s + ly * c];
+  }
+
+  function pinPenetratesWedge(jawRad, liftMm) {
+    const [px, py] = rightPinWorldPos(jawRad);
+    const yApex = COLLAR_BASE_Y + liftMm - 17.0;
+    const yCorner = COLLAR_BASE_Y + liftMm - 31.0;
+    const yBot = COLLAR_BASE_Y + liftMm - 40.0;
+    const wMax = 30.5;
+    const minDist = PIN_RADIUS + 0.85; // Roller radius 4.0 + wedge bevel 0.80 + 0.05 mm hairline clearance
+
+    // Check if pin center is strictly inside the right half of the wedge polygon
+    if (px >= 0 && px <= wMax && py >= yBot && py <= yApex) {
+      const yRampAtX = yApex + (yCorner - yApex) * (px / wMax);
+      if (py <= yRampAtX) return true;
+    }
+    const dRamp = pointToSegDist(px, py, 0, yApex, wMax, yCorner);
+    const dSide = pointToSegDist(px, py, wMax, yCorner, wMax, yBot);
+    return Math.min(dRamp, dSide) < minDist;
+  }
+
+  const JAW_MIN_RAD = THREE.MathUtils.degToRad(2.2);
+  const JAW_MAX_RAD = THREE.MathUtils.degToRad(26.5);
+
+  function solveExactJawRad(liftMm) {
+    if (!pinPenetratesWedge(JAW_MIN_RAD, liftMm)) return JAW_MIN_RAD;
+    let lo = JAW_MIN_RAD;
+    let hi = JAW_MAX_RAD;
+    for (let i = 0; i < 18; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (pinPenetratesWedge(mid, liftMm)) lo = mid;
+      else hi = mid;
+    }
+    return hi;
+  }
+
+  // Dynamically find the EXACT liftMm where the ▲ wedge first kisses the closed roller pins (0.00 mm overlap!)
+  let STALL_LIFT_MM = 8.0;
+  {
+    let lo = 0.0;
+    let hi = 24.0;
+    for (let i = 0; i < 18; i++) {
+      const mid = 0.5 * (lo + hi);
+      if (pinPenetratesWedge(JAW_MIN_RAD, mid)) hi = mid;
+      else lo = mid;
+    }
+    STALL_LIFT_MM = lo;
+  }
+
   // ==================== KINEMATIC STATE & ANIMATION ====================
   let curStroke = 0.0;       // 0.0 (locked) -> 1.0 (full release)
   let tgtStroke = 0.0;
@@ -420,11 +489,11 @@ export function initLatch3DViewer() {
   let camAnim = null;
 
   function applyKinematics(stroke, explode, mode, dt) {
-    // Collar lift: 0 -> 28 mm (in stall mode, physically blocked at ~11.5 mm with tiny quiver!)
+    // Collar lift: 0 -> 28 mm (in stall mode, physically stops right at exact tangent contact STALL_LIFT_MM!)
     let liftMm = stroke * 28.0;
     if (mode === 'stall') {
       stallTime += dt;
-      liftMm = 11.2 + Math.sin(stallTime * 36.0) * 0.25;
+      liftMm = STALL_LIFT_MM + Math.sin(stallTime * 36.0) * 0.12;
     }
 
     // Exact crank-in-slot trigonometry: collar fork slot center is at y = COLLAR_BASE_Y + 4 + liftMm
@@ -434,17 +503,11 @@ export function initLatch3DViewer() {
     // For arm pointing along -X, rotating around -Z lifts -X tip UP (+Y)!
     hornPivot.rotation.z = -hornAngle;
 
-    // Jaw opening: 0° during first 11.5 mm (dead-center prong clearance), then linearly wedged by ▲ cam to 23°!
-    let jawDeg = 2.2;
-    if (mode === 'stall') {
-      jawDeg = 2.6 + Math.abs(Math.sin(stallTime * 36.0)) * 0.35;
-    } else if (liftMm > 11.5) {
-      const frac = THREE.MathUtils.clamp((liftMm - 11.5) / 14.5, 0, 1);
-      // Smooth S-curve matching cam ramp + vertical hold-open flat
-      const eased = frac * frac * (3 - 2 * frac);
-      jawDeg = 2.2 + eased * 21.3;
-    }
-    const jawRad = THREE.MathUtils.degToRad(jawDeg);
+    // Exact tangent-contact jaw angle -> ZERO penetration at EVERY stroke value 0%..100%!
+    const jawRad = mode === 'stall'
+      ? Math.max(JAW_MIN_RAD, solveExactJawRad(liftMm))
+      : solveExactJawRad(liftMm);
+    const jawDeg = THREE.MathUtils.radToDeg(jawRad);
     jawLeftPivot.rotation.z = jawRad;    // CCW opens left jaw outward (-X)
     jawRightPivot.rotation.z = -jawRad;  // CW opens right jaw outward (+X)
 
