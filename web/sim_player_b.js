@@ -108,12 +108,12 @@ export async function initInteractiveSimB() {
   // Load real SolidWorks Route B STLs!
   const stlLoader = new STLLoader();
   const stlMap = {
-    housing: 'web/models/B01_Latch_Housing.STL',
-    jaw: 'web/models/B02_Load_Latch_Jaw.STL',
-    cone: 'web/models/B03_Vented_Funnel_Cone.STL',
-    clevis: 'web/models/B04_Upper_Swivel_Clevis.STL',
-    stem: 'web/models/B05_Target_Mushroom_Stem.STL',
-    tripod: 'web/models/B06_Folding_Target_Tripod.STL',
+    housing: 'web/models/B01_Latch_Housing.STL?v=2',
+    jaw: 'web/models/B02_Load_Latch_Jaw.STL?v=2',
+    cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=2',
+    clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=2',
+    stem: 'web/models/B05_Target_Mushroom_Stem.STL?v=2',
+    tripod: 'web/models/B06_Folding_Target_Tripod.STL?v=2',
   };
   const geoms = {};
   await Promise.all(

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js';
+import { initInteractiveSimB } from './sim_player_b.js?v=2';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -32,7 +32,7 @@ const PARTS_B = {
     shortName: '自锁钩主壳体（含脱扣舱）',
     cadFile: 'cad/route_b_funnel/B01_Latch_Housing.SLDPRT',
     stepFile: 'cad/route_b_funnel/B01_Latch_Housing.STEP',
-    stlFile: 'web/models/B01_Latch_Housing.STL',
+    stlFile: 'web/models/B01_Latch_Housing.STL?v=2',
     color: '#2563eb',
     desc: '6061-T6 铝合金机加壳体，中心 Ø34 mm 导引孔承接蘑菇头顶杆，中部横向槽容纳双对称 42CrMo 锁舌，底法兰 6×M6 螺栓直连漏斗锥；侧面预留通用脱扣模块舱，可按需装入无线微舵机延时脱扣或纯机械触地脱扣机构，省去 30 m 随绳电缆与电滑环。',
     specs: [
@@ -49,7 +49,7 @@ const PARTS_B = {
     shortName: '对称自锁承重钩舌（一对）',
     cadFile: 'cad/route_b_funnel/B02_Load_Latch_Jaw.SLDPRT',
     stepFile: 'cad/route_b_funnel/B02_Load_Latch_Jaw.STEP',
-    stlFile: 'web/models/B02_Load_Latch_Jaw.STL',
+    stlFile: 'web/models/B02_Load_Latch_Jaw.STL?v=2',
     color: '#dc2626',
     desc: '对称布置在壳体两侧 Ø10 mm 硬化销轴上，底面带 35° 斜坡方便顶杆向上冲入时被动推开、过肩后弹簧回弹抱死 Ø18 mm 锁颈。经 SOLIDWORKS Simulation 4 倍静载（单侧 3,924 N / 双侧 7,848 N）校核，峰值应力仅 19.27 MPa，变形 0.0024 mm。',
     specs: [
@@ -66,7 +66,7 @@ const PARTS_B = {
     shortName: 'Ø580 镂空低风阻漏斗',
     cadFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone.SLDPRT',
     stepFile: 'cad/route_b_funnel/B03_Vented_Funnel_Cone.STEP',
-    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL',
+    stlFile: 'web/models/B03_Vented_Funnel_Cone.STL?v=2',
     color: '#334155',
     desc: '外径 Ø580 mm、锥深 262 mm（内壁倾角约 45°），单侧被动纠偏半径达 ±260 mm；锥壁开出 6 个大面积扇形泄风窗（约 60% 透风率），大幅削减 30 m 长绳下的山区横风与旋翼下洗风阻，同时保持 6 道连续骨架防撞刚度。',
     specs: [
@@ -83,7 +83,7 @@ const PARTS_B = {
     shortName: '不锈钢消扭吊耳',
     cadFile: 'cad/route_b_funnel/B04_Upper_Swivel_Clevis.SLDPRT',
     stepFile: 'cad/route_b_funnel/B04_Upper_Swivel_Clevis.STEP',
-    stlFile: 'web/models/B04_Upper_Swivel_Clevis.STL',
+    stlFile: 'web/models/B04_Upper_Swivel_Clevis.STL?v=2',
     color: '#64748b',
     desc: '连接 30 m 迪尼玛主吊绳与自锁钩壳体，因取消了 30 m 随绳强电线，无需昂贵的直升机电滑环，仅用紧凑机械消扭吊耳即可隔离长绳扭转。',
     specs: [
@@ -100,7 +100,7 @@ const PARTS_B = {
     shortName: '42CrMo 蘑菇头顶杆',
     cadFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.SLDPRT',
     stepFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.STEP',
-    stlFile: 'web/models/B05_Target_Mushroom_Stem.STL',
+    stlFile: 'web/models/B05_Target_Mushroom_Stem.STL?v=2',
     color: '#d97706',
     desc: '地面端唯一主承重件：顶部 Ø30 mm 锥形子弹头顺滑贴着漏斗内壁滑入锁口，下方 Ø18 mm 锁颈承接双钩舌，底端 Ø18 mm 吊耳直连货网卸扣——100% 载荷走钢杆直通路径，折叠腿架完全不承重。4 倍静载（7,848 N）实测 FEA 峰值应力 99.01 MPa（安全系数 > 6.2）。',
     specs: [
@@ -117,7 +117,7 @@ const PARTS_B = {
     shortName: '无源折叠橙色靶标架',
     cadFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod.SLDPRT',
     stepFile: 'cad/route_b_funnel/B06_Folding_Target_Tripod.STEP',
-    stlFile: 'web/models/B06_Folding_Target_Tripod.STL',
+    stlFile: 'web/models/B06_Folding_Target_Tripod.STL?v=2',
     color: '#ea580c',
     desc: '零供电、零电机、零电子件的被动地面支撑架，撑开高度 500 mm（底径 Ø708 mm，适应山地 ≤ 20° 倾斜）；4 个脚底带 Ø7 mm 尼龙扎带孔，作业前工人用普通扎带轻绑在货顶防风吹倒，起吊瞬间扎带自动拉断。橙色锥面同时兼做机载下视相机高反差视觉靶标。',
     specs: [
