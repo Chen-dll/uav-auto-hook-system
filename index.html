@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>无人机绳索吊运自动挂/脱钩系统 — 方案设计与三维仿真</title>
-  <link rel="stylesheet" href="./web/styles.css?v=4" />
+  <link rel="stylesheet" href="./web/styles.css?v=5" />
   <script type="importmap">
     {
       "imports": {
@@ -18,139 +18,257 @@
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-title">无人机绳索吊运自动挂/脱钩系统</div>
-        <div class="brand-sub">机械结构初步设计 · SolidWorks 装配 · MuJoCo 仿真演示</div>
+        <div class="brand-sub">机械结构设计 · SolidWorks 装配校核 · MuJoCo 物理仿真</div>
       </div>
       <nav class="nav-links">
         <a href="#overview">设计方案</a>
         <a href="#viewer3d">3D 零件与装配</a>
-        <a href="#sw-renders">工程视图</a>
+        <a href="#sw-renders">工程视图与校核</a>
         <a href="#simulation">仿真演示</a>
-        <a href="#migration">重载迁移与清单</a>
+        <a href="#migration">分级选型与清单</a>
       </nav>
     </div>
   </header>
 
+  <!-- Dual-Route Switcher Bar -->
+  <div class="route-switcher-bar">
+    <div class="container route-switcher-inner">
+      <div class="route-switcher-label">技术路线切换：</div>
+      <div class="route-tabs" role="tablist">
+        <button class="route-tab-btn active" data-route="route-b" role="tab">
+          方案 B：野外轻量化漏斗自锁 + 30 m 消摆 <span class="route-badge-rec">主推 · 一机一套</span>
+        </button>
+        <button class="route-tab-btn" data-route="route-a" role="tab">
+          方案 A：固定场站机械臂 + 双车协同（前期对比方案）
+        </button>
+      </div>
+    </div>
+  </div>
+
   <main>
-    <!-- Compact, humble Hero -->
+    <!-- ==================== HERO ==================== -->
     <section class="hero">
       <div class="container">
-        <h1>无人机绳索吊运自动挂/脱钩初步设计方案</h1>
-        <p class="hero-desc">
-          面向山区电力物资吊运场景（先做 30 kg 级实验室原理验证，同步考虑向 200 kg 重载迁移）。
-          方案沿用成熟商用手铐式自动脱钩器完成触地自动脱钩，重点设计一套<strong>无人自动再挂钩机构</strong>。
-          本页面整理了结构思路、各部件 3D 模型、总装配关系及 MuJoCo 全流程仿真，供方案交流与评审参考。
-        </p>
-        <div class="hero-actions">
-          <a class="hero-btn primary" href="#viewer3d">查看 3D 装配与零件</a>
-          <a class="hero-btn" href="#simulation">观看 MuJoCo 仿真动画</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 1: Concise Scheme -->
-    <section id="overview" class="section">
-      <div class="container">
-        <div class="section-head">
-          <h2>一、核心结构思路与作业流程</h2>
-          <p>围绕“先稳住晃动吊钩、再留出套环余量、最后可靠闭锁并避让起吊”的思路组织结构。</p>
+        <!-- Route B Hero -->
+        <div data-route-content="route-b">
+          <h1>野外轻量化倒锥自锁对接与 30 m 长绳消摆方案（方案 B）</h1>
+          <p class="hero-desc">
+            面向山区电力物资临时吊运（适配大疆 FC100 / FC200，<strong>30 m 长吊绳</strong>，覆盖 <strong>50 / 100 / 200 kg</strong> 载重分级），核心目标是<strong>彻底消除工人站在重载无人机正下方扶钩作业的安全隐患</strong>。
+            借鉴直升机 Talon Auto-Loc 的被动倒锥对接思想并针对无人机做深度轻量化重构：<strong>零机械臂、零无人车、零 30 m 随绳强电线</strong>，由机载消摆算法将长绳摆幅压入 Ø580 mm 镂空漏斗容差内，配合无源折叠橙色靶标实现快速垂直下放一次自锁。
+          </p>
+          <div class="hero-actions">
+            <a class="hero-btn primary" href="#simulation">观看 30 m 消摆与漏斗自锁仿真</a>
+            <a class="hero-btn" href="#viewer3d">查看轻量化 3D 总装与零件</a>
+          </div>
         </div>
 
-        <div class="cards-grid-2x2">
-          <article class="feature-card">
-            <div class="card-num">01</div>
-            <h3>三维正交防干涉布局</h3>
-            <p>
-              <strong>±X 方向</strong>布置双无人车与立柱，负责夹持止摆与下方直角棍顶推闭锁；
-              <strong>-Y 方向</strong>布置 6/7 轴协作机械臂与柔性夹爪，横向夹持手铐壳体并调整姿态；
-              <strong>Z 方向</strong>为起吊通道。锁闭后机械臂外摆避让、双车退开，避免起升干涉。
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="card-num">02</div>
-            <h3>光滑限位长筒 + 高平行直板</h3>
-            <p>
-              空中段采用 <strong>Ø120×160 mm 光滑阻尼长筒</strong>，地面端采用一对
-              <strong>200 mm 高平行直板（带 38° 喇叭导引口）</strong>包夹止摆，不依赖毫米级定高卡槽，
-              仿真中可兼容约 ±95 mm 侧偏与 ±70 mm 悬停高度偏差。
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="card-num">03</div>
-            <h3>单根同轴旁路绳（约 24 cm 余量）</h3>
-            <p>
-              <strong>作业前提：</strong>货物立式吊环的高度在无人机作业前由人工预先设定调好，进入挂钩阶段后位置固定。
-              为兼容不同货物高度/尺寸差异及无人机定高悬停偏差，在 2 吨级迪尼玛承重套内穿入约 20 N 预紧弹力芯：
-              对接时机械臂可斜拉约 20–24 cm 余量对齐货环而不扯动悬停无人机；起吊时重载拉力全部走锻造旋转卸扣与主承重套。
-            </p>
-          </article>
-
-          <article class="feature-card">
-            <div class="card-num">04</div>
-            <h3>接触顶推闭锁与触地自动脱钩</h3>
-            <p>
-              手铐初始向外张开 55°，机械臂将挂钩套入立式货环后，下方双直角棍水平顶推钳口外侧使其闭合锁紧。
-              货物运抵落区后慢降触地，吊绳卸力触发手铐纯机械自动弹开脱钩，空钩随弹力芯回卷复位。
-            </p>
-          </article>
-        </div>
-
-        <div class="arch-box">
-          <h3>完整作业流程</h3>
-          <div class="flow-strip">
-            <div class="flow-step"><span>1</span>摆动进场</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>2</span>直板夹筒止摆</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>3</span>机械臂抓框旋正</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>4</span>斜拉余量套环</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>5</span>双直角棍顶推闭锁</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>6</span>机械臂避让与双车撤离</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>7</span>垂直起升</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>8</span>消摆巡航</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>9</span>降落触地卸力</div>
-            <div class="flow-arrow">→</div>
-            <div class="flow-step"><span>10</span>自动脱钩回卷</div>
+        <!-- Route A Hero -->
+        <div data-route-content="route-a" style="display: none;">
+          <h1>固定场站机械臂 + 双车协同自动挂钩方案（方案 A · 对比归档）</h1>
+          <p class="hero-desc">
+            面向固定起降坪无人化流水线场景（30 kg 实验室原理验证 → 200 kg 重载迁移）。
+            保留成熟商用手铐式自动脱钩器的触地机械脱钩可靠性，通过地面双车高平行直板夹筒止摆、6/7 轴协作机械臂抓取旋正与双直角棍顶推闭锁完成无人再挂钩。
+          </p>
+          <div class="hero-actions">
+            <a class="hero-btn primary" href="#viewer3d">查看方案 A 3D 总装</a>
+            <a class="hero-btn" href="#simulation">观看方案 A 仿真演示</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Section 2: Interactive 3D CAD Viewer -->
+    <!-- ==================== SECTION 1: OVERVIEW ==================== -->
+    <section id="overview" class="section">
+      <div class="container">
+        <!-- Route B Overview -->
+        <div data-route-content="route-b">
+          <div class="section-head">
+            <h2>一、方案 B 核心思路与 30 m 软硬协同机制</h2>
+            <p>围绕野外临时作业“轻、稳、好携带、小团队买得起”的硬约束，拆解为算法消摆、低风阻空中漏斗和无源地面靶标三层。</p>
+          </div>
+
+          <div class="cards-grid-2x2">
+            <article class="feature-card">
+              <div class="card-num">01</div>
+              <h3>30 m 长绳消摆 + 逆风配平（算法端）</h3>
+              <p>
+                30 m 长绳自然摆动周期极长，每偏摆 1° 底部即摆动约 ±0.52 m，单靠纯漏斗无法捕获。
+                采用 4 极点闭环状态反馈消摆 + 扰动观测器逆风配平（实时估计横风吹偏与余弦抬升量），可在 6–9 s 内将 ±1.8 m 进场摆幅收敛至 <strong>±0.11–0.23 m</strong>，并控制巡航摆角 ≤ 4.1°。
+              </p>
+              <div class="formula-block" aria-label="T 等于 2 pi 乘以根号下 L 除以 g 约等于 11.0 秒">
+                <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                  <mi>T</mi>
+                  <mo>=</mo>
+                  <mn>2</mn><mi>&pi;</mi>
+                  <msqrt>
+                    <mfrac><mi>L</mi><mi>g</mi></mfrac>
+                  </msqrt>
+                  <mo>&approx;</mo>
+                  <mn>11.0</mn><mspace width="0.25em"/><mtext>s</mtext>
+                  <mspace width="1.2em"/>
+                  <mo>(</mo><mi>L</mi><mo>=</mo><mn>30</mn><mspace width="0.2em"/><mtext>m</mtext><mo>)</mo>
+                </math>
+              </div>
+            </article>
+
+            <article class="feature-card">
+              <div class="card-num">02</div>
+              <h3>Ø580 mm 镂空低风阻导引漏斗 + 自锁钩（空中端）</h3>
+              <p>
+                直升机原版漏斗钩重达 20.8 kg 且实心锥面易兜风。无人机版重构为<strong>6 扇形泄风窗镂空骨架（约 60% 透风率）+ 6061 铝壳 + 双 42CrMo 弹簧自锁钩舌</strong>，空中端总重压缩至 <strong>2.70 kg</strong>（原版 1/7.7）。
+                对准捕获窗后采用<strong>可控快速垂直下放（约 0.95 m/s）</strong>，避免慢放边缘顶翻靶标，顺滑导入 Ø34 mm 喉口一次机械自锁。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="card-num">03</div>
+              <h3>取消 30 m 随绳强电线与电滑环（脱钩模块化）</h3>
+              <p>
+                原版直升机方案需沿 30 m 吊绳敷设 28 V 强电电缆并配昂贵电滑环。本方案在自锁壳体侧面预留<strong>通用脱扣模块舱</strong>：
+                可装入 <strong>&lt; 150 g 微电池无线加密遥控脱扣模块（带 0.5 s 防误触延时）</strong>，也可换装<strong>触地卸力纯机械脱扣凸轮</strong>，彻底告别随绳线缆断线缠绕问题。
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <div class="card-num">04</div>
+              <h3>无源折叠高反差橙色靶标（地面端，零供电）</h3>
+              <p>
+                地面无需机械臂、无需无人车、无需任何电源或控制器。
+                42CrMo 蘑菇头顶杆底部直连货网卸扣（100% 载荷直通，折叠腿不承重）；作业前工人远离悬停区将四脚用普通尼龙扎带轻绑在货顶防下洗风吹倒，人员撤出安全区后无人机自动套钩拉起、扎带自动拉断。橙色锥面同时兼做下视视觉定位靶标。
+              </p>
+            </article>
+          </div>
+
+          <div class="arch-box">
+            <h3>方案 B 野外作业闭环流程（人机完全分离）</h3>
+            <div class="flow-strip">
+              <div class="flow-step"><span>1</span>人员预装折叠靶标并撤离</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>2</span>30m 绳进场消摆与逆风配平</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>3</span>进入 ±0.20m 窗快速垂直下放</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>4</span>漏斗顺滑导引双钩舌自锁</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>5</span>垂直拉断扎带重载起升</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>6</span>30m 消摆巡航至卸货点</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-step"><span>7</span>缓降触地延时脱钩升空</div>
+            </div>
+          </div>
+
+          <!-- Concise Route B vs Route A Comparison -->
+          <div class="compare-table-wrap">
+            <h3>方案 B（野外轻量化漏斗）与方案 A（固定场站机械臂）工程对比</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>对比维度</th>
+                  <th>方案 B：轻量化漏斗自锁 + 30 m 消摆（当前主推）</th>
+                  <th>方案 A：双车直板 + 协作机械臂（前期方案）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="row-highlight">
+                  <td><strong>适用作业场景</strong></td>
+                  <td><strong>野外山区临时作业点、一机配一套、频繁转场</strong></td>
+                  <td>固定起降坪、永久性标准化无人流水线</td>
+                </tr>
+                <tr>
+                  <td><strong>地面装备复杂度</strong></td>
+                  <td>仅 1 个无源折叠橙色靶标（零供电、可装袋背走）</td>
+                  <td>2 台无人车 + 高直板立柱 + 6/7 轴协作机械臂 + 深度相机</td>
+                </tr>
+                <tr>
+                  <td><strong>硬件质量</strong></td>
+                  <td>空中端 2.70 kg；地面折叠靶标 1.2–3.1 kg（依材质）</td>
+                  <td>专用夹具立柱 20.72 kg + 机械臂与双车（&gt; 60 kg）</td>
+                </tr>
+                <tr>
+                  <td><strong>长绳摆动应对</strong></td>
+                  <td>30 m 闭环消摆将 ±1.8 m 摆幅压至 ±0.13 m + Ø580 mm 漏斗兜底</td>
+                  <td>依赖物理高直板包夹限位长筒止摆（容差 ±95 mm）</td>
+                </tr>
+                <tr>
+                  <td><strong>单套推广成本（预估）</strong></td>
+                  <td><strong>¥900 ~ 1,600 / 套</strong>（小吊运团队可直接批量配备）</td>
+                  <td>专用结构 ¥1.3k~2.2k + 机械臂与双车（数万元级）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Route A Overview (Preserved) -->
+        <div data-route-content="route-a" style="display: none;">
+          <div class="section-head">
+            <h2>一、方案 A 核心结构思路与作业流程</h2>
+            <p>围绕“先稳住晃动吊钩、再留出套环余量、最后可靠闭锁并避让起吊”组织固定场站自动挂钩流程。</p>
+          </div>
+          <div class="cards-grid-2x2">
+            <article class="feature-card">
+              <div class="card-num">01</div>
+              <h3>三维正交防干涉布局</h3>
+              <p>
+                <strong>±X 方向</strong>布置双无人车与立柱，负责夹持止摆与下方直角棍顶推闭锁；
+                <strong>-Y 方向</strong>布置 6/7 轴协作机械臂与柔性夹爪，横向夹持手铐壳体并调整姿态；
+                <strong>Z 方向</strong>为起吊通道。锁闭后机械臂外摆避让、双车退开，避免起升干涉。
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="card-num">02</div>
+              <h3>光滑限位长筒 + 高平行直板</h3>
+              <p>
+                空中段采用 <strong>Ø120×160 mm 光滑阻尼长筒</strong>，地面端采用一对
+                <strong>200 mm 高平行直板（带 38° 喇叭导引口）</strong>包夹止摆，仿真可兼容 ±95 mm 侧偏与 ±70 mm 悬停高度偏差。
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="card-num">03</div>
+              <h3>单根同轴旁路绳（约 24 cm 余量）</h3>
+              <p>
+                <strong>作业前提：</strong>货物立式吊环高度在无人机作业前由人工预先调好，进入挂钩阶段后位置固定。
+                2 吨级迪尼玛承重套内穿入约 20 N 预紧弹力芯，对接时供机械臂斜拉 20–24 cm 对齐货环而不扯动悬停无人机。
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="card-num">04</div>
+              <h3>接触顶推闭锁与触地自动脱钩</h3>
+              <p>
+                手铐初始向外张开 55°，套入立式货环后由双直角棍顶推钳口外侧闭锁；运抵落区后慢降触地卸力，手铐纯机械自动弹开脱钩。
+              </p>
+            </article>
+          </div>
+          <div class="arch-box">
+            <h3>方案 A 完整作业流程</h3>
+            <div class="flow-strip">
+              <div class="flow-step"><span>1</span>摆动进场</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>2</span>直板夹筒止摆</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>3</span>机械臂抓框旋正</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>4</span>斜拉余量套环</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>5</span>双直角棍闭锁</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>6</span>避让与双车撤离</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>7</span>垂直起升</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>8</span>消摆巡航</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>9</span>触地卸力</div><div class="flow-arrow">→</div>
+              <div class="flow-step"><span>10</span>自动脱钩回卷</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: SHARED INTERACTIVE 3D CAD VIEWER ==================== -->
     <section id="viewer3d" class="section section-alt">
       <div class="container">
         <div class="section-head">
           <h2>二、3D 总装配体与各部件模型</h2>
-          <p>直接加载 SolidWorks 导出的三维零件网格：左键旋转、滚轮缩放、右键平移；支持总装爆炸拆解查看内部结构，并可按需下载单件模型。</p>
+          <p>直接加载 SolidWorks 2024 导出的三维零件网格：左键旋转、滚轮缩放、右键平移；拖动爆炸滑块可拆解查看内部结构，并支持下载 .STL / .STEP 实体文件。</p>
         </div>
 
         <div class="viewer-layout">
-          <aside class="part-sidebar">
-            <div class="part-group-title">总装配体</div>
-            <button class="part-btn active" data-part-id="assembly_v3">
-              <span class="dot dot-accent"></span>
-              <div>
-                <div class="part-btn-name">全系统总装配体</div>
-                <div class="part-btn-meta">13 个零件实例 · 支持爆炸视图</div>
-              </div>
-            </button>
-
-            <div class="part-group-title">空中端（挂钩与限位组件）</div>
-            <div id="list-aerial"></div>
-
-            <div class="part-group-title">地面端（捕获与顶推组件）</div>
-            <div id="list-ground"></div>
-
-            <div class="part-group-title">货物接口端（立环与底座）</div>
-            <div id="list-cargo"></div>
-          </aside>
+          <aside class="part-sidebar" id="part-sidebar"></aside>
 
           <div class="viewer-main">
             <div class="viewer-toolbar">
@@ -173,8 +291,8 @@
             <div class="spec-panel" id="spec-panel">
               <div class="spec-header">
                 <div>
-                  <h3 id="spec-title">全系统总装配体</h3>
-                  <div class="spec-subtitle" id="spec-file">cad/05_Master_System_Assembly_v3.SLDASM</div>
+                  <h3 id="spec-title">总装配体</h3>
+                  <div class="spec-subtitle" id="spec-file"></div>
                 </div>
                 <div class="spec-downloads" id="spec-downloads"></div>
               </div>
@@ -186,258 +304,452 @@
       </div>
     </section>
 
-    <!-- Section 3: SolidWorks Engineering Views -->
+    <!-- ==================== SECTION 3: SOLIDWORKS VIEWS & FEA ==================== -->
     <section id="sw-renders" class="section">
       <div class="container">
-        <div class="section-head">
-          <h2>三、SolidWorks 工程视图与装配检查</h2>
-          <p>工程合规版总装共 13 个零件实例（35/35 条草图 100% 全定义黑线，36 个真实装配配合），整站包络尺寸 920 × 628 × 370 mm，真实材料总重 20.72 kg，经 B-Rep 干涉核验 0 处几何干涉。</p>
-        </div>
-
-        <div class="render-tabs">
-          <button class="tab-btn active" data-img="./web/media/sw_master_v3_iso.png" data-cap="总装配体等轴测视图：展示 Ø120×160 mm 光滑限位长筒内部贯穿的锻造旋转卸扣、双 200 mm 高平行直板（带 38° 导引翼）及下方直角棍顶推机构。">等轴测视图</button>
-          <button class="tab-btn" data-img="./web/media/sw_master_v3_multiview.png" data-cap="总装配体六视角正交视图（前/上/右/左/后/等轴测）：展示 ±X 捕获顶推与 ±Y 机械臂作业通道的正交关系。">六视角总图</button>
-          <button class="tab-btn" data-img="./web/media/sw_master_v3_section.png" data-cap="总装配体三平面剖视图：用于检查限位长筒 Ø64 mm 中心通孔与内部锻造旋转卸扣的装配间隙。">三平面剖视图</button>
-        </div>
-
-        <div class="render-frame">
-          <img id="render-img" src="./web/media/sw_master_v3_iso.png" alt="SolidWorks 工程视图" />
-          <div class="render-caption" id="render-caption">
-            总装配体等轴测视图：展示 Ø120×160 mm 光滑限位长筒内部贯穿的锻造旋转卸扣、双 200 mm 高平行直板（带 38° 导引翼）及下方直角棍顶推机构。
+        <!-- Route B SolidWorks Views & FEA -->
+        <div data-route-content="route-b">
+          <div class="section-head">
+            <h2>三、SolidWorks 工程视图与 200 kg（4 倍静载）受力校核</h2>
+            <p>方案 B 总装共 7 个零件实例（25/25 草图 100% 全定义黑线，18/18 装配配合零报错，21/21 实体对 0.000 mm³ 零干涉）。主承重件通过 SOLIDWORKS Simulation 7,848 N（200 kg × 4 倍静载）多级网格收敛校核。</p>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- Section 4: Interactive 3D MuJoCo Replay + Dual-View MP4 Fallback -->
-    <section id="simulation" class="section section-alt">
-      <div class="container">
-        <div class="section-head">
-          <h2>四、MuJoCo 全流程三维实时仿真演示</h2>
-          <p>支持在浏览器内 360° 拖拽旋转、滚轮贴近放大与倍速慢放，仔细检查手铐闭锁、机械臂避让与绳索受力细节；也可切换双视角录屏回放。</p>
-        </div>
+          <div class="render-tabs" id="render-tabs-b">
+            <button class="tab-btn active" data-img="./web/media/sw_route_b_iso.png" data-cap="方案 B 总装配体等轴测视图：展示上部不锈钢消扭吊耳、6061 铝自锁壳体（带侧面通用脱扣舱）、Ø580 mm 6 泄风窗镂空漏斗，以及下部正在进入导引锥的 42CrMo 蘑菇头顶杆与四脚折叠靶标架。">等轴测视图</button>
+            <button class="tab-btn" data-img="./web/media/sw_route_b_front.png" data-cap="方案 B 总装配体正视图：清晰呈现蘑菇头顶杆对准漏斗喉口进入路径、壳体内双 42CrMo 钩舌铰接孔及底部四脚易断扎带孔。">正视工程图</button>
+          </div>
 
-        <div class="sim-mode-tabs">
-          <button class="tab-btn active" id="mode-btn-3d">交互 3D 实时漫游（可拖动/放大/慢放）</button>
-          <button class="tab-btn" id="mode-btn-mp4">双视角高清视频回放（MP4）</button>
-        </div>
-
-        <!-- Mode A: Interactive 3D MuJoCo Physics Replay -->
-        <div class="sim3d-card" id="sim-pane-3d">
-          <div class="sim3d-toolbar">
-            <div class="sim3d-group">
-              <button class="sim-btn primary" id="sim3d-play">暂停</button>
-              <select class="sim-select" id="sim3d-speed" title="播放倍速">
-                <option value="0.25">0.25× 慢放</option>
-                <option value="0.5">0.5× 慢放</option>
-                <option value="1" selected>1.0× 常速</option>
-                <option value="2">2.0× 快进</option>
-              </select>
-              <select class="sim-select" id="sim3d-scenario" title="切换仿真工况">
-                <option value="s30" selected>30 kg 偏置斜拉工况</option>
-                <option value="s200">200 kg 重载参考工况</option>
-              </select>
-            </div>
-            <div class="sim3d-group">
-              <button class="sim-btn" id="sim3d-view-overview">全局视角</button>
-              <button class="sim-btn" id="sim3d-view-close">手铐特写</button>
-              <button class="sim-btn" id="sim3d-view-top">俯视视角</button>
-              <button class="sim-btn active" id="sim3d-follow">视角跟随：开</button>
+          <div class="render-frame">
+            <img id="render-img-b" src="./web/media/sw_route_b_iso.png" alt="方案 B SolidWorks 工程视图" />
+            <div class="render-caption" id="render-caption-b">
+              方案 B 总装配体等轴测视图：展示上部不锈钢消扭吊耳、6061 铝自锁壳体（带侧面通用脱扣舱）、Ø580 mm 6 泄风窗镂空漏斗，以及下部正在进入导引锥的 42CrMo 蘑菇头顶杆与四脚折叠靶标架。
             </div>
           </div>
 
-          <div class="sim3d-stage" id="sim3d-stage">
-            <div class="viewer-loading" id="sim3d-loading">正在加载 MuJoCo 物理仿真轨迹...</div>
-            <div class="canvas-hint">左键 360° 旋转 · 滚轮贴近放大 · 右键平移</div>
-          </div>
-
-          <div class="sim3d-timeline">
-            <input id="sim3d-scrub" type="range" min="0" max="32" step="0.05" value="0" />
-            <span id="sim3d-time">0.0s / 32s</span>
-          </div>
-
-          <div class="chapter-bar" id="sim3d-chapters"></div>
-        </div>
-
-        <!-- Mode B: Pre-rendered Dual-View MP4 Video -->
-        <div class="video-card" id="sim-pane-mp4" style="display: none;">
-          <video id="sim-video" controls playsinline preload="metadata" poster="./web/media/sw_master_v3_iso.png">
-            <source src="./web/media/auto_hook_sim_studio.mp4" type="video/mp4" />
-            您的浏览器暂不支持 HTML5 MP4 播放，请直接下载视频查看。
-          </video>
-
-          <div class="chapter-bar" id="chapter-bar"></div>
-        </div>
-
-        <details class="fold-panel">
-          <summary>展开查看仿真工况参数与计算参考表（30 kg / 200 kg 共 5 组仿真工况）</summary>
-          <div class="fold-body">
-            <p class="fold-note">说明：以下数据均为 MuJoCo 理想化物理仿真结果，仅用于验证机构几何可行性与控制逻辑，后续需通过实物台架标定与测试修正。</p>
+          <div class="compare-table-wrap">
+            <h3>关键承重件 SOLIDWORKS Simulation 静态有限元校核（4 倍安全系数：200 kg × 4 = 7,848 N）</h3>
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>仿真工况</th>
-                  <th>设定货重</th>
-                  <th>悬停偏置 (Y, Z) / 初始摆幅 / 风扰</th>
-                  <th>捕获残余摆幅</th>
-                  <th>锁闭对准误差</th>
-                  <th>巡航最大摆角</th>
-                  <th>目标落点 X (2.20 m)</th>
-                  <th>脱钩开角 / 回卷残余</th>
+                  <th>校核零件</th>
+                  <th>材料 / 屈服强度</th>
+                  <th>加载工况</th>
+                  <th>峰值 von Mises 应力</th>
+                  <th>最大合位移</th>
+                  <th>网格收敛误差</th>
+                  <th>4 倍静载下余量</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>常规工况</td>
-                  <td>30 kg</td>
-                  <td>(0, 0) mm / 0 mm / 0 N</td>
-                  <td>0.00 mm</td>
-                  <td>2.27 mm</td>
-                  <td>4.10°</td>
-                  <td>2.212 m</td>
-                  <td>54.9° / 0.3 mm</td>
+                  <td><strong>B05 蘑菇头承重顶杆</strong></td>
+                  <td>42CrMo 合金钢（620 MPa）</td>
+                  <td>锁肩固定 + 底部轴向拉力 7,848 N</td>
+                  <td><strong>99.01 MPa</strong></td>
+                  <td>0.108 mm</td>
+                  <td>0.13%（3 级加密）</td>
+                  <td><span class="badge-pass">安全系数 6.27×</span></td>
                 </tr>
                 <tr>
-                  <td>偏置斜拉</td>
-                  <td>30 kg</td>
-                  <td>(+90, +50) mm / 160 mm / 2 N</td>
-                  <td>0.04 mm</td>
-                  <td>1.83 mm</td>
-                  <td>4.10°</td>
-                  <td>2.212 m</td>
-                  <td>54.9° / 0.3 mm</td>
-                </tr>
-                <tr>
-                  <td>大摆幅 + 风扰</td>
-                  <td>30 kg</td>
-                  <td>(+80, +40) mm / 240 mm / 6 N</td>
-                  <td>0.12 mm</td>
-                  <td>1.89 mm</td>
-                  <td>4.10°</td>
-                  <td>2.212 m</td>
-                  <td>54.9° / 0.3 mm</td>
-                </tr>
-                <tr class="row-highlight">
-                  <td><strong>重载参考工况</strong></td>
-                  <td><strong>200 kg</strong></td>
-                  <td>(+90, +50) mm / 200 mm / 8 N</td>
-                  <td>0.16 mm</td>
-                  <td>1.79 mm</td>
-                  <td>4.24°</td>
-                  <td>2.220 m</td>
-                  <td>54.9° / 0.3 mm</td>
-                </tr>
-                <tr>
-                  <td>高悬停偏差</td>
-                  <td>30 kg</td>
-                  <td>(+95, +70) mm / 160 mm / 2 N</td>
-                  <td>0.04 mm</td>
-                  <td>1.66 mm</td>
-                  <td>4.10°</td>
-                  <td>2.212 m</td>
-                  <td>54.9° / 0.3 mm</td>
+                  <td><strong>B02 自锁承重钩舌（单侧）</strong></td>
+                  <td>42CrMo 合金钢（620 MPa）</td>
+                  <td>Ø10 销孔固定 + 承重台面 3,924 N</td>
+                  <td><strong>19.27 MPa</strong></td>
+                  <td>0.0024 mm</td>
+                  <td>1.33%（2 级加密）</td>
+                  <td><span class="badge-pass">安全系数 &gt; 32×</span></td>
                 </tr>
               </tbody>
             </table>
           </div>
-        </details>
+        </div>
+
+        <!-- Route A SolidWorks Views (Preserved) -->
+        <div data-route-content="route-a" style="display: none;">
+          <div class="section-head">
+            <h2>三、方案 A SolidWorks 工程视图与装配检查</h2>
+            <p>总装共 13 个零件实例（35/35 条草图 100% 全定义黑线，36 个真实装配配合），整站包络尺寸 920 × 628 × 370 mm，真实材料总重 20.72 kg，经 B-Rep 干涉核验 0 处几何干涉。</p>
+          </div>
+          <div class="render-tabs" id="render-tabs-a">
+            <button class="tab-btn active" data-img="./web/media/sw_master_v3_iso.png" data-cap="总装配体等轴测视图：展示 Ø120×160 mm 光滑限位长筒内部贯穿的锻造旋转卸扣、双 200 mm 高平行直板及下方直角棍顶推机构。">等轴测视图</button>
+            <button class="tab-btn" data-img="./web/media/sw_master_v3_multiview.png" data-cap="总装配体六视角正交视图：展示 ±X 捕获顶推与 ±Y 机械臂作业通道的正交关系。">六视角总图</button>
+            <button class="tab-btn" data-img="./web/media/sw_master_v3_section.png" data-cap="总装配体三平面剖视图：检查限位长筒中心通孔与内部锻造旋转卸扣的装配间隙。">三平面剖视图</button>
+          </div>
+          <div class="render-frame">
+            <img id="render-img-a" src="./web/media/sw_master_v3_iso.png" alt="方案 A SolidWorks 工程视图" />
+            <div class="render-caption" id="render-caption-a">
+              总装配体等轴测视图：展示 Ø120×160 mm 光滑限位长筒内部贯穿的锻造旋转卸扣、双 200 mm 高平行直板及下方直角棍顶推机构。
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Section 5: Migration & BOM -->
-    <section id="migration" class="section">
+    <!-- ==================== SECTION 4: MUJOCO SIMULATION ==================== -->
+    <section id="simulation" class="section section-alt">
       <div class="container">
-        <div class="section-head">
-          <h2>五、向 200 kg 重载迁移的工程考量与初步物料清单</h2>
-          <p>前期先搭建低成本原理样机验证挂钩闭环，设计接口时预先为大载重场景留出迁移路径。</p>
-        </div>
-
-        <div class="two-col">
-          <div class="panel-card">
-            <h3>小载重（30 kg）→ 重载（200 kg）主要差异与应对</h3>
-            <ul class="gap-list">
-              <li><strong>受力路径隔离：</strong>重载拉力由锻造旋转卸扣与 2 吨级迪尼玛承重套直通主绳，轻载回缩弹力芯与限位筒不承担吊重。</li>
-              <li><strong>下洗气流增大：</strong>大机旋翼下洗风更强，通过 200 mm 高直板 + 38° 喇叭口扩大包夹容差，并增加地面载体自重/配重。</li>
-              <li>
-                <strong>大惯量摆动控制：</strong>巡航阶段引入仅依赖绳长的零振动输入整形（半摆周期公式如下）配合阻尼消摆，减小加速与减速时的吊载摆幅：
-                <div class="formula-block" aria-label="T 除以 2 等于 pi 乘以根号下 L 除以 g">
-                  <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
-                    <mfrac>
-                      <mi>T</mi>
-                      <mn>2</mn>
-                    </mfrac>
-                    <mo>=</mo>
-                    <mi>&pi;</mi>
-                    <msqrt>
-                      <mfrac>
-                        <mi>L</mi>
-                        <mi>g</mi>
-                      </mfrac>
-                    </msqrt>
-                  </math>
-                </div>
-              </li>
-              <li><strong>手铐重量与夹持：</strong>200–500 kg 级手铐约 0.8–1.5 kg，常规 6/7 轴协作机械臂配柔性夹爪即可稳妥抓持；重点在于夹爪防滑衬垫与手铐平面防打滑。</li>
-              <li><strong>地面载体适配：</strong>捕获直板与直角棍均集成在标准立柱模块上，实验室装轻型双无人车，野外现场可更换为履带底盘或固定支架。</li>
-              <li><strong>户外视觉鲁棒性：</strong>结合深度相机与手铐壳体醒目色块/几何特征定位，依靠柔性夹爪吸收约 ±5 mm 残余对准误差。</li>
-            </ul>
+        <!-- Route B MuJoCo 30m Simulation -->
+        <div data-route-content="route-b">
+          <div class="section-head">
+            <h2>四、MuJoCo 30 m 长绳消摆与漏斗自锁三维仿真演示</h2>
+            <p>完整建立 30 m 单摆动力学（自然周期 11.0 s）与 Ø580 mm 镂空漏斗刚体接触模型：支持 360° 自由拖动放大、切换 200 kg / 50 kg（倾斜 10°）工况，并可切换双视角高清视频回放。</p>
           </div>
 
-          <div class="panel-card">
-            <h3>实验室原理样机初步物料清单（预估）</h3>
-            <table class="mini-table">
-              <thead>
-                <tr>
-                  <th>部件名称</th>
-                  <th>规格 / 工艺</th>
-                  <th>预估费用</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>商用手铐式自动脱钩器</td>
-                  <td>304 不锈钢，200–500 kg 级</td>
-                  <td>¥200 ~ 350</td>
-                </tr>
-                <tr>
-                  <td>同轴复合旁路绳 + 旋转卸扣</td>
-                  <td>2T 迪尼玛空心套 + 弹力芯 + M12 卸扣</td>
-                  <td>¥120 ~ 200</td>
-                </tr>
-                <tr>
-                  <td>光滑限位长筒 + 高平行直板（一对）</td>
-                  <td>6061 铝机加/折弯 + 防滑条</td>
-                  <td>¥350 ~ 600</td>
-                </tr>
-                <tr>
-                  <td>双直角挤压棍 + 电动推杆（一对）</td>
-                  <td>150 mm 行程 500 N 推杆 + 弯臂</td>
-                  <td>¥280 ~ 450</td>
-                </tr>
-                <tr>
-                  <td>模块化 4040 铝型材立柱（一对）</td>
-                  <td>4040 型材 + 角码 + 底板</td>
-                  <td>¥250 ~ 400</td>
-                </tr>
-                <tr>
-                  <td>货物立式吊环底座 + 锻造主吊环</td>
-                  <td>3D 打印底座 + M14 强力吊环</td>
-                  <td>¥80 ~ 150</td>
-                </tr>
-                <tr>
-                  <td>6/7 轴协作机械臂 + 柔性夹爪 + 深度相机</td>
-                  <td>复用实验室既有设备（D435/D455 等）</td>
-                  <td>已有设备</td>
-                </tr>
-                <tr class="bom-total">
-                  <td colspan="2"><strong>新增结构件与外购件合计（预估）</strong></td>
-                  <td><strong>¥1,280 ~ 2,150</strong></td>
-                </tr>
-              </tbody>
-            </table>
-            <div class="doc-links">
-              <a class="doc-btn" href="https://github.com/Chen-dll/uav-auto-hook-system/blob/main/docs/V3_%E6%96%B9%E6%A1%88%E7%AE%80%E8%BF%B0.md" target="_blank">查看文字版简明方案 ↗</a>
-              <a class="doc-btn doc-btn-ghost" href="https://github.com/Chen-dll/uav-auto-hook-system" target="_blank">访问 GitHub 完整文件仓库 ↗</a>
+          <div class="sim-mode-tabs">
+            <button class="tab-btn active" id="mode-btn-3d-b">交互 3D 实时漫游（30 m 全景 / 漏斗特写 / 慢放）</button>
+            <button class="tab-btn" id="mode-btn-mp4-b">双视角高清视频回放（MP4）</button>
+          </div>
+
+          <!-- Route B Interactive 3D -->
+          <div class="sim3d-card" id="sim-pane-3d-b">
+            <div class="sim3d-toolbar">
+              <div class="sim3d-group">
+                <button class="sim-btn primary" id="sim3d-play-b">暂停</button>
+                <select class="sim-select" id="sim3d-speed-b" title="播放倍速">
+                  <option value="0.25">0.25× 慢放</option>
+                  <option value="0.5">0.5× 慢放</option>
+                  <option value="1" selected>1.0× 常速</option>
+                  <option value="2">2.0× 快进</option>
+                </select>
+                <select class="sim-select" id="sim3d-scenario-b" title="切换仿真工况">
+                  <option value="b200" selected>200 kg（FC200 / 30m绳 / 5m/s风）</option>
+                  <option value="b50">50 kg（靶标倾斜 10° 山地不平）</option>
+                </select>
+              </div>
+              <div class="sim3d-group">
+                <button class="sim-btn" id="sim3d-view-dock-b">漏斗对接特写</button>
+                <button class="sim-btn" id="sim3d-view-mission-b">全局巡航视角</button>
+                <button class="sim-btn" id="sim3d-view-30m-b">30m 高空全景</button>
+                <button class="sim-btn active" id="sim3d-follow-b">视角跟随：开</button>
+              </div>
+            </div>
+
+            <div class="sim3d-stage" id="sim3d-stage-b">
+              <div class="viewer-loading" id="sim3d-loading-b">正在加载 30 m 长绳物理轨迹...</div>
+              <div class="canvas-hint">左键 360° 旋转 · 滚轮缩放 · 右键平移（点“30m 高空全景”可看到上方 FC200 无人机）</div>
+            </div>
+
+            <div class="sim3d-timeline">
+              <input id="sim3d-scrub-b" type="range" min="0" max="34" step="0.05" value="0" />
+              <span id="sim3d-time-b">0.0s / 34s</span>
+            </div>
+
+            <div class="chapter-bar" id="sim3d-chapters-b"></div>
+          </div>
+
+          <!-- Route B MP4 -->
+          <div class="video-card" id="sim-pane-mp4-b" style="display: none;">
+            <video id="sim-video-b" controls playsinline preload="metadata" poster="./web/media/sw_route_b_iso.png">
+              <source src="./web/media/route_b_30m_sim.mp4?v=1" type="video/mp4" />
+              您的浏览器暂不支持 HTML5 MP4 播放。
+            </video>
+            <div class="chapter-bar" id="chapter-bar-b"></div>
+          </div>
+
+          <details class="fold-panel" open>
+            <summary>方案 B 30 m 长绳 6 组仿真工况与消融对照表（含无消摆失败对照 &amp; 慢/快放对比）</summary>
+            <div class="fold-body">
+              <p class="fold-note">说明：以下数据均来自 MuJoCo 30 m 真实单摆动力学与漏斗刚体接触仿真，用于定量验证消摆算法、漏斗尺寸与快速下放策略的协同边界。</p>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>工况</th>
+                    <th>货重 / 扰动条件</th>
+                    <th>进场初始摆幅</th>
+                    <th>消摆后残余摆幅</th>
+                    <th>漏斗自锁</th>
+                    <th>接触滑入耗时</th>
+                    <th>巡航最大摆角</th>
+                    <th>12 m 落点误差</th>
+                    <th>结果</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-highlight">
+                    <td><strong>B1 标准重载</strong></td>
+                    <td>200 kg · 30m 绳 · 5 m/s 横风</td>
+                    <td>1.77 m</td>
+                    <td><strong>0.13 m</strong></td>
+                    <td>成功</td>
+                    <td>0.28 s</td>
+                    <td>4.04°</td>
+                    <td>73.3 mm</td>
+                    <td><span class="badge-pass">PASS</span></td>
+                  </tr>
+                  <tr>
+                    <td>B2 中载偏置</td>
+                    <td>100 kg · 180 mm GPS 偏置</td>
+                    <td>1.38 m</td>
+                    <td>0.12 m</td>
+                    <td>成功</td>
+                    <td>0.28 s</td>
+                    <td>4.04°</td>
+                    <td>82.5 mm</td>
+                    <td><span class="badge-pass">PASS</span></td>
+                  </tr>
+                  <tr>
+                    <td>B3 轻载斜坡</td>
+                    <td>50 kg · 靶标倾斜 10°</td>
+                    <td>1.60 m</td>
+                    <td>0.11 m</td>
+                    <td>成功</td>
+                    <td>0.28 s</td>
+                    <td>4.10°</td>
+                    <td>79.8 mm</td>
+                    <td><span class="badge-pass">PASS</span></td>
+                  </tr>
+                  <tr>
+                    <td>B4 强阵风</td>
+                    <td>200 kg · ~8 m/s 阵风 + 余弦高度补偿</td>
+                    <td>1.95 m</td>
+                    <td>0.23 m</td>
+                    <td>成功</td>
+                    <td>0.30 s</td>
+                    <td>3.77°</td>
+                    <td>63.9 mm</td>
+                    <td><span class="badge-pass">PASS</span></td>
+                  </tr>
+                  <tr class="row-fail">
+                    <td><strong>B5 消融对照</strong></td>
+                    <td><strong>200 kg · 关闭消摆算法（仅靠漏斗）</strong></td>
+                    <td>1.77 m</td>
+                    <td><strong>2.71 m</strong></td>
+                    <td><strong>失败</strong></td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td><span class="badge-fail">无法套入</span></td>
+                  </tr>
+                  <tr>
+                    <td>B6 慢放对比</td>
+                    <td>200 kg · 慢速下放 0.12 m/s</td>
+                    <td>1.77 m</td>
+                    <td>0.13 m</td>
+                    <td>成功</td>
+                    <td><strong>1.76 s（慢 6.3×）</strong></td>
+                    <td>3.98°</td>
+                    <td>72.9 mm</td>
+                    <td><span class="badge-pass">易受风扰</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <!-- Route A MuJoCo Simulation (Preserved) -->
+        <div data-route-content="route-a" style="display: none;">
+          <div class="section-head">
+            <h2>四、方案 A MuJoCo 全流程三维实时仿真演示</h2>
+            <p>支持 360° 拖拽旋转、滚轮贴近放大与倍速慢放，检查手铐闭锁、机械臂避让与绳索受力细节。</p>
+          </div>
+          <div class="sim-mode-tabs">
+            <button class="tab-btn active" id="mode-btn-3d">交互 3D 实时漫游（可拖动/放大/慢放）</button>
+            <button class="tab-btn" id="mode-btn-mp4">双视角高清视频回放（MP4）</button>
+          </div>
+          <div class="sim3d-card" id="sim-pane-3d">
+            <div class="sim3d-toolbar">
+              <div class="sim3d-group">
+                <button class="sim-btn primary" id="sim3d-play">暂停</button>
+                <select class="sim-select" id="sim3d-speed">
+                  <option value="0.25">0.25× 慢放</option>
+                  <option value="0.5">0.5× 慢放</option>
+                  <option value="1" selected>1.0× 常速</option>
+                  <option value="2">2.0× 快进</option>
+                </select>
+                <select class="sim-select" id="sim3d-scenario">
+                  <option value="s30" selected>30 kg 偏置斜拉工况</option>
+                  <option value="s200">200 kg 重载参考工况</option>
+                </select>
+              </div>
+              <div class="sim3d-group">
+                <button class="sim-btn" id="sim3d-view-overview">全局视角</button>
+                <button class="sim-btn" id="sim3d-view-close">手铐特写</button>
+                <button class="sim-btn" id="sim3d-view-top">俯视视角</button>
+                <button class="sim-btn active" id="sim3d-follow">视角跟随：开</button>
+              </div>
+            </div>
+            <div class="sim3d-stage" id="sim3d-stage">
+              <div class="viewer-loading" id="sim3d-loading">正在加载方案 A 物理仿真轨迹...</div>
+              <div class="canvas-hint">左键 360° 旋转 · 滚轮贴近放大 · 右键平移</div>
+            </div>
+            <div class="sim3d-timeline">
+              <input id="sim3d-scrub" type="range" min="0" max="32" step="0.05" value="0" />
+              <span id="sim3d-time">0.0s / 32s</span>
+            </div>
+            <div class="chapter-bar" id="sim3d-chapters"></div>
+          </div>
+          <div class="video-card" id="sim-pane-mp4" style="display: none;">
+            <video id="sim-video" controls playsinline preload="metadata" poster="./web/media/sw_master_v3_iso.png">
+              <source src="./web/media/auto_hook_sim_studio.mp4" type="video/mp4" />
+            </video>
+            <div class="chapter-bar" id="chapter-bar"></div>
+          </div>
+          <details class="fold-panel">
+            <summary>展开查看方案 A 仿真工况表（30 kg / 200 kg 共 5 组）</summary>
+            <div class="fold-body">
+              <table class="data-table">
+                <thead>
+                  <tr><th>工况</th><th>货重</th><th>偏差 / 摆幅 / 风扰</th><th>残余摆幅</th><th>闭锁误差</th><th>巡航摆角</th><th>落点 X (2.20m)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>常规</td><td>30 kg</td><td>(0,0) / 0 / 0N</td><td>0.00 mm</td><td>2.27 mm</td><td>4.10°</td><td>2.212 m</td></tr>
+                  <tr><td>偏置斜拉</td><td>30 kg</td><td>(+90,+50) / 160 / 2N</td><td>0.04 mm</td><td>1.83 mm</td><td>4.10°</td><td>2.212 m</td></tr>
+                  <tr><td>大摆幅风扰</td><td>30 kg</td><td>(+80,+40) / 240 / 6N</td><td>0.12 mm</td><td>1.89 mm</td><td>4.10°</td><td>2.212 m</td></tr>
+                  <tr class="row-highlight"><td><strong>重载参考</strong></td><td><strong>200 kg</strong></td><td>(+90,+50) / 200 / 8N</td><td>0.16 mm</td><td>1.79 mm</td><td>4.24°</td><td>2.220 m</td></tr>
+                  <tr><td>高悬停偏差</td><td>30 kg</td><td>(+95,+70) / 160 / 2N</td><td>0.04 mm</td><td>1.66 mm</td><td>4.10°</td><td>2.212 m</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: SCALING & BOM ==================== -->
+    <section id="migration" class="section">
+      <div class="container">
+        <!-- Route B Modular Tiers & Cost -->
+        <div data-route-content="route-b">
+          <div class="section-head">
+            <h2>五、50 / 100 / 200 kg 模块化分级规划与单套成本预估</h2>
+            <p>三级产品共用同一套漏斗外廓与折叠靶标框架（80% 零件通用），仅按载荷等级更换核心承重顶杆与钩舌直径，满足“一机一套、小团队用得起”。</p>
+          </div>
+
+          <div class="two-col">
+            <div class="panel-card">
+              <h3>三级载重产品家族规划（适配 FC30 / FC100 / FC200）</h3>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>载重分级</th>
+                    <th>适配机型</th>
+                    <th>顶杆锁颈</th>
+                    <th>空中端目标重</th>
+                    <th>地面靶标重（碳管版）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>50 kg 级</strong></td>
+                    <td>轻型吊运机</td>
+                    <td>Ø10 mm</td>
+                    <td>~1.4 kg</td>
+                    <td>~0.9 kg</td>
+                  </tr>
+                  <tr>
+                    <td><strong>100 kg 级</strong></td>
+                    <td>大疆 FC100</td>
+                    <td>Ø14 mm</td>
+                    <td>~1.9 kg</td>
+                    <td>~1.1 kg</td>
+                  </tr>
+                  <tr class="row-highlight">
+                    <td><strong>200 kg 级</strong></td>
+                    <td>大疆 FC200</td>
+                    <td><strong>Ø18 mm</strong></td>
+                    <td><strong>2.2–2.7 kg</strong></td>
+                    <td><strong>~1.3 kg</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+              <ul class="gap-list" style="margin-top: 14px;">
+                <li><strong>30 m 绳风偏余弦抬升补偿：</strong>8 m/s 山地横风使 30 m 空绳偏斜 ~9°，底部会产生约 37 cm 的几何抬升量，下放控制器需基于相对高度闭环下降而非定死绝对高度。</li>
+                <li><strong>实物轻量化优化路径：</strong>当前 CAD 校核基于工程塑料壳架（尼龙 101 / ABS PC），量产改用碳纤维管件 + 牛津布橙色靶面后，地面折叠靶标可进一步降至 <strong>1.2 kg 以内</strong>，折叠后可装入普通背包携带。</li>
+              </ul>
+            </div>
+
+            <div class="panel-card">
+              <h3>200 kg 级单套试制物料清单（预估）</h3>
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>模块名称</th>
+                    <th>工艺 / 规格</th>
+                    <th>单套预估费用</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>B01 自锁主壳体 + B04 上吊耳</td>
+                    <td>6061-T6 铝 CNC + 304 消扭卸扣</td>
+                    <td>¥260 ~ 420</td>
+                  </tr>
+                  <tr>
+                    <td>B02 对称钩舌 + 复位弹簧 + 销轴</td>
+                    <td>42CrMo 调质机加（SF ≥ 4）</td>
+                    <td>¥160 ~ 260</td>
+                  </tr>
+                  <tr>
+                    <td>B03 Ø580 镂空导引漏斗</td>
+                    <td>尼龙玻纤注塑 / 碳纤骨架拼装</td>
+                    <td>¥180 ~ 320</td>
+                  </tr>
+                  <tr>
+                    <td>无线加密微舵机脱扣（或机械触地模块）</td>
+                    <td>433/2.4GHz + 0.5 s 延时 + 微电池</td>
+                    <td>¥120 ~ 220</td>
+                  </tr>
+                  <tr>
+                    <td>B05 蘑菇头承重顶杆</td>
+                    <td>42CrMo 车削 + 底部吊耳（200 kg 级）</td>
+                    <td>¥110 ~ 180</td>
+                  </tr>
+                  <tr>
+                    <td>B06 折叠四脚橙色靶标架</td>
+                    <td>碳管/铝管快折架 + 高亮橙色牛津布</td>
+                    <td>¥90 ~ 180</td>
+                  </tr>
+                  <tr class="bom-total">
+                    <td colspan="2"><strong>单套整机配件合计（不含无人机本体）</strong></td>
+                    <td><strong>¥920 ~ 1,580</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="doc-links">
+                <a class="doc-btn" href="https://github.com/Chen-dll/uav-auto-hook-system/tree/main/cad/route_b_funnel" target="_blank">下载方案 B SolidWorks 源文件 ↗</a>
+                <a class="doc-btn doc-btn-ghost" href="https://github.com/Chen-dll/uav-auto-hook-system" target="_blank">访问 GitHub 完整仓库 ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Route A Migration & BOM (Preserved) -->
+        <div data-route-content="route-a" style="display: none;">
+          <div class="section-head">
+            <h2>五、方案 A 重载迁移考量与实验室物料清单</h2>
+            <p>固定场站方案前期依托实验室既有协作机械臂搭建原理台架。</p>
+          </div>
+          <div class="two-col">
+            <div class="panel-card">
+              <h3>小载重（30 kg）→ 重载（200 kg）主要差异与应对</h3>
+              <ul class="gap-list">
+                <li><strong>受力路径隔离：</strong>重载拉力由锻造旋转卸扣与 2 吨级迪尼玛承重套直通主绳，轻载回缩弹力芯与限位筒不承担吊重。</li>
+                <li>
+                  <strong>大惯量摆动控制：</strong>巡航阶段引入仅依赖绳长的零振动输入整形配合阻尼消摆：
+                  <div class="formula-block" aria-label="T 除以 2 等于 pi 乘以根号下 L 除以 g">
+                    <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+                      <mfrac><mi>T</mi><mn>2</mn></mfrac><mo>=</mo><mi>&pi;</mi>
+                      <msqrt><mfrac><mi>L</mi><mi>g</mi></mfrac></msqrt>
+                    </math>
+                  </div>
+                </li>
+                <li><strong>地面载体适配：</strong>实验室装轻型双无人车，固定站场可替换为地面滑轨或履带底盘。</li>
+              </ul>
+            </div>
+            <div class="panel-card">
+              <h3>方案 A 专用结构件预估清单（复用既有机械臂）</h3>
+              <table class="mini-table">
+                <thead><tr><th>部件名称</th><th>规格 / 工艺</th><th>预估费用</th></tr></thead>
+                <tbody>
+                  <tr><td>商用手铐式自动脱钩器</td><td>304 不锈钢，200–500 kg 级</td><td>¥200 ~ 350</td></tr>
+                  <tr><td>同轴复合旁路绳 + 旋转卸扣</td><td>2T 迪尼玛 + 弹力芯 + M12 卸扣</td><td>¥120 ~ 200</td></tr>
+                  <tr><td>限位长筒 + 高平行直板（一对）</td><td>6061 铝 + 尼龙薄壁筒</td><td>¥350 ~ 600</td></tr>
+                  <tr><td>双直角挤压棍 + 电动推杆（一对）</td><td>150 mm 推杆 + 铝弯臂</td><td>¥280 ~ 450</td></tr>
+                  <tr><td>模块化支撑立柱 + 立环底座</td><td>铝方管立柱 + 3D 打印座 + 主环</td><td>¥330 ~ 550</td></tr>
+                  <tr class="bom-total"><td colspan="2"><strong>新增结构件合计（不含机械臂与双车）</strong></td><td><strong>¥1,280 ~ 2,150</strong></td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -447,13 +759,13 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div>无人机绳索吊运自动挂/脱钩系统 — 初步方案与仿真展示</div>
+      <div>无人机绳索吊运自动挂/脱钩系统 — 方案 B（野外轻量化漏斗）与方案 A（固定场站）对比展示</div>
       <div>
         <a href="https://github.com/Chen-dll/uav-auto-hook-system" target="_blank">GitHub 源码与 CAD 模型 ↗</a>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=4"></script>
+  <script type="module" src="./web/app.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,61 @@
+{
+  "bodies": [
+    "uav_carrier",
+    "long_sling_30m",
+    "aerial_funnel_unit",
+    "b02_latch_jaw_left",
+    "b02_latch_jaw_right",
+    "cargo_load",
+    "folding_orange_target"
+  ],
+  "sites": [
+    "uav_sling_anchor",
+    "funnel_clevis_site",
+    "funnel_latch_center",
+    "target_latch_neck"
+  ],
+  "fps": 20,
+  "duration_s": 34.0,
+  "frames": 681,
+  "floats_per_frame": 64,
+  "phase_names": [
+    "0. 30m长绳进场摆动",
+    "1. 闭环消摆与逆风配平",
+    "2. 快速垂直下放套入",
+    "3. 漏斗导引机械自锁",
+    "4. 重载垂直起吊",
+    "5. 消摆巡航 +12m",
+    "6. 卸货区精准缓降",
+    "7. 延时脱钩升空撤离"
+  ],
+  "scenarios": {
+    "b200": {
+      "label": "200 kg（FC200 / 30 m 绳 / 5 m/s 横风）",
+      "file": "web/media/sim_traj_b_200kg.bin",
+      "phase_times": {
+        "0": 0.0,
+        "1": 1.55,
+        "2": 8.85,
+        "3": 9.7,
+        "4": 10.3,
+        "5": 12.9,
+        "6": 24.75,
+        "7": 28.0
+      }
+    },
+    "b50": {
+      "label": "50 kg（靶标倾斜 10° 山地不平）",
+      "file": "web/media/sim_traj_b_50kg.bin",
+      "phase_times": {
+        "0": 0.0,
+        "1": 1.55,
+        "2": 8.25,
+        "3": 9.15,
+        "4": 9.75,
+        "5": 12.35,
+        "6": 24.15,
+        "7": 27.5
+      }
+    }
+  }
+}
