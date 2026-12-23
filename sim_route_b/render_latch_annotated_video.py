@@ -202,7 +202,7 @@ def main() -> None:
 
     data.qpos[q_stem] = 0.0
     data.qpos[q_w] = 0.010
-    data.qpos[q_horn] = math.asin((0.064 + 0.010 - 0.077) / 0.026)
+    data.qpos[q_horn] = math.asin((0.082 + 0.010 - 0.095) / 0.026)
     mujoco.mj_forward(model, data)
 
     dt = model.opt.timestep
@@ -220,6 +220,7 @@ def main() -> None:
     ], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     armed_detent = True
+    seen_entry = False
     video_t_acc = 0.0
     next_frame_t = 0.0
     frame_count = 0
@@ -239,7 +240,9 @@ def main() -> None:
         data.ctrl[:] = 0.0
 
         jaw_deg = 0.5 * math.degrees(data.qpos[q_jl] + data.qpos[q_jr])
-        if armed_detent and jaw_deg > 12.0:
+        if jaw_deg > 14.0:
+            seen_entry = True
+        if armed_detent and seen_entry and jaw_deg < 6.0 and data.qpos[q_stem] > 0.085:
             armed_detent = False
 
         if t < 2.2:

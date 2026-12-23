@@ -41,12 +41,13 @@ def capture_three_key_frames() -> dict[str, pathlib.Path]:
 
     data.qpos[q_stem] = 0.0
     data.qpos[q_w] = 0.010
-    data.qpos[q_horn] = math.asin((0.064 + 0.010 - 0.077) / 0.026)
+    data.qpos[q_horn] = math.asin((0.082 + 0.010 - 0.095) / 0.026)
     mujoco.mj_forward(model, data)
 
     dt = model.opt.timestep
     rend = mujoco.Renderer(model, height=600, width=800)
     armed = True
+    seen_entry = False
     shots: dict[str, pathlib.Path] = {}
     locked_stem_z = None
 
@@ -57,7 +58,9 @@ def capture_three_key_frames() -> dict[str, pathlib.Path]:
 
         jaw_deg = 0.5 * math.degrees(data.qpos[q_jl] + data.qpos[q_jr])
         stem_z_world = -0.088 + float(data.qpos[q_stem])
-        if armed and jaw_deg > 12.0:
+        if jaw_deg > 14.0:
+            seen_entry = True
+        if armed and seen_entry and jaw_deg < 6.0 and data.qpos[q_stem] > 0.085:
             armed = False
 
         if t < 2.2:
@@ -232,19 +235,19 @@ def build_annotated_diagram(shots: dict[str, pathlib.Path]) -> pathlib.Path:
 
           <!-- Callout 2: Inverted-V wedge hits pins and STALLS -->
           <rect class="lbl-bg" x="10" y="10" width="184" height="42" stroke="#fb923c"/>
-          <text class="lbl-t" x="18" y="27">② 橙色倒 V 楔块撞上白销堵转</text>
+          <text class="lbl-t" x="18" y="27">② 橙色 ▲ 楔块撞上白销堵转</text>
           <text class="lbl-s" x="18" y="43">需 &gt;580 N 才撬得动，舵机远不够</text>
-          <line x1="162" y1="52" x2="213" y2="162" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arr-o2)"/>
+          <line x1="162" y1="52" x2="218" y2="152" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arr-o2)"/>
 
           <!-- Callout 3: Jaws remain clamped tight -->
           <rect class="lbl-bg" x="350" y="246" width="176" height="42" stroke="#fb7185"/>
           <text class="lbl-t" x="358" y="263">③ 双红钩舌纹丝不动</text>
-          <text class="lbl-s" x="358" y="279">实测滑移 1.26 mm · 0 脱落</text>
+          <text class="lbl-s" x="358" y="279">实测滑移 1.11 mm · 0 脱落</text>
           <line x1="350" y1="262" x2="294" y2="235" stroke="#fb7185" stroke-width="1.6" marker-end="url(#arr-r2)"/>
 
           <!-- Stall highlight rings around both pin contacts -->
-          <circle cx="218" cy="171" r="10" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
-          <circle cx="272" cy="171" r="10" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
+          <circle cx="226" cy="158" r="9" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
+          <circle cx="264" cy="158" r="9" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
         </svg>
       </div>
       <div class="p-foot">
@@ -276,23 +279,23 @@ def build_annotated_diagram(shots: dict[str, pathlib.Path]) -> pathlib.Path:
           <!-- Callout 2: Outer prongs lifted clear -->
           <rect class="lbl-bg" x="10" y="10" width="166" height="42" stroke="#34d399"/>
           <text class="lbl-t" x="18" y="27">② 前半程：外爪上提解锁</text>
-          <text class="lbl-s" x="18" y="43">彻底脱离红钩舌外肩</text>
-          <line x1="146" y1="52" x2="176" y2="118" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-g3)"/>
+          <text class="lbl-s" x="18" y="43">彻底升离红钩舌顶肩</text>
+          <line x1="146" y1="52" x2="180" y2="108" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-g3)"/>
 
           <!-- Callout 3: Inverted-V cam spreads red jaws -->
           <rect class="lbl-bg" x="10" y="176" width="152" height="42" stroke="#fb923c"/>
-          <text class="lbl-t" x="18" y="193">③ 后半程：倒 V 楔块撑爪</text>
-          <text class="lbl-s" x="18" y="209">斜面推白销，双爪张开 23°</text>
-          <line x1="162" y1="186" x2="180" y2="164" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arr-o3)"/>
+          <text class="lbl-t" x="18" y="193">③ 后半程：▲ 楔块撑爪</text>
+          <text class="lbl-s" x="18" y="209">斜面推白销，双爪张开 22°</text>
+          <line x1="162" y1="186" x2="196" y2="156" stroke="#fb923c" stroke-width="1.6" marker-end="url(#arr-o3)"/>
 
           <!-- Outward spreading arrows on the jaw pins -->
-          <line x1="205" y1="160" x2="183" y2="160" stroke="#fb923c" stroke-width="2.2" marker-end="url(#arr-o3)"/>
-          <line x1="285" y1="160" x2="307" y2="160" stroke="#fb923c" stroke-width="2.2" marker-end="url(#arr-o3)"/>
+          <line x1="210" y1="154" x2="188" y2="154" stroke="#fb923c" stroke-width="2.2" marker-end="url(#arr-o3)"/>
+          <line x1="280" y1="154" x2="302" y2="154" stroke="#fb923c" stroke-width="2.2" marker-end="url(#arr-o3)"/>
 
           <!-- Callout 4: Stem drops out cleanly -->
           <rect class="lbl-bg" x="352" y="284" width="174" height="42" stroke="#38bdf8"/>
           <text class="lbl-t" x="360" y="301">④ 顶杆靠自重顺畅脱出</text>
-          <text class="lbl-s" x="360" y="317">全程无卡滞，脱出 155.6 mm</text>
+          <text class="lbl-s" x="360" y="317">全程无卡滞，脱出 155.3 mm</text>
           <line x1="352" y1="298" x2="262" y2="242" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arr-b)"/>
         </svg>
       </div>
