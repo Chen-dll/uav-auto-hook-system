@@ -221,14 +221,15 @@ export async function initInteractiveSimB() {
   ledRing.position.set(0, 0, 0.056);
   bFunnel.add(ledRing);
 
-  // Shackle cross-pin + red safety caps + rope ferrule on B04 upper ring
+  // Shackle cross-pin on B04 upper ring; rope ferrule stays on simRoot coaxial with the 30m sling
   const shacklePin = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.062, 16), mats.steel);
   shacklePin.position.set(0, 0, 0.139);
   bFunnel.add(shacklePin);
-  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.042, 16), mats.steel);
-  ferrule.rotation.x = Math.PI / 2;
-  ferrule.position.set(0, 0, 0.205);
-  bFunnel.add(ferrule);
+  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.0, 16), mats.steel);
+  simRoot.add(ferrule);
+  const pFerruleA = new THREE.Vector3();
+  const pFerruleB = new THREE.Vector3();
+  const ropeDir = new THREE.Vector3();
 
   // Orange bumper trim around Ø580 mm funnel bottom rim + blue lenses on dual rim cams
   const rimTrim = new THREE.Mesh(new THREE.TorusGeometry(0.290, 0.007, 10, 48), mats.ringY);
@@ -477,6 +478,10 @@ export async function initInteractiveSimB() {
       activeData[off0 + col + 2] * (1 - a) + activeData[off1 + col + 2] * a
     );
     orientCylinderBetween(ropeMesh, pAnchor, pClevis);
+    ropeDir.subVectors(pAnchor, pClevis).normalize();
+    pFerruleA.copy(pClevis).addScaledVector(ropeDir, 0.014);
+    pFerruleB.copy(pClevis).addScaledVector(ropeDir, 0.056);
+    orientCylinderBetween(ferrule, pFerruleA, pFerruleB);
 
     // Update 4 dynamic pre-tensioned yellow lifting straps between stem shackle & cargo D-rings
     pShackleTop.copy(shackleLocal).applyMatrix4(bTarget.matrix);
