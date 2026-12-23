@@ -225,9 +225,17 @@ export function initLatch3DViewer() {
   backPlate.position.set(0, 38, -20);
   gHousing.add(backPlate);
 
-  const wallL = new THREE.Mesh(new THREE.BoxGeometry(10, 174, 42), matHousing);
-  wallL.position.set(-79, 38, -3);
-  gHousing.add(wallL);
+  const wallLBot = new THREE.Mesh(new THREE.BoxGeometry(10, 114, 42), matHousing);
+  wallLBot.position.set(-79, 8, -3);
+  gHousing.add(wallLBot);
+
+  const wallLTop = new THREE.Mesh(new THREE.BoxGeometry(10, 14, 42), matHousing);
+  wallLTop.position.set(-79, 118, -3);
+  gHousing.add(wallLTop);
+
+  const wallLBackRib = new THREE.Mesh(new THREE.BoxGeometry(10, 50, 12), matHousingBack);
+  wallLBackRib.position.set(-79, 88, -18);
+  gHousing.add(wallLBackRib);
 
   const wallRBot = new THREE.Mesh(new THREE.BoxGeometry(10, 114, 42), matHousing);
   wallRBot.position.set(79, 8, -3);
@@ -354,6 +362,16 @@ export function initLatch3DViewer() {
   const forkBot = new THREE.Mesh(new THREE.BoxGeometry(24, 4.5, 14), matCollar);
   forkBot.position.set(87, -2.6, 14);
   gCollar.add(forkBot);
+
+  // Left-side Mechanical Emergency Manual Pull-Ring (纯机械应急手动解锁拉环 — direct mechanical override on B11!)
+  const matEmergRed = new THREE.MeshStandardMaterial({ color: '#ef4444', metalness: 0.35, roughness: 0.30 });
+  const emergStem = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 24, 16), matSteel);
+  emergStem.rotation.z = Math.PI / 2;
+  emergStem.position.set(-80, 4.0, 2);
+  gCollar.add(emergStem);
+  const emergRing = new THREE.Mesh(new THREE.TorusGeometry(13.5, 3.0, 14, 32), matEmergRed);
+  emergRing.position.set(-103, 4.0, 2);
+  gCollar.add(emergRing);
 
   const guideRod = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 28, 16), matSteel);
   guideRod.position.set(0, 21, 0);

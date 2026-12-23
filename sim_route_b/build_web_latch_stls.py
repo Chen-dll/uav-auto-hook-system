@@ -178,6 +178,9 @@ def main() -> None:
     t_b11 += _box_tris(-36, -1, -10, 36, 5.5, 10)                  # Top bridge (Y=47..53.5)
     t_b11 += _box_tris(-36, -14, -10, -30, 2, 10)                  # Left outer dead-center locking prong
     t_b11 += _box_tris(30, -14, -10, 36, 2, 10)                    # Right outer dead-center locking prong
+    # Front-left mechanical emergency manual pull-ring (below B08 battery pod, zero interference!)
+    t_b11 += _box_tris(-36, -13, 8, -29, -8, 25)                   # Forward-left pull stem out of cutaway window
+    t_b11 += _ring_tris(-32.5, -10.5, 34, 6.5, 11.0, 4.5, segs=24) # Ø22 mm emergency manual pull-ring
     t_b11 += _cyl_tris(0, 11, 0, 2.2, 15.0, axis="y", segs=16)     # Center spring guide rod
     # Coiled visual spring rings around guide rod
     for sy in (7.5, 10.5, 13.5, 16.5):

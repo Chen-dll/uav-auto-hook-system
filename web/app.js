@@ -3,7 +3,7 @@ import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
 import { initInteractiveSimB } from './sim_player_b.js?v=10';
-import { initLatch3DViewer } from './latch_3d_viewer.js?v=7';
+import { initLatch3DViewer } from './latch_3d_viewer.js?v=8';
 import { initThrusterDemo } from './thruster_demo.js?v=1';
 
 // ============================================================================
@@ -68,7 +68,7 @@ const PARTS_B = {
     shortName: 'B11 死点锁套与拨叉槽',
     cadFile: 'cad/route_b_funnel/latch_internal/B11_DeadCenter_Collar.SLDPRT',
     stepFile: 'cad/route_b_funnel/latch_internal/B11_DeadCenter_Collar.STEP',
-    stlFile: 'web/models/B11_DeadCenter_Collar.STL?v=1',
+    stlFile: 'web/models/B11_DeadCenter_Collar.STL?v=2',
     color: '#10b981',
     desc: '常闭螺旋弹簧向下压底的 U 形死点锁套：左右外爪包住双红钩舌顶肩，断电或 0g 失重绝不松脱；前侧伸出水平 U 形拨叉滑槽与 B13 微舵机摇臂滚销配合，避开两侧电池仓。',
     specs: [

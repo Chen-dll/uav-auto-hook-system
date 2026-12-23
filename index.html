@@ -401,6 +401,28 @@
               </tbody>
             </table>
           </div>
+
+          <div style="margin-top:16px;padding:14px 16px;background:rgba(15,23,42,0.55);border:1px solid #26354d;border-radius:12px;">
+            <div style="font-size:14px;font-weight:700;color:#38bdf8;margin-bottom:10px;">脱钩防卡死与极端应急解锁兜底设计</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;font-size:12.5px;line-height:1.6;color:#cbd5e1;">
+              <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px 12px;">
+                <strong style="color:#f8fafc;display:block;margin-bottom:4px;">1. 多放 0.8 m 绳 + 脉冲卸力</strong>
+                触地后再下放 0.5~1.0 m 确保主绳彻底松弛（B14 归零闭合），舵机执行 2~3 次短脉冲往复推拉消除偏斜静摩擦。
+              </div>
+              <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px 12px;">
+                <strong style="color:#f8fafc;display:block;margin-bottom:4px;">2. 2.5 N·m 钢齿 IP67 防水舵机</strong>
+                实测 1.6 N·m 空载已顺畅解锁；工程样机升档至 2.5~3.0 N·m（抗泥沙/低温余量翻倍），且仍远低于 200 kg 满载自锁力矩（15.7 N·m），带载绝对拉不开。
+              </div>
+              <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px 12px;">
+                <strong style="color:#f8fafc;display:block;margin-bottom:4px;">3. IP67 密封开关 + 防尘滑槽</strong>
+                B14 选用工业防水微动/霍尔无触点冗余，B11 滑槽加装硅胶防尘套与微轴承滚销，防止山地泥水结冰卡滞。
+              </div>
+              <div style="background:#0f172a;border:1px solid #1e293b;border-radius:8px;padding:10px 12px;">
+                <strong style="color:#f8fafc;display:block;margin-bottom:4px;">4. 纯机械应急手动拉环（终极保底）</strong>
+                B11 蓝绿压板外侧引出高可见度红色应急拉环（见上方 3D 剖视左侧）；极端断电或舵机失效时，现场徒手或绝缘杆上提拉环即可纯机械秒解，绝不拴死无人机。
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -967,6 +989,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=22"></script>
+  <script type="module" src="./web/app.js?v=23"></script>
 </body>
 </html>
