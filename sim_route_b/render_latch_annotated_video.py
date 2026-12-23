@@ -268,10 +268,11 @@ def main() -> None:
                 data.ctrl[act_jr] = 0.95
         else:
             model.geom_rgba[gid_led] = [0.22, 0.72, 0.98, 1.0]
-            data.xfrc_applied[bid_stem, 2] = +30.0 if t < 7.55 else -18.0
-            if t >= 7.45:
+            unload = max(0.0, 1.0 - (t - 7.2) / 0.25)
+            data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
+            if t >= 7.50:
                 data.ctrl[act_w] = 35.0
-            if t >= 7.60:
+            if t >= 7.65:
                 data.ctrl[act_jl] = 0.95
                 data.ctrl[act_jr] = 0.95
 
@@ -286,7 +287,7 @@ def main() -> None:
             proc.stdin.write(frame.tobytes())
             frame_count += 1
             next_frame_t += 1.0 / fps
-            for chk_key, chk_t in [("enter", 0.85), ("false_trig", 6.20), ("release", 8.05)]:
+            for chk_key, chk_t in [("touchdown", 7.52), ("opening", 7.82), ("release", 8.20)]:
                 if chk_key not in saved_checks and t >= chk_t:
                     _save_png(OUT_DIR / f"latch_vid_check_{chk_key}.png", frame)
                     saved_checks.add(chk_key)

@@ -125,7 +125,8 @@ def build_latch_testbed_xml() -> str:
 
     <!-- ==================== B05 42CrMo MUSHROOM STEM (REAL RIGID CONTACT, ZERO EQUALITY!) ==================== -->
     <body name="b05_stem" pos="0.0 0.0 -0.088">
-      <joint name="j_stem_z" type="slide" axis="0 0 1" range="-0.06 0.135" damping="1.2"/>
+      <!-- Real internal housing stroke stop at z_rel = +0.104 m (tip stays strictly below green bridge -> ZERO pass-through!) -->
+      <joint name="j_stem_z" type="slide" axis="0 0 1" range="-0.065 0.104" damping="1.8" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
       <!-- Bullet cone pushing the 32-deg jaw ramps open smoothly on upward entry -->
       <geom name="stem_cone_l" type="capsule" fromto="0 0 0.044 -0.0132 0 0.025" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
             contype="4" conaffinity="2" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
@@ -307,17 +308,15 @@ def run_latch_verification() -> dict:
                 if stem_z_world < -0.025:
                     metrics["stage3_stem_dropped"] = True
 
-        # --- STAGE 4 (7.2 -> 9.8 s): Touchdown Offload (0 N) -> Same 35 N Servo Safe Release! ---
+        # --- STAGE 4 (7.2 -> 9.8 s): Touchdown Offload (1962 N -> 0 N, NO artificial upward bounce!) -> Safe Release! ---
         else:
             model.geom_rgba[gid_led] = [0.22, 0.72, 0.98, 1.0]  # CYAN: Unloaded Safe Release!
-            if t < 7.55:
-                # Touchdown slightly relieves seat load (cargo hits ground)
-                data.xfrc_applied[bid_stem, 2] = +30.0
-            else:
-                data.xfrc_applied[bid_stem, 2] = -18.0  # pure gravity / stem weight once released
-            if t >= 7.45:
+            # Cargo touches ground -> downward tension smoothly unloads to 0 N (pure stem weight -15 N only!)
+            unload = max(0.0, 1.0 - (t - 7.2) / 0.25)
+            data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
+            if t >= 7.50:
                 data.ctrl[act_w] = 35.0
-            if t >= 7.60:
+            if t >= 7.65:
                 data.ctrl[act_jl] = 0.95
                 data.ctrl[act_jr] = 0.95
 
