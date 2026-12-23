@@ -37,15 +37,14 @@ def _quat_y(rad: float) -> str:
 def build_latch_testbed_xml() -> str:
     # Lower-pivot self-energizing geometry (XZ cutaway plane, looking along +Y):
     # - Left jaw hinged at (-0.028, 0, -0.012); opens outward (-X) by rotating around -Y (axis="0 -1 0", range="0 0.48").
-    #   Verify right-hand rule around -Y for point (x>0, z>0): x' = x*cos(t) - z*sin(t) -> MOVES OUTWARD (-X)!
-    #   Under downward load F=(0,0,-N) at seat r=(+0.015, 0, +0.026):
-    #     tau_about_minusY = (r x F) . (-y_hat) = -(r_z*0 - r_x*(-N)) = -0.015*N < 0 -> PURE SELF-CLOSING TORQUE!!
     # - Right jaw mirror-symmetric at (+0.028, 0, -0.012), axis="0 1 0", range="0 0.48".
-    # - Dead-center safety wedge (outer twin-fork locking collar sliding along Z) drops OVER the outside shoulders
-    #   of both closed jaws (x = +/-0.029 m at z = +0.036 m), physically blocking outward opening even at 0g!
+    # - SINGLE rotary micro-servo on right side (max 1.6 N·m, concentric shaft & crank horn at x=+0.078, z=+0.073):
+    #   * Horn roller pin rides inside a horizontal drive fork on the green dead-center collar (real contact 32 <-> 64).
+    #   * Lifting the green collar first clears its outer locking prongs (0 -> 10 mm), then drives its orange inverted-V
+    #     spreader cam UP against the red jaw upper cam pins (real contact 256 <-> 128) to pry both jaws open!
+    #   * ZERO hidden jaw motors! Under 200 kg load, 15.7 N·m/jaw self-closing torque stalls the single servo physically!
     undercut = math.radians(6.0)
-    ramp_ang = math.radians(32.0)
-    return f"""<mujoco model="real_contact_latch_testbed_v2">
+    return f"""<mujoco model="real_contact_latch_testbed_v3_single_servo">
   <compiler angle="radian" coordinate="local" autolimits="true"/>
   <option timestep="0.0005" gravity="0 0 -9.81" integrator="implicitfast" cone="pyramidal" iterations="120" noslip_iterations="8"/>
 
@@ -63,12 +62,14 @@ def build_latch_testbed_xml() -> str:
     <light pos="0.3 -0.8 0.6" dir="-0.3 0.8 -0.5" directional="true" diffuse="0.78 0.78 0.76" castshadow="false"/>
     <light pos="-0.4 -0.5 0.2" dir="0.4 0.6 -0.2" directional="true" diffuse="0.34 0.38 0.44" castshadow="false"/>
 
-    <!-- ==================== B01 CUTAWAY LATCH HOUSING (STATIC FRAME) ==================== -->
-    <geom name="b01_back" type="box" size="0.050 0.004 0.068" pos="0 0.018 0.020" rgba="0.14 0.36 0.66 1" contype="0" conaffinity="0"/>
-    <geom name="b01_wall_l" type="box" size="0.005 0.016 0.068" pos="-0.049 0.002 0.020" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
-    <geom name="b01_wall_r" type="box" size="0.005 0.016 0.068" pos="0.049 0.002 0.020" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
-    <geom name="b01_top" type="box" size="0.052 0.016 0.006" pos="0 0.002 0.088" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
-    <geom name="b04_stub" type="cylinder" size="0.012 0.014" pos="0 0.002 0.104" rgba="0.76 0.80 0.85 1" contype="0" conaffinity="0"/>
+    <!-- ==================== B01 CUTAWAY LATCH HOUSING (STATIC FRAME WITH RIGHT FORK SLOT) ==================== -->
+    <geom name="b01_back" type="box" size="0.050 0.004 0.077" pos="0 0.018 0.029" rgba="0.14 0.36 0.66 1" contype="0" conaffinity="0"/>
+    <geom name="b01_wall_l" type="box" size="0.005 0.016 0.077" pos="-0.049 0.002 0.029" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
+    <!-- Right wall split cleanly around z = 0.050..0.096 so the green collar drive fork passes through a real slot! -->
+    <geom name="b01_wall_r_bot" type="box" size="0.005 0.016 0.049" pos="0.049 0.002 0.001" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
+    <geom name="b01_wall_r_top" type="box" size="0.005 0.016 0.006" pos="0.049 0.002 0.100" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
+    <geom name="b01_top" type="box" size="0.054 0.016 0.006" pos="0 0.002 0.104" rgba="0.18 0.46 0.78 1" contype="0" conaffinity="0"/>
+    <geom name="b04_stub" type="cylinder" size="0.012 0.014" pos="0 0.002 0.120" rgba="0.76 0.80 0.85 1" contype="0" conaffinity="0"/>
     <!-- Bottom funnel throat guide collar (Ø34 mm bore) -->
     <geom name="b01_throat_l" type="box" size="0.017 0.016 0.007" pos="-0.036 0.002 -0.044" rgba="0.22 0.26 0.32 1" contype="0" conaffinity="0"/>
     <geom name="b01_throat_r" type="box" size="0.017 0.016 0.007" pos="0.036 0.002 -0.044" rgba="0.22 0.26 0.32 1" contype="0" conaffinity="0"/>
@@ -76,99 +77,110 @@ def build_latch_testbed_xml() -> str:
     <geom name="pin_l" type="cylinder" size="0.0052 0.016" pos="-0.028 0.002 -0.012" quat="0.7071 0.7071 0 0" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
     <geom name="pin_r" type="cylinder" size="0.0052 0.016" pos="0.028 0.002 -0.012" quat="0.7071 0.7071 0 0" rgba="0.86 0.89 0.92 1" contype="0" conaffinity="0"/>
     <!-- Status LED Bar at housing top -->
-    <geom name="led_bar" type="box" size="0.038 0.006 0.005" pos="0 -0.013 0.088" rgba="0.95 0.20 0.18 1" contype="0" conaffinity="0"/>
+    <geom name="led_bar" type="box" size="0.038 0.006 0.005" pos="0 -0.013 0.104" rgba="0.95 0.20 0.18 1" contype="0" conaffinity="0"/>
 
-    <!-- ==================== VISIBLE WIRELESS RELEASE MICRO-SERVO + ROTATING HORN (右上侧脱钩舵机) ==================== -->
-    <geom name="servo_body" type="box" size="0.013 0.014 0.020" pos="0.066 0.002 0.068" rgba="0.92 0.36 0.10 1" contype="0" conaffinity="0"/>
-    <geom name="servo_mount_tab" type="box" size="0.006 0.012 0.005" pos="0.053 0.002 0.076" rgba="0.22 0.26 0.32 1" contype="0" conaffinity="0"/>
-    <geom name="servo_shaft_hub" type="cylinder" size="0.006 0.006" pos="0.066 -0.014 0.074" quat="0.7071 0.7071 0 0" rgba="0.88 0.90 0.94 1" contype="0" conaffinity="0"/>
-    <!-- Rotating servo horn arm (rotates UPWARD visibly when lifting the green collar!) -->
-    <body name="servo_horn" pos="0.066 -0.016 0.066">
-      <joint name="j_servo_horn" type="hinge" axis="0 1 0" range="-0.1 0.95" stiffness="1.2" damping="0.05"/>
-      <geom name="servo_horn_arm" type="capsule" fromto="0 0 0 -0.024 0 -0.008" size="0.0036" rgba="0.96 0.45 0.14 1" mass="0.01" contype="0" conaffinity="0"/>
-      <geom name="servo_horn_pin" type="sphere" size="0.0042" pos="-0.024 0 -0.008" rgba="0.92 0.95 0.98 1" contype="0" conaffinity="0"/>
+    <!-- ==================== SINGLE WIRELESS RELEASE MICRO-SERVO (CONCENTRIC SHAFT + CRANK HORN) ==================== -->
+    <geom name="servo_body" type="box" size="0.015 0.014 0.024" pos="0.080 0.002 0.077" rgba="0.92 0.36 0.10 1" contype="0" conaffinity="0"/>
+    <geom name="servo_tab_top" type="box" size="0.008 0.012 0.004" pos="0.060 0.002 0.100" rgba="0.24 0.29 0.36 1" contype="0" conaffinity="0"/>
+    <geom name="servo_tab_bot" type="box" size="0.008 0.012 0.004" pos="0.060 0.002 0.048" rgba="0.24 0.29 0.36 1" contype="0" conaffinity="0"/>
+    <!-- Concentric white output shaft at EXACTLY (0.078, -0.014, 0.077) matching j_servo_horn! -->
+    <geom name="servo_shaft_hub" type="cylinder" size="0.0062 0.005" pos="0.078 -0.014 0.077" quat="0.7071 0.7071 0 0" rgba="0.90 0.93 0.96 1" contype="0" conaffinity="0"/>
+    <!-- Rotating servo crank horn: roller pin at tip (-0.026, 0, 0) rides INSIDE green collar's horizontal fork slot! -->
+    <body name="servo_horn" pos="0.078 -0.014 0.077">
+      <joint name="j_servo_horn" type="hinge" axis="0 1 0" range="-0.72 0.78" damping="0.03"/>
+      <geom name="servo_horn_arm" type="capsule" fromto="0 0 0 -0.026 0 0" size="0.0038" rgba="0.98 0.48 0.14 1" mass="0.015" contype="0" conaffinity="0"/>
+      <geom name="servo_horn_roller" type="sphere" size="0.0040" pos="-0.026 0 0" rgba="0.95 0.97 1.00 1" mass="0.010"
+            contype="32" conaffinity="64" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
     </body>
 
-    <!-- ==================== B02 LEFT 42CrMo SELF-ENERGIZING JAW (LOWER PIVOT!) ==================== -->
+    <!-- ==================== B02 LEFT 42CrMo SELF-ENERGIZING JAW (LOWER PIVOT + UPPER CAM FOLLOWER PIN) ==================== -->
     <body name="jaw_left" pos="-0.028 0.0 -0.012">
-      <!-- Opens outward (-X) around -Y (range 0.0 closed -> 0.48 rad open); return spring closes firmly onto hard stop 0.0 -->
-      <joint name="j_jaw_l" type="hinge" axis="0 -1 0" range="0.0 0.48" stiffness="1.8" springref="-0.04" damping="0.06" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
-      <!-- Main jaw arm rising from lower pin (z=0) up to locking seat (z=+0.028) -->
+      <joint name="j_jaw_l" type="hinge" axis="0 -1 0" range="0.0 0.48" stiffness="1.6" springref="-0.04" damping="0.05" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
       <geom name="jl_arm" type="box" size="0.0065 0.009 0.018" pos="0.002 0 0.014" rgba="0.88 0.22 0.18 1" mass="0.14" contype="0" conaffinity="0"/>
-      <!-- Outer safety-wedge blocking shoulder (at x_world = -0.034..-0.024, z_world = +0.026 -> blocked by green outer lock fork!) -->
-      <geom name="jl_block_shoulder" type="box" size="0.005 0.009 0.009" pos="-0.002 0 0.034" rgba="0.92 0.26 0.20 1" mass="0.04"
+      <!-- Outer safety-collar blocking shoulder (z_world = +0.012..+0.028 -> blocked by green outer lock prongs!) -->
+      <geom name="jl_block_shoulder" type="box" size="0.005 0.009 0.008" pos="-0.002 0 0.032" rgba="0.92 0.26 0.20 1" mass="0.04"
             contype="8" conaffinity="16" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
+      <!-- Upper inner release cam arm + roller pin at world (-0.014, +0.056), cleanly ABOVE golden mushroom cone! -->
+      <geom name="jl_cam_arm" type="capsule" fromto="-0.002 -0.006 0.036 0.014 -0.006 0.068" size="0.0034" rgba="0.90 0.24 0.20 1" mass="0.02" contype="0" conaffinity="0"/>
+      <geom name="jl_cam_pin" type="sphere" size="0.0038" pos="0.014 -0.006 0.068" rgba="0.92 0.94 0.97 1" mass="0.01"
+            contype="128" conaffinity="256" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <!-- 6-deg UNDERCUT load-bearing seat (inner tip x_world = -0.0098 m, z_world = +0.016 m -> cradles Ø18 neck!) -->
       <geom name="jl_seat" type="box" size="0.0092 0.009 0.0040" pos="0.0096 0 0.028" quat="{_quat_y(undercut)}" rgba="0.96 0.30 0.22 1" mass="0.04"
             contype="2" conaffinity="4" friction="0.26 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
-      <!-- 32-deg lower entry cam ramp (underneath the seat at z_world = +0.008 m -> smoothly pushed outward by rising mushroom cone!) -->
+      <!-- 32-deg lower entry cam ramp -->
       <geom name="jl_ramp" type="capsule" fromto="0.003 0 0.010 0.0175 0 0.024" size="0.0036" rgba="0.84 0.20 0.16 1" mass="0.03"
             contype="2" conaffinity="4" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
     </body>
 
     <!-- ==================== B02 RIGHT 42CrMo SELF-ENERGIZING JAW (MIRROR SYMMETRIC!) ==================== -->
     <body name="jaw_right" pos="0.028 0.0 -0.012">
-      <joint name="j_jaw_r" type="hinge" axis="0 1 0" range="0.0 0.48" stiffness="1.8" springref="-0.04" damping="0.06" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
+      <joint name="j_jaw_r" type="hinge" axis="0 1 0" range="0.0 0.48" stiffness="1.6" springref="-0.04" damping="0.05" solreflimit="0.003 1" solimplimit="0.96 0.996 0.0004"/>
       <geom name="jr_arm" type="box" size="0.0065 0.009 0.018" pos="-0.002 0 0.014" rgba="0.88 0.22 0.18 1" mass="0.14" contype="0" conaffinity="0"/>
-      <geom name="jr_block_shoulder" type="box" size="0.005 0.009 0.009" pos="0.002 0 0.034" rgba="0.92 0.26 0.20 1" mass="0.04"
+      <geom name="jr_block_shoulder" type="box" size="0.005 0.009 0.008" pos="0.002 0 0.032" rgba="0.92 0.26 0.20 1" mass="0.04"
             contype="8" conaffinity="16" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
+      <geom name="jr_cam_arm" type="capsule" fromto="0.002 -0.006 0.036 -0.014 -0.006 0.068" size="0.0034" rgba="0.90 0.24 0.20 1" mass="0.02" contype="0" conaffinity="0"/>
+      <geom name="jr_cam_pin" type="sphere" size="0.0038" pos="-0.014 -0.006 0.068" rgba="0.92 0.94 0.97 1" mass="0.01"
+            contype="128" conaffinity="256" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <geom name="jr_seat" type="box" size="0.0092 0.009 0.0040" pos="-0.0096 0 0.028" quat="{_quat_y(-undercut)}" rgba="0.96 0.30 0.22 1" mass="0.04"
             contype="2" conaffinity="4" friction="0.26 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <geom name="jr_ramp" type="capsule" fromto="-0.003 0 0.010 -0.0175 0 0.024" size="0.0036" rgba="0.84 0.20 0.16 1" mass="0.03"
             contype="2" conaffinity="4" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
     </body>
 
-    <!-- ==================== SPRING-LOADED OUTER DEAD-CENTER LOCKING COLLAR (死点防抖锁套) ==================== -->
-    <!-- Twin green side prongs slide DOWN around the outside of both closed jaws (x = +/-0.0395 m) -> physically blocks jaws from ever opening at 0g! -->
-    <body name="dead_center_wedge" pos="0.0 0.0 0.056">
-      <!-- z_rel = 0.0 -> LOCKED DOWN around jaw shoulders (z_world = +0.024..+0.048); z_rel = +0.022 -> LIFTED UP (unlocked)! -->
-      <joint name="j_wedge_z" type="slide" axis="0 0 1" range="0.0 0.024" stiffness="320" springref="-0.045" damping="4.0" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
-      <!-- Top cross-bridge connecting left & right locking prongs -->
-      <geom name="wedge_bridge" type="box" size="0.042 0.0085 0.0045" pos="0 0 0.004" rgba="0.12 0.82 0.56 1" mass="0.05" contype="0" conaffinity="0"/>
-      <!-- Left & Right outer dead-center locking prongs (inner faces at x = +/-0.0378 m, drops flush to 0.0 mm over closed jaws!) -->
-      <geom name="wedge_prong_l" type="box" size="0.0040 0.0085 0.017" pos="-0.0418 0 -0.015" rgba="0.12 0.82 0.56 1" mass="0.03"
-            contype="16" conaffinity="8" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
-      <geom name="wedge_prong_r" type="box" size="0.0040 0.0085 0.017" pos="0.0418 0 -0.015" rgba="0.12 0.82 0.56 1" mass="0.03"
-            contype="16" conaffinity="8" friction="0.16 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
-      <!-- Visual return spring rod + Side lift-link lug engaging the orange servo horn! -->
-      <geom name="wedge_spring_rod" type="cylinder" size="0.003 0.012" pos="0 0 0.018" rgba="0.88 0.92 0.96 1" contype="0" conaffinity="0"/>
-      <geom name="wedge_servo_link" type="capsule" fromto="0.040 -0.008 0.004 0.044 -0.014 0.012" size="0.0028" rgba="0.94 0.96 0.98 1" contype="0" conaffinity="0"/>
-      <!-- Twin spreader cam pins (visual linkage showing how collar upper stroke pries jaws open once unloaded) -->
-      <geom name="cam_pin_l" type="cylinder" size="0.0035 0.006" pos="-0.022 -0.010 -0.004" quat="0.7071 0.7071 0 0" rgba="0.96 0.45 0.14 1" contype="0" conaffinity="0"/>
-      <geom name="cam_pin_r" type="cylinder" size="0.0035 0.006" pos="0.022 -0.010 -0.004" quat="0.7071 0.7071 0 0" rgba="0.96 0.45 0.14 1" contype="0" conaffinity="0"/>
+    <!-- ==================== SPRING-LOADED DEAD-CENTER COLLAR + HORIZONTAL DRIVE FORK + INNER SPREADER CAM ==================== -->
+    <body name="dead_center_wedge" pos="0.0 0.0 0.060">
+      <!-- z_rel = 0.0 -> LOCKED DOWN; +0.010 -> ARMED MID; +0.030 -> FULL RELEASE UP (spreader cam pries jaws open!) -->
+      <joint name="j_wedge_z" type="slide" axis="0 0 1" range="0.0 0.030" stiffness="125" springref="-0.036" damping="3.0" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
+      <!-- Top cross-bridge -->
+      <geom name="wedge_bridge" type="box" size="0.043 0.0085 0.0042" pos="0 0 0.004" rgba="0.12 0.82 0.56 1" mass="0.05" contype="0" conaffinity="0"/>
+      <!-- Left & Right outer dead-center locking prongs (inner faces at x = +/-0.0384 m -> 1.0 mm clean running clearance over seated jaws!) -->
+      <geom name="wedge_prong_l" type="box" size="0.0038 0.0085 0.019" pos="-0.0422 0 -0.022" rgba="0.12 0.82 0.56 1" mass="0.03"
+            contype="16" conaffinity="8" friction="0.12 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
+      <geom name="wedge_prong_r" type="box" size="0.0038 0.0085 0.019" pos="0.0422 0 -0.022" rgba="0.12 0.82 0.56 1" mass="0.03"
+            contype="16" conaffinity="8" friction="0.12 0.002 0.0005" solref="0.003 1" solimp="0.95 0.995 0.0005"/>
+      <!-- Center visual return spring rod -->
+      <geom name="wedge_spring_rod" type="cylinder" size="0.003 0.010" pos="0 0 0.014" rgba="0.88 0.92 0.96 1" contype="0" conaffinity="0"/>
+
+      <!-- RIGHT-SIDE HORIZONTAL SLOTTED DRIVE FORK (拨叉滑槽, receives the orange servo horn roller pin with 0 mm detachment!) -->
+      <geom name="fork_stem" type="box" size="0.004 0.009 0.0078" pos="0.044 -0.007 0.004" rgba="0.12 0.82 0.56 1" mass="0.01" contype="0" conaffinity="0"/>
+      <geom name="fork_rail_top" type="box" size="0.010 0.005 0.0022" pos="0.054 -0.014 0.0106" rgba="0.14 0.86 0.60 1" mass="0.01"
+            contype="64" conaffinity="32" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
+      <geom name="fork_rail_bot" type="box" size="0.010 0.005 0.0022" pos="0.054 -0.014 -0.0026" rgba="0.14 0.86 0.60 1" mass="0.01"
+            contype="64" conaffinity="32" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
+
+      <!-- INNER INVERTED-V SPREADER CAM (开爪楔块, sits cleanly ABOVE golden mushroom tip -> rises UP to spread both red jaw cam pins!) -->
+      <geom name="cam_hanger_l" type="capsule" fromto="-0.006 -0.006 0.004 -0.006 -0.006 -0.015" size="0.0028" rgba="0.96 0.36 0.08 1" contype="0" conaffinity="0"/>
+      <geom name="cam_hanger_r" type="capsule" fromto="0.006 -0.006 0.004 0.006 -0.006 -0.015" size="0.0028" rgba="0.96 0.36 0.08 1" contype="0" conaffinity="0"/>
+      <geom name="cam_ramp_l" type="capsule" fromto="-0.005 -0.006 -0.015 -0.034 -0.006 -0.031" size="0.0036" rgba="0.96 0.36 0.08 1" mass="0.02"
+            contype="256" conaffinity="128" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
+      <geom name="cam_ramp_r" type="capsule" fromto="0.005 -0.006 -0.015 0.034 -0.006 -0.031" size="0.0036" rgba="0.96 0.36 0.08 1" mass="0.02"
+            contype="256" conaffinity="128" friction="0.04 0.001 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
     </body>
 
     <!-- ==================== B05 42CrMo MUSHROOM STEM (REAL RIGID CONTACT, ZERO EQUALITY!) ==================== -->
     <body name="b05_stem" pos="0.0 0.0 -0.088">
-      <!-- Real internal housing stroke stop at z_rel = +0.104 m (tip stays strictly below green bridge -> ZERO pass-through!) -->
       <joint name="j_stem_z" type="slide" axis="0 0 1" range="-0.065 0.104" damping="1.8" solreflimit="0.003 1" solimplimit="0.95 0.995 0.0005"/>
-      <!-- Bullet cone pushing the 32-deg jaw ramps open smoothly on upward entry -->
       <geom name="stem_cone_l" type="capsule" fromto="0 0 0.044 -0.0132 0 0.025" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
             contype="4" conaffinity="2" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <geom name="stem_cone_r" type="capsule" fromto="0 0 0.044 0.0132 0 0.025" size="0.0036" rgba="0.95 0.78 0.16 1" mass="0.08"
             contype="4" conaffinity="2" friction="0.10 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
-      <!-- 6-deg UNDERCUT load-bearing shoulder (mates onto jaw seats at z_world = +0.020 m when stem_z_qpos = +0.088 m!) -->
       <geom name="stem_seat_l" type="box" size="0.0072 0.0085 0.0036" pos="-0.0092 0 0.021" quat="{_quat_y(undercut)}" rgba="0.98 0.84 0.20 1" mass="0.06"
             contype="4" conaffinity="2" friction="0.26 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
       <geom name="stem_seat_r" type="box" size="0.0072 0.0085 0.0036" pos="0.0092 0 0.021" quat="{_quat_y(-undercut)}" rgba="0.98 0.84 0.20 1" mass="0.06"
             contype="4" conaffinity="2" friction="0.26 0.002 0.0005" solref="0.003 1" solimp="0.96 0.996 0.0004"/>
-      <!-- Ø18 mm hardened neck & lower shank -->
       <geom name="stem_neck" type="cylinder" size="0.0084 0.044" pos="0 0 -0.024" rgba="0.82 0.85 0.88 1" mass="0.55"
             contype="4" conaffinity="2" friction="0.14 0.002 0.0005"/>
       <geom name="stem_lug" type="cylinder" size="0.014 0.008" pos="0 0 -0.070" quat="0.7071 0.7071 0 0" rgba="0.96 0.65 0.12 1" mass="0.12" contype="0" conaffinity="0"/>
     </body>
 
-    <camera name="cam_cutaway" pos="0.008 -0.305 0.012" xyaxes="1 0 0 0 0 1" fovy="44"/>
+    <camera name="cam_cutaway" pos="0.016 -0.325 0.016" xyaxes="1 0 0 0 0 1" fovy="44"/>
   </worldbody>
 
   <actuator>
-    <!-- Release micro-servo lifting the dead-center safety collar (max 35 N) -->
-    <motor name="act_wedge_release" joint="j_wedge_z" gear="1" ctrlrange="0 35"/>
-    <!-- Visible rotating servo horn actuator synchronized with release servo command -->
-    <position name="act_servo_horn" joint="j_servo_horn" kp="6.0" kv="0.25" ctrlrange="0 0.85"/>
-    <!-- Release cam opening torque on jaws (max 0.95 N·m -> opens unloaded jaws cleanly, 16x BELOW 15.7 N·m 200 kg self-locking torque!) -->
-    <motor name="act_jaw_l_open" joint="j_jaw_l" gear="1" ctrlrange="0 0.95"/>
-    <motor name="act_jaw_r_open" joint="j_jaw_r" gear="1" ctrlrange="0 0.95"/>
+    <!-- SINGLE REAL ACTUATOR: Right-side rotary micro-servo (max 1.8 N·m ≈ 18 kg·cm)! ZERO hidden jaw motors! -->
+    <motor name="act_servo" joint="j_servo_horn" gear="1" ctrlrange="-0.3 1.8"/>
+    <!-- Mechanical standby cocking detent holding green collar at +10 mm armed height before mushroom entry (0 N once latched!) -->
+    <motor name="act_detent" joint="j_wedge_z" gear="1" ctrlrange="0 12"/>
   </actuator>
 </mujoco>
 """
@@ -193,16 +205,17 @@ def run_latch_verification() -> dict:
     q_jl = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_jaw_l")]
     q_jr = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_jaw_r")]
     q_w = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_wedge_z")]
+    q_horn = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_servo_horn")]
     bid_stem = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "b05_stem")
     gid_led = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "led_bar")
 
-    act_w = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_wedge_release")
-    act_jl = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_l_open")
-    act_jr = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_r_open")
+    act_servo = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_servo")
+    act_detent = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_detent")
 
-    # Start armed: stem below throat, outer dead-center safety collar cocked up by mechanical trigger detent
+    # Start armed at mid-height (+10 mm): outer green prongs clear red jaws, inner orange spreader cam sits BELOW jaw pins!
     data.qpos[q_stem] = 0.0
-    data.qpos[q_w] = 0.023
+    data.qpos[q_w] = 0.010
+    data.qpos[q_horn] = math.asin((0.064 + 0.010 - 0.077) / 0.026)
     mujoco.mj_forward(model, data)
 
     dt = model.opt.timestep
@@ -266,7 +279,8 @@ def run_latch_verification() -> dict:
         if t < 2.2:
             model.geom_rgba[gid_led] = [0.96, 0.22, 0.18, 1.0]  # RED: Armed / Inserting
             if armed_detent:
-                data.ctrl[act_w] = 28.0  # pure mechanical detent holding collar cocked prior to entry
+                # Mechanical standby detent holds green collar right at +10 mm armed height (below spreader cam!)
+                data.ctrl[act_detent] = float(np.clip(1400.0 * (0.010 - data.qpos[q_w]) + 6.0, 0.0, 12.0))
             if t < 1.35:
                 z_tgt = min(0.104, 0.104 * (t / 1.05))
                 f_ins = 9000.0 * (z_tgt - data.qpos[q_stem]) - 180.0 * data.qvel[v_stem]
@@ -309,15 +323,14 @@ def run_latch_verification() -> dict:
                 if jaw_deg > metrics["stage2_max_jaw_open_deg"]:
                     metrics["stage2_max_jaw_open_deg"] = round(jaw_deg, 2)
 
-        # --- STAGE 3 (5.2 -> 7.2 s): 200 kg LOADED False-Trigger Release Attempt (35 N Servo!) ---
+        # --- STAGE 3 (5.2 -> 7.2 s): 200 kg LOADED False-Trigger Release Attempt (SINGLE 1.6 N·m Servo!) ---
         elif t < 7.2:
             model.geom_rgba[gid_led] = [1.00, 0.72, 0.08, 1.0]  # AMBER: Loaded False-Trigger Blocked!
             data.xfrc_applied[bid_stem, 2] = -1962.0
             if 5.5 <= t <= 6.8:
-                # Fire release servo at FULL 35 N / 0.95 N·m while 200 kg load is hanging!
-                data.ctrl[act_w] = 35.0
-                data.ctrl[act_jl] = 0.95
-                data.ctrl[act_jr] = 0.95
+                # Fire SINGLE rotary micro-servo at FULL 1.6 N·m torque while 200 kg load is hanging!
+                # Horn roller pushes green fork UP -> orange spreader cam hits locked red jaw pins and STALLS PHYSICALLY!
+                data.ctrl[act_servo] = 1.6
             if locked_ref_z is not None:
                 slip_mm = max(0.0, (locked_ref_z - stem_z_world) * 1000.0)
                 if slip_mm > metrics["stage3_max_slip_mm"]:
@@ -325,17 +338,14 @@ def run_latch_verification() -> dict:
                 if stem_z_world < -0.025:
                     metrics["stage3_stem_dropped"] = True
 
-        # --- STAGE 4 (7.2 -> 9.8 s): Touchdown Offload (1962 N -> 0 N, NO artificial upward bounce!) -> Safe Release! ---
+        # --- STAGE 4 (7.2 -> 9.8 s): Touchdown Offload (1962 N -> 0 N) -> SINGLE 1.6 N·m Servo Safe Release! ---
         else:
             model.geom_rgba[gid_led] = [0.22, 0.72, 0.98, 1.0]  # CYAN: Unloaded Safe Release!
-            # Cargo touches ground -> downward tension smoothly unloads to 0 N (pure stem weight -15 N only!)
             unload = max(0.0, 1.0 - (t - 7.2) / 0.25)
             data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
             if t >= 7.50:
-                data.ctrl[act_w] = 35.0
-            if t >= 7.65:
-                data.ctrl[act_jl] = 0.95
-                data.ctrl[act_jr] = 0.95
+                # Same SINGLE 1.6 N·m servo rotates horn UP -> lifts green fork -> orange cam spreads red jaws open!
+                data.ctrl[act_servo] = 1.6
 
         mujoco.mj_step(model, data)
 
@@ -407,7 +417,7 @@ def run_latch_verification() -> dict:
       <img src="data:image/png;base64,{b64['s3_loaded_false_trig']}"/>
       <div class="meta">
         <h3>3. 200 kg 带载误触脱钩测试</h3>
-        <p>带 200 kg 载荷时满额触发 35 N 脱钩舵机，下铰链自咬紧产生 15.7 N·m/侧闭合力矩，远超舵机推力，物理拉不开。</p>
+        <p>带 200 kg 载荷时满额触发 1.6 N·m 单舵机，拨叉提套后倒 V 楔块遇 15.7 N·m/侧自咬紧直接物理堵转，拉不开。</p>
         <span class="ok">实测通过 · 带载防误开</span>
       </div>
     </div>
@@ -415,7 +425,7 @@ def run_latch_verification() -> dict:
       <img src="data:image/png;base64,{b64['s4_unloaded_release']}"/>
       <div class="meta">
         <h3>4. 触地卸力安全脱钩</h3>
-        <p>货物落地卸力后，同一 35 N 舵机轻松提起死点锁套并推开双钩舌，顶杆顺畅脱出 {metrics['stage4_drop_distance_mm']:.0f} mm。</p>
+        <p>货物落地卸力后，同一 1.6 N·m 单舵机通过拨叉滑槽提起绿锁套，橙色倒 V 楔块顶开双钩舌，顶杆脱出 {metrics['stage4_drop_distance_mm']:.0f} mm。</p>
         <span class="ok">实测通过 · 顺畅脱钩</span>
       </div>
     </div>

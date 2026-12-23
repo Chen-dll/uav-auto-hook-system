@@ -26,11 +26,11 @@ BANNER_SPECS = [
     ("s2_hold",   "阶段 2 / 4 · 200 kg 全断电悬吊测试",             "1.0× 常速",     "#22c55e", "载重：1,962 N（200 kg）", "电源：全断电 · 纯机械下铰链自咬紧 + 6° 倒扣承重"),
     ("s2_vib",    "阶段 2 / 4 · 200 kg 断电 + 剧烈震动冲击",        "1.0× 常速",     "#22c55e", "载重：1,962 ± 800 N（14 Hz）", "电源：全断电 · 峰值冲击 2,762 N，最大滑移 1.36 mm"),
     ("s2_zerog",  "阶段 2 / 4 · 突发 0g 失重跌落防抖测试",          "0.6× 慢放",     "#22c55e", "载重：0 N（瞬间失重）", "电源：全断电 · 绿死点锁套从外侧物理箍死，震不开"),
-    ("s3_pre",    "阶段 3 / 4 · 200 kg 带载误触脱钩测试（准备）",   "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "即将满额误触发 35 N 脱钩舵机，检验空中防误开"),
-    ("s3_fire",   "阶段 3 / 4 · 200 kg 带载满额误触舵机（锁死！）", "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "误触 35 N 提起绿套 → 15.7 N·m 自咬紧锁死，拉不开！"),
-    ("s3_reset",  "阶段 3 / 4 · 误触结束，死点锁套自动弹回锁死",    "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "误触信号撤销 · 绿锁套靠弹簧自动弹回恢复双保险"),
+    ("s3_pre",    "阶段 3 / 4 · 200 kg 带载误触脱钩测试（准备）",   "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "即将满额误触发 1.6 N·m 单舵机，检验空中防误开"),
+    ("s3_fire",   "阶段 3 / 4 · 200 kg 带载满额误触舵机（堵转锁死）", "0.7× 慢放", "#f59e0b", "载重：1,962 N（200 kg）", "摇臂提绿套遇 15.7 N·m 自咬紧堵转，橙色楔块撬不开！"),
+    ("s3_reset",  "阶段 3 / 4 · 误触结束，死点锁套自动弹回锁死",    "0.7× 慢放",     "#f59e0b", "载重：1,962 N（200 kg）", "误触信号撤销 · 绿锁套与舵机摇臂靠弹簧回位复锁"),
     ("s4_off",    "阶段 4 / 4 · 货物触地卸力，解除自咬紧",          "0.25× 慢放",    "#38bdf8", "载重：0 N（已落地卸力）", "向下拉力归零，15.7 N·m 自咬紧力矩随之消失"),
-    ("s4_rel",    "阶段 4 / 4 · 右上舵机提绿套 → 开双爪 → 顺畅脱出", "0.08× 超慢放拆解", "#38bdf8", "载重：0 N（安全脱钩）", "右上橙色微舵机旋臂拉起绿套并推开红钩舌，顶杆滑出"),
+    ("s4_rel",    "阶段 4 / 4 · 单舵机拨叉提套 → 楔块撑爪 → 顺畅脱出", "0.08× 超慢放拆解", "#38bdf8", "载重：0 N（安全脱钩）", "舵机摇臂滑槽拉起绿套，橙色倒V楔块顶开双钩舌"),
 ]
 
 
@@ -117,7 +117,7 @@ def _render_hud_banners() -> tuple[dict[str, np.ndarray], np.ndarray]:
       <span><i style="background:#facc15"></i>金：6°倒扣蘑菇头</span>
       <span><i style="background:#ef4444"></i>红：下铰链双钩舌</span>
       <span><i style="background:#10b981"></i>绿：死点防抖锁套</span>
-      <span><i style="background:#f97316"></i>橙(右上)：无线脱钩舵机与摇臂</span>
+      <span><i style="background:#f97316"></i>橙：单舵机拨叉 + 倒V开爪楔块</span>
     </div>""")
 
     html = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"/><style>
@@ -195,14 +195,14 @@ def main() -> None:
     q_jr = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_jaw_r")]
     bid_stem = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "b05_stem")
     gid_led = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "led_bar")
-    act_w = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_wedge_release")
-    act_horn = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_servo_horn")
-    act_jl = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_l_open")
-    act_jr = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_jaw_r_open")
+    act_servo = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_servo")
+    act_detent = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_detent")
     q_w = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_wedge_z")]
+    q_horn = model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "j_servo_horn")]
 
     data.qpos[q_stem] = 0.0
-    data.qpos[q_w] = 0.023
+    data.qpos[q_w] = 0.010
+    data.qpos[q_horn] = math.asin((0.064 + 0.010 - 0.077) / 0.026)
     mujoco.mj_forward(model, data)
 
     dt = model.opt.timestep
@@ -245,7 +245,7 @@ def main() -> None:
         if t < 2.2:
             model.geom_rgba[gid_led] = [0.96, 0.22, 0.18, 1.0] if t < 1.35 else [0.10, 0.92, 0.42, 1.0]
             if armed_detent:
-                data.ctrl[act_w] = 28.0
+                data.ctrl[act_detent] = float(np.clip(1400.0 * (0.010 - data.qpos[q_w]) + 6.0, 0.0, 12.0))
             if t < 1.35:
                 z_tgt = min(0.104, 0.104 * (t / 1.05))
                 f_ins = 9000.0 * (z_tgt - data.qpos[q_stem]) - 180.0 * data.qvel[v_stem]
@@ -266,20 +266,13 @@ def main() -> None:
             model.geom_rgba[gid_led] = [1.00, 0.72, 0.08, 1.0]
             data.xfrc_applied[bid_stem, 2] = -1962.0
             if 5.5 <= t <= 6.8:
-                data.ctrl[act_w] = 35.0
-                data.ctrl[act_horn] = 0.78
-                data.ctrl[act_jl] = 0.95
-                data.ctrl[act_jr] = 0.95
+                data.ctrl[act_servo] = 1.6
         else:
             model.geom_rgba[gid_led] = [0.22, 0.72, 0.98, 1.0]
             unload = max(0.0, 1.0 - (t - 7.2) / 0.25)
             data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
             if t >= 7.50:
-                data.ctrl[act_w] = 35.0
-                data.ctrl[act_horn] = 0.78
-            if t >= 7.62:
-                data.ctrl[act_jl] = 0.95
-                data.ctrl[act_jr] = 0.95
+                data.ctrl[act_servo] = 1.6
 
         mujoco.mj_step(model, data)
 
