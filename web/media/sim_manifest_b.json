@@ -30,69 +30,69 @@
   ],
   "scenarios": {
     "m1": {
-      "label": "200 kg · 原厂FC200 + 中腰4涵道（5 m/s 风）",
+      "label": "标准工况：200 kg · 5 m/s 横风（4 涵道）",
       "file": "web/media/sim_traj_b_m1.bin",
       "phase_times": {
         "0": 0.0,
         "1": 0.75,
         "2": 6.0,
-        "3": 6.8,
-        "4": 8.95,
-        "5": 11.55,
-        "6": 23.35,
-        "7": 26.6
+        "3": 6.75,
+        "4": 8.85,
+        "5": 11.45,
+        "6": 23.25,
+        "7": 26.5
       },
       "metrics": {
-        "latch_time_s": 6.78,
-        "latch_radial_err_mm": 21.2,
+        "latch_time_s": 6.71,
+        "latch_radial_err_mm": 19.9,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 263.6,
-        "max_target_tilt_all_deg": 0.41,
-        "dropoff_err_mm": 70.2
+        "proof_lift_delta_mm": 264.5,
+        "max_target_tilt_all_deg": 0.43,
+        "dropoff_err_mm": 80.7
       }
     },
     "m3": {
-      "label": "200 kg · 11 m/s 6级强阵风 + 6°斜坡（15 N 涵道）",
+      "label": "强风斜坡：200 kg · 11 m/s 6 级阵风 + 6° 坡",
       "file": "web/media/sim_traj_b_m3.bin",
       "phase_times": {
         "0": 0.0,
         "1": 0.75,
         "2": 4.2,
-        "3": 5.0,
-        "4": 7.15,
-        "5": 9.75,
-        "6": 21.1,
-        "7": 24.35
+        "3": 4.9,
+        "4": 7.05,
+        "5": 9.65,
+        "6": 21.0,
+        "7": 24.25
       },
       "metrics": {
-        "latch_time_s": 4.96,
+        "latch_time_s": 4.9,
         "latch_radial_err_mm": 2.9,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 251.6,
-        "max_target_tilt_all_deg": 5.5,
-        "dropoff_err_mm": 58.1
+        "proof_lift_delta_mm": 252.4,
+        "max_target_tilt_all_deg": 5.55,
+        "dropoff_err_mm": 129.7
       }
     },
     "b1": {
-      "label": "200 kg · 关闭微桨对照（仅顶部消摆）",
+      "label": "对照工况：200 kg · 仅顶部消摆（关微桨）",
       "file": "web/media/sim_traj_b_b1.bin",
       "phase_times": {
         "0": 0.0,
         "1": 1.55,
         "2": 8.25,
-        "3": 9.15,
-        "4": 11.3,
-        "5": 13.9,
-        "6": 25.7,
-        "7": 29.0
+        "3": 9.05,
+        "4": 11.25,
+        "5": 13.85,
+        "6": 25.6,
+        "7": 28.85
       },
       "metrics": {
-        "latch_time_s": 9.1,
-        "latch_radial_err_mm": 14.5,
+        "latch_time_s": 9.02,
+        "latch_radial_err_mm": 12.2,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 228.1,
-        "max_target_tilt_all_deg": 0.35,
-        "dropoff_err_mm": 76.7
+        "proof_lift_delta_mm": 229.8,
+        "max_target_tilt_all_deg": 0.56,
+        "dropoff_err_mm": 64.7
       }
     }
   }

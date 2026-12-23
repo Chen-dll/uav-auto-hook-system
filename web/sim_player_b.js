@@ -124,7 +124,7 @@ export async function initInteractiveSimB() {
     jaw: 'web/models/B02_Load_Latch_Jaw.STL?v=3',
     cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=4',
     clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
-    stem: 'web/models/B05_Target_Mushroom_Stem.STL?v=3',
+    stem: 'web/models/B05_Target_Mushroom_Stem_v2.STL?v=1',
     tripod: 'web/models/B06_Truss_Tripod_v5.STL?v=1',
     ducts: 'web/models/B07_MidCone_Thruster_Ring_v5.STL?v=1',
     avionics: 'web/models/B08_Avionics_Battery_LED_v6.STL?v=1',
@@ -262,9 +262,9 @@ export async function initInteractiveSimB() {
     bCargo.add(dring);
   });
 
-  // 7. Ground Target Unit (Real SolidWorks B05 + B06_v5 + B10_v5 concentric optical target ring!)
+  // 7. Ground Target Unit (Real SolidWorks B05_v2 +70 mm shank + B06_v5 + B10_v5 concentric optical target ring!)
   const bTarget = makeBody('folding_orange_target');
-  addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.678]);
+  addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.748]);
   addSTL(bTarget, 'tripod', mats.orange, [0, 0, 0.502]);
   addSTL(bTarget, 'targetRing', mats.targetW, [0, 0, 0.503]);
 
@@ -290,7 +290,7 @@ export async function initInteractiveSimB() {
   simRoot.add(ropeMesh);
 
   // Load manifest + scenarios
-  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=2')).json();
+  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=3')).json();
   const bodyNames = manifest.bodies;
   const siteNames = manifest.sites;
   const stride = manifest.floats_per_frame;
@@ -334,7 +334,7 @@ export async function initInteractiveSimB() {
         loadingEl.style.display = 'flex';
         loadingEl.textContent = '正在加载 30 m 长绳与 4 涵道微桨物理轨迹...';
       }
-      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=2`);
+      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=3`);
       const buf = await resp.arrayBuffer();
       scenarioCache.set(activeScenarioKey, new Float32Array(buf));
     }

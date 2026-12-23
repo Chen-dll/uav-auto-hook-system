@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=5';
+import { initInteractiveSimB } from './sim_player_b.js?v=6';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -147,17 +147,17 @@ const PARTS_B = {
   B05_Target_Mushroom_Stem: {
     id: 'B05_Target_Mushroom_Stem',
     group: 'ground',
-    name: 'B05 42CrMo 蘑菇头承重顶杆（直通受力）',
-    shortName: 'B05 42CrMo 蘑菇头顶杆',
-    cadFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.SLDPRT',
-    stepFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem.STEP',
-    stlFile: 'web/models/B05_Target_Mushroom_Stem.STL?v=3',
+    name: 'B05 42CrMo 防脱加长蘑菇头承重顶杆',
+    shortName: 'B05 42CrMo 防脱承重杆',
+    cadFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem_v2.SLDPRT',
+    stepFile: 'cad/route_b_funnel/B05_Target_Mushroom_Stem_v2.STEP',
+    stlFile: 'web/models/B05_Target_Mushroom_Stem_v2.STL?v=1',
     color: '#d97706',
-    desc: '地面端唯一主承重件：顶部 Ø30 mm 锥形子弹头顺滑贴着漏斗内壁滑入锁口，下方 Ø18 mm 锁颈承接双钩舌，底端 Ø18 mm 吊耳直连 4 根预紧黄色主承载吊带——200 kg 重载 100% 走钢杆直通路径，三脚架零承拉。4 倍静载（7,848 N）实测 FEA 峰值应力 99.01 MPa（安全系数 6.27×）。',
+    desc: '地面端核心承重钢杆（总长 326 mm）：Ø30 mm 锥头下方带 6° 内凹倒扣自锁肩，挂重越大锁得越紧，空中震动或失重不脱落；下杆段加长 70 mm，让漏斗与三脚架之间留出 ≥ 22° 摆动安全余量，避免巡航晃动磕碰。',
     specs: [
-      { k: '蘑菇头 / 锁颈', v: 'Ø30 mm 球头 / Ø18 mm 锁颈' },
-      { k: '材料与实重', v: '42CrMo 合金钢 · 0.77 kg' },
-      { k: '4 倍静载 FEA', v: '99.01 MPa / 位移 0.108 mm' },
+      { k: '防脱锁肩', v: 'Ø30 球头 + 6° 内凹倒扣（带载越拉越死）' },
+      { k: '材料与总长', v: '42CrMo 合金钢 · 326 mm（留足 ≥ 22° 摆角）' },
+      { k: '4 倍静载 FEA', v: '99.01 MPa / 安全系数 6.27×' },
       { k: '分级扩展', v: '50/100/200 kg 仅换锁颈直径' },
     ],
   },
@@ -208,8 +208,8 @@ const ASSEMBLY_B = [
   { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, 307],   rot: [Math.PI / 9, 0, 0],              explode: [0, -45, 95] },
   { partId: 'B09_Rim_Vision_Pod',        pos: [0, -294, -307],  rot: [-Math.PI / 9, 0, 0],             explode: [0, -45, -95] },
   { partId: 'B05_Target_Mushroom_Stem',  pos: [0, -215, 0],     rot: [0, 0, 0],                        explode: [0, -165, 0] },
-  { partId: 'B10_Optical_Target_Ring',   pos: [0, -362.5, 0],   rot: [0, 0, 0],                        explode: [0, -215, 0] },
-  { partId: 'B06_Folding_Target_Tripod', pos: [0, -375, 0],     rot: [0, 0, 0],                        explode: [0, -275, 0] },
+  { partId: 'B10_Optical_Target_Ring',   pos: [0, -432.5, 0],   rot: [0, 0, 0],                        explode: [0, -235, 0] },
+  { partId: 'B06_Folding_Target_Tripod', pos: [0, -445, 0],     rot: [0, 0, 0],                        explode: [0, -295, 0] },
 ];
 
 // Preserved Route A Production v4 Parts Catalog

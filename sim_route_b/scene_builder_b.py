@@ -21,8 +21,8 @@ SLING_LENGTH_M = 30.0
 FUNNEL_RIM_RADIUS_M = 0.290       # Ø580 mm outer capture rim
 FUNNEL_THROAT_RADIUS_M = 0.025    # Ø50 mm throat guiding Ø30 mm mushroom head
 FUNNEL_HEIGHT_M = 0.260           # 260 mm vertical cone depth (~45 deg wall angle)
-STEM_TIP_Z_LOCAL = 0.720          # Height of stem tip above cargo top
-LATCH_NECK_Z_LOCAL = 0.665        # Height of latch neck center above cargo top
+STEM_TIP_Z_LOCAL = 0.790          # +70 mm extended shank above hub -> >= 22 deg funnel-to-tripod swing clearance!
+LATCH_NECK_Z_LOCAL = 0.735        # Height of latch neck center above cargo top
 CARGO_HEIGHT_M = 0.600
 CARGO_HALF_X = 0.450
 CARGO_HALF_Y = 0.350
@@ -35,7 +35,7 @@ _STL_NAMES = (
     "B01_Latch_Housing.STL",
     "B03_Vented_Funnel_Cone.STL",
     "B04_Upper_Swivel_Clevis.STL",
-    "B05_Target_Mushroom_Stem.STL",
+    "B05_Target_Mushroom_Stem_v2.STL",
 )
 
 
@@ -340,7 +340,7 @@ def build_mjcf_xml_route_b(
     <mesh name="b01_housing" file="B01_Latch_Housing.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b03_cone" file="B03_Vented_Funnel_Cone.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b04_swivel" file="B04_Upper_Swivel_Clevis.STL" scale="0.001 0.001 0.001"/>
-    <mesh name="b05_stem" file="B05_Target_Mushroom_Stem.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b05_stem" file="B05_Target_Mushroom_Stem_v2.STL" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>
@@ -467,8 +467,8 @@ def build_mjcf_xml_route_b(
         <joint name="target_tip_x" type="hinge" axis="1 0 0" range="-0.18 0.18" stiffness="420" damping="18"/>
         <joint name="target_tip_y" type="hinge" axis="0 1 0" range="-0.18 0.18" stiffness="420" damping="18"/>
 {_build_target_truss_xml()}
-        <!-- Real SolidWorks B05 42CrMo Machined Mushroom Stem (visual) + exact invisible contact proxy -->
-        <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.678" quat="0.707107 0.707107 0 0"
+        <!-- Real SolidWorks B05_v2 42CrMo Extended Mushroom Stem (+70 mm shank, 6-deg undercut seat, >= 22 deg clearance!) -->
+        <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.748" quat="0.707107 0.707107 0 0"
               rgba="0.94 0.78 0.18 1" mass="0.01" contype="0" conaffinity="0"/>
         <geom name="b05_stem_hub" type="cylinder" group="3" size="0.032 0.020" pos="0 0 0.500" rgba="0.26 0.28 0.32 0" mass="0.18" contype="0" conaffinity="0"/>
         <geom name="b05_stem_neck" type="capsule" group="3" fromto="0 0 0.500 0 0 {LATCH_NECK_Z_LOCAL + 0.018:.4f}" size="0.009"
