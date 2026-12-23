@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>无人机绳索吊运自动挂/脱钩系统 — 方案设计与三维仿真</title>
-  <link rel="stylesheet" href="./web/styles.css?v=6" />
+  <link rel="stylesheet" href="./web/styles.css?v=7" />
   <script type="importmap">
     {
       "imports": {
@@ -260,23 +260,30 @@
       <div class="container">
         <div data-route-content="route-b">
           <div class="section-head">
-            <h2>核心锁钩机构设计：防脱落自锁、断电保持与卸力脱钩</h2>
-            <p>针对重载吊运最敏感的“空中脱落、断电松钩、误触脱钩”风险，单独建立零约束捷径的纯刚体接触物理测试台，对挂钩、断电悬吊、带载误触和卸力脱钩 4 项关键动作完成实测验证。</p>
+            <h2>核心锁钩机构设计：防脱落自锁、断电保持与三重防误开</h2>
+            <p>针对重载吊运最敏感的“空中脱落、断电松钩、舵机失控误开”风险，建立零约束捷径的 MuJoCo 纯刚体接触测试台完成 4 项实测，并将真实物理轨迹直接驱动 3D 半剖实体装配模型进行 360° 演示。</p>
           </div>
 
-          <div class="cards-grid-2x2" style="margin-bottom: 22px;">
+          <div class="cards-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 20px;">
             <article class="feature-card">
-              <div class="card-num">机构 01</div>
-              <h3>下铰链自咬紧 + 6° 内凹倒扣面（带载越拉越死）</h3>
+              <div class="card-num">防线 01</div>
+              <h3>下铰链自咬紧 + 6° 倒扣面</h3>
               <p>
-                双 42CrMo 钩舌铰链销布置在承重锁肩下方。200 kg 载重向下拉时，会对两侧钩舌产生每侧 <strong>15.7 N·m 的向内自咬紧力矩</strong>，叠加 6° 倒扣锁肩——带载状态下哪怕误触发右侧 1.6 N·m 单舵机，倒 V 楔块撞上钩舌顶销会直接物理堵转，拉不开。
+                双 42CrMo 一体式 <code>┓/┏</code> 钩舌转轴布置在承重锁肩下方。200 kg 载重向下拉时产生每侧 <strong>15.7 N·m 向内自咬紧力矩</strong>，叠加扭簧向内预紧与 6° 倒扣面——带载越重夹得越死，物理上拉不开。
               </p>
             </article>
             <article class="feature-card">
-              <div class="card-num">机构 02</div>
-              <h3>单舵机拨叉滑槽 + 死点锁套 + 倒 V 开爪楔块</h3>
+              <div class="card-num">防线 02</div>
+              <h3>常闭螺旋弹簧死点外爪</h3>
               <p>
-                整套锁钩仅需 1 颗无线微舵机：正常锁止时绿色弹簧死点锁套包住双钩舌外侧，断电、震动或 0g 失重都不会松开；落地卸力后，舵机摇臂通过水平拨叉滑槽垂直拉起绿锁套——前半行程解除外侧死点锁，后半行程由内侧橙色倒 V 楔块同步顶开双钩舌，顶杆顺畅脱出。
+                正常悬吊与断电时，上方螺旋弹簧把蓝绿死点锁套死死压在最底部，左右外爪包住双红钩舌顶肩。即使彻底断电、剧烈震动或遭遇瞬间 <code>0g</code> 失重，钩舌也绝不会震开。
+              </p>
+            </article>
+            <article class="feature-card">
+              <div class="card-num">防线 03</div>
+              <h3>载荷微动开关硬件断电互锁</h3>
+              <p>
+                顶部吊耳旁串联纯机械载荷微动开关：绳索承重 &gt; 5 kg 时在<strong>硬件电路层直接切断右侧 1.6 N·m 单舵机供电</strong>，杜绝“舵机失控通电 + 0g 失重”复合风险；仅落地卸力至 0 N 后才恢复通电，由拨叉提套与居中 ▲ 楔块开爪脱钩。
               </p>
             </article>
           </div>
@@ -284,17 +291,19 @@
           <div class="latch3d-card" style="margin-bottom: 20px;">
             <div class="latch3d-header">
               <div>
-                <h3>交互式 3D 半剖装配视图（可 360° 旋转、放大与实时联动）</h3>
-                <p id="latch3dStatusDesc" class="latch3d-desc">弹簧压底 → 蓝绿外爪包住红钩舌顶肩 + 下铰链自咬紧 15.7 N·m/侧；橙色 ▲ 楔块与金色蘑菇头留有清晰空隙。</p>
+                <h3>交互式 3D 半剖装配与 4 阶段纯接触物理实测播放</h3>
+                <p id="latch3dStatusDesc" class="latch3d-desc">由 MuJoCo 真实刚体接触仿真轨迹直接驱动，播放中可随时左键 360° 旋转、滚轮放大查看滚销切触、滑槽与载荷互锁开关细节。</p>
               </div>
-              <span id="latch3dStatusBadge" class="latch3d-badge badge-green">200 kg 断电锁死</span>
+              <span id="latch3dStatusBadge" class="latch3d-badge badge-green">0.25× 慢放</span>
             </div>
 
             <div class="latch3d-toolbar">
               <div class="latch3d-btn-group">
-                <button type="button" class="tool-btn active" data-latch-preset="locked">1. 断电锁死</button>
-                <button type="button" class="tool-btn" data-latch-preset="stall">2. 带载堵转</button>
-                <button type="button" class="tool-btn" data-latch-preset="release">3. 卸力脱钩</button>
+                <button type="button" id="latch3dPlayBtn" class="tool-btn active">⏸ 暂停实测</button>
+                <button type="button" class="tool-btn active" data-latch-stage="1">1. 断电进钩</button>
+                <button type="button" class="tool-btn" data-latch-stage="2">2. 200kg抗震+0g</button>
+                <button type="button" class="tool-btn" data-latch-stage="3">3. 带载误触堵转</button>
+                <button type="button" class="tool-btn" data-latch-stage="4">4. 卸力脱钩 0.08×</button>
                 <button type="button" class="tool-btn" data-latch-preset="explode">3D 爆炸拆解</button>
               </div>
               <div class="latch3d-btn-group">
@@ -302,18 +311,34 @@
                 <button type="button" class="tool-btn" data-latch-view="closeup">机构特写</button>
                 <button type="button" class="tool-btn" data-latch-view="front">正视剖面</button>
                 <button type="button" class="tool-btn" data-latch-view="side">侧视深度</button>
-                <button type="button" class="tool-btn" data-latch-view="top">俯视</button>
               </div>
             </div>
 
             <div class="latch3d-stage-wrap">
               <div id="latch3dCanvas" class="latch3d-canvas"></div>
+              <div class="latch3d-hud-top">
+                <div class="latch3d-hud-left">
+                  <strong id="latch3dHudTitle">阶段 1 / 4 · 断电被动挂钩（蘑菇头顶开双钩舌）</strong>
+                  <span id="latch3dHudSpeed" class="latch3d-speed-pill">0.25× 慢放</span>
+                </div>
+                <div class="latch3d-hud-chips">
+                  <span id="latch3dHudLoad" class="latch3d-chip">载重 0 N</span>
+                  <span id="latch3dHudJaw" class="latch3d-chip">双爪张角 2.2°</span>
+                  <span id="latch3dHudInterlock" class="latch3d-chip chip-blue">载荷互锁：卸力接通</span>
+                </div>
+              </div>
               <div class="latch3d-hint">左键拖动 360° 旋转 · 滚轮缩放细节 · 右键平移</div>
+            </div>
+
+            <div class="latch3d-timeline">
+              <span>物理实测进度</span>
+              <input id="latch3dTimeSlider" type="range" min="0" max="1000" value="0" />
+              <strong id="latch3dTimeLabel">0.00s / 8.35s</strong>
             </div>
 
             <div class="latch3d-sliders">
               <label class="latch3d-slider-item">
-                <span>舵机动作行程</span>
+                <span>手动舵机行程</span>
                 <input id="latch3dStrokeSlider" type="range" min="0" max="100" value="0" />
                 <strong id="latch3dStrokeVal">0%</strong>
               </label>
@@ -330,19 +355,9 @@
           </div>
 
           <div class="render-frame" style="margin-bottom: 18px;">
-            <img src="./web/media/latch_transmission_diagram.png?v=3" alt="单舵机传动与受力路径剖面拆解图" />
+            <img src="./web/media/latch_transmission_diagram.png?v=4" alt="单舵机传动与三重防误开 3D 剖面拆解图" />
             <div class="render-caption">
-              单舵机传动与受力路径剖面拆解（100% 真实刚体接触仿真截取，零交叉零穿模）：右侧 1 颗 1.6 N·m 微舵机通过摇臂白销带动水平滑槽拉起蓝绿锁套——前半程外爪升离红钩舌顶肩解锁，后半程居中橙色 ▲ 楔块推开双钩舌白销；带载 200 kg 时遇 15.7 N·m 自咬紧物理堵转，触地 0 N 后顺畅脱钩。
-            </div>
-          </div>
-
-          <div class="video-card" style="margin-bottom: 18px;">
-            <video controls playsinline preload="metadata" poster="./web/media/latch_4stage_proof.png?v=7" style="max-height: 540px; background: #0b1120;">
-              <source src="./web/media/latch_mechanism_test.mp4?v=7" type="video/mp4" />
-              您的浏览器暂不支持 HTML5 MP4 播放。
-            </video>
-            <div class="render-caption">
-              四阶段纯接触剖切动作实测视频（22.2 s 带实时中文工况字幕：1. 断电被动进钩 0.25× 慢放 → 2. 200 kg 断电悬吊/震动/0g 失重 → 3. 200 kg 带载误触堵转 → 4. 触地卸力脱钩 0.08× 超慢放拆解）。
+              单舵机传动、受力路径与三重防误开 3D 实体剖面拆解：1. 断电锁止（弹簧压底 + 载荷互锁断开舵机供电 + 下铰链自咬紧）→ 2. 200 kg 带载误触极限堵转（即使旁路互锁，居中 ▲ 楔块遇 15.7 N·m 自咬紧仍物理堵转）→ 3. 触地 0 N 卸力安全脱钩（微动开关接通 → 拨叉提套 → ▲ 楔块撑爪 22.8° 脱出）。
             </div>
           </div>
 
@@ -884,6 +899,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=15"></script>
+  <script type="module" src="./web/app.js?v=17"></script>
 </body>
 </html>

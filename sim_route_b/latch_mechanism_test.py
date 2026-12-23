@@ -272,6 +272,10 @@ def run_latch_verification() -> dict:
         "s4_unloaded_release": 8.60,
     }
 
+    # Compact real-physics trajectory export for Three.js 3D cutaway viewer (dense sampling in Stage 1 & Stage 4!)
+    traj_samples: list[list[float]] = []
+    next_sample_t = 0.0
+
     for step in range(n_steps):
         t = step * dt
         data.xfrc_applied[:] = 0.0
@@ -287,8 +291,11 @@ def run_latch_verification() -> dict:
             armed_detent = False
 
         # --- STAGE 1 (0.0 -> 2.2 s): Power-OFF Passive Insertion & Auto-Lock ---
+        load_disp_n = 0.0
+        phase_id = 0
         if t < 2.2:
             model.geom_rgba[gid_led] = [0.96, 0.22, 0.18, 1.0]  # RED: Armed / Inserting
+            phase_id = 0 if t < 1.32 else 1
             if armed_detent:
                 # Mechanical standby detent holds green collar right at +10 mm armed height (below spreader cam!)
                 data.ctrl[act_detent] = float(np.clip(1400.0 * (0.010 - data.qpos[q_w]) + 6.0, 0.0, 12.0))
@@ -297,6 +304,7 @@ def run_latch_verification() -> dict:
                 f_ins = 9000.0 * (z_tgt - data.qpos[q_stem]) - 180.0 * data.qvel[v_stem]
                 f_ins = float(np.clip(f_ins, -80.0, 260.0))
                 data.xfrc_applied[bid_stem, 2] = f_ins
+                load_disp_n = max(0.0, f_ins)
                 if f_ins > metrics["stage1_peak_insert_force_n"]:
                     metrics["stage1_peak_insert_force_n"] = round(f_ins, 1)
                 if jaw_deg > metrics["stage1_max_jaw_open_deg"]:
@@ -304,6 +312,7 @@ def run_latch_verification() -> dict:
             else:
                 # Settle onto 6-deg undercut seats under light weight -> wedge collar slams DOWN around jaws!
                 data.xfrc_applied[bid_stem, 2] = -200.0
+                load_disp_n = 200.0
 
         # --- STAGE 2 (2.2 -> 5.2 s): 200 kg (1,962 N) POWER-OFF Hold + +/-800 N Vibration + 0g Drop! ---
         elif t < 5.2:
@@ -315,17 +324,22 @@ def run_latch_verification() -> dict:
                 metrics["stage1_wedge_seated_mm"] = round(float(data.qpos[q_w]) * 1000.0, 2)
 
             if t < 3.1:
+                phase_id = 2
                 frac = min(1.0, (t - 2.2) / 0.35)
                 load_z = -1962.0 * frac
             elif t < 4.2:
+                phase_id = 3
                 # Full 200 kg + harsh +/-800 N 14 Hz shock vibration!
                 load_z = -1962.0 + 800.0 * math.sin(2.0 * math.pi * 14.0 * (t - 3.1))
             elif t < 4.6:
+                phase_id = 4
                 # 0g Weightlessness air-pocket drop test (+50 N upward jolt!)
                 load_z = +50.0 * math.sin(2.0 * math.pi * 10.0 * (t - 4.2))
             else:
+                phase_id = 2
                 load_z = -1962.0
             data.xfrc_applied[bid_stem, 2] = load_z
+            load_disp_n = max(0.0, -load_z)
 
             if locked_ref_z is not None:
                 slip_mm = max(0.0, (locked_ref_z - stem_z_world) * 1000.0)
@@ -338,10 +352,15 @@ def run_latch_verification() -> dict:
         elif t < 7.2:
             model.geom_rgba[gid_led] = [1.00, 0.72, 0.08, 1.0]  # AMBER: Loaded False-Trigger Blocked!
             data.xfrc_applied[bid_stem, 2] = -1962.0
-            if 5.5 <= t <= 6.8:
+            load_disp_n = 1962.0
+            if t < 5.5:
+                phase_id = 5
+            elif t <= 6.8:
+                phase_id = 6
                 # Fire SINGLE rotary micro-servo at FULL 1.6 N·m torque while 200 kg load is hanging!
-                # Horn roller pushes green fork UP -> orange spreader cam hits locked red jaw pins and STALLS PHYSICALLY!
                 data.ctrl[act_servo] = 1.6
+            else:
+                phase_id = 7
             if locked_ref_z is not None:
                 slip_mm = max(0.0, (locked_ref_z - stem_z_world) * 1000.0)
                 if slip_mm > metrics["stage3_max_slip_mm"]:
@@ -353,12 +372,29 @@ def run_latch_verification() -> dict:
         else:
             model.geom_rgba[gid_led] = [0.22, 0.72, 0.98, 1.0]  # CYAN: Unloaded Safe Release!
             unload = max(0.0, 1.0 - (t - 7.2) / 0.25)
-            data.xfrc_applied[bid_stem, 2] = -1962.0 * unload - 15.0 * (1.0 - unload)
+            load_z = -1962.0 * unload - 15.0 * (1.0 - unload)
+            data.xfrc_applied[bid_stem, 2] = load_z
+            load_disp_n = max(0.0, -load_z - 15.0)
+            phase_id = 8 if t < 7.50 else 9
             if t >= 7.50:
-                # Same SINGLE 1.6 N·m servo rotates horn UP -> lifts green fork -> orange cam spreads red jaws open!
                 data.ctrl[act_servo] = 1.6
 
         mujoco.mj_step(model, data)
+
+        # Record real-physics sample for Three.js 3D cutaway player (up to t = 8.35 s, dense during slow-mo windows!)
+        if t <= 8.35 and t >= next_sample_t:
+            sample_dt = 0.005 if (t < 2.2 or (7.2 <= t <= 8.05)) else 0.020
+            traj_samples.append([
+                round(t, 4),
+                round(float(data.qpos[q_stem]) * 1000.0, 2),          # stem_qpos_mm (0=below, ~90=locked, -65=dropped)
+                round(math.degrees(float(data.qpos[q_jl])), 2),       # jaw_l_deg
+                round(math.degrees(float(data.qpos[q_jr])), 2),       # jaw_r_deg
+                round(float(data.qpos[q_w]) * 1000.0, 2),             # wedge_lift_mm (0..29)
+                round(math.degrees(float(data.qpos[q_horn])), 2),     # horn_deg
+                round(load_disp_n, 1),                                # load_n
+                phase_id,                                             # 0..9
+            ])
+            next_sample_t += sample_dt
 
         if step % steps_per_frame == 0:
             rend.update_scene(data, camera="cam_cutaway")
@@ -383,6 +419,12 @@ def run_latch_verification() -> dict:
     metrics["stage4_passed"] = metrics["stage4_unloaded_release_dropped"]
 
     (OUT_DIR / "latch_verification_metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    (WEB_MEDIA / "latch_sim_traj.json").write_text(json.dumps({
+        "cols": ["t", "stem_qpos_mm", "jaw_l_deg", "jaw_r_deg", "wedge_lift_mm", "horn_deg", "load_n", "phase_id"],
+        "locked_stem_qpos_mm": round(((locked_ref_z or 0.0) + 0.088) * 1000.0, 2),
+        "metrics": metrics,
+        "frames": traj_samples,
+    }, separators=(",", ":")), encoding="utf-8")
 
     # Build crisp 4-panel proof strip HTML -> PNG for web/media/latch_4stage_proof.png
     b64 = {k: base64.b64encode(p.read_bytes()).decode() for k, p in saved_shots.items()}

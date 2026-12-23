@@ -1157,3 +1157,101 @@ body {
   font-weight: 600;
   cursor: pointer;
 }
+
+
+.latch3d-badge.badge-red { background: #fee2e2; color: #991b1b; }
+
+.latch3d-hud-top {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: rgba(11, 17, 32, 0.80);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.latch3d-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #f8fafc;
+  font-size: 13px;
+}
+
+.latch3d-speed-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.latch3d-hud-chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.latch3d-chip {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+
+.latch3d-chip.chip-red {
+  background: rgba(239, 68, 68, 0.20);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+.latch3d-chip.chip-blue {
+  background: rgba(56, 189, 248, 0.20);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.latch3d-timeline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 18px;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.latch3d-timeline input[type="range"] {
+  flex: 1;
+  accent-color: var(--primary);
+}
+
+.latch3d-timeline strong {
+  min-width: 92px;
+  text-align: right;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  #latch-design .cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
