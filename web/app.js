@@ -11,18 +11,18 @@ const PARTS_B = {
   assembly_b: {
     id: 'assembly_b',
     group: 'assembly',
-    name: '方案 B 总装配体（中腰 4 涵道漏斗自锁 + 四吊带桁架靶标）',
-    shortName: '方案 B 总装配体',
+    name: '方案 B 整机总装',
+    shortName: '方案 B 整机总装',
     cadFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v5.SLDASM',
     stepFile: 'cad/route_b_funnel/B00_RouteB_Master_Assembly_v5.STEP',
     stlFile: null,
     color: '#2563eb',
-    desc: '针对野外山区 30 m 长绳吊运（原厂大疆 FC100 / FC200 零改飞控、即插即用）的完整总装：上部为 66 孔 Ø16 mm 防穿出一体穿孔漏斗、中腰 45° X 型 4 涵道微桨环（15 N 抗 6 级阵风，全藏在 Ø580 外轮廓内）、360° 状态灯与对称电池/电控仓、底缘内倾 20° 双视觉镜头（0% 漏斗遮挡）及双 42CrMo 弹簧自锁钩舌；下部为闭合上桁架圈四脚靶标（4×Ø76 mm 防滑脚垫）、Ø136 mm 同心光学靶环与 42CrMo 蘑菇头承重顶杆。全部新增草图 100% 全定义，12 个实体件 0.000 mm³ 实测零干涉，0 配合报错。',
+    desc: '上部为空中捕获端（66 孔穿孔漏斗、中腰 4 涵道微桨、状态灯与电池/电控仓、底缘双镜头及双弹簧自锁钩舌）；下部为地面无电三脚架（闭合上桁架圈、4 只 Ø76 mm 防滑脚垫、顶部同心靶环与 42CrMo 合金钢承重杆）。',
     specs: [
-      { k: '组件与干涉核验', v: '12 个单实体件 · 0.000 mm³ 零干涉' },
-      { k: '总装包络尺寸', v: '652 × 1039 × 652 mm' },
-      { k: '空中端目标总重', v: '~3.1 kg（含 4 涵道 + 电池 + 双镜头）' },
-      { k: '抗风与防穿出', v: '15 N 抗 11 m/s 阵风 · Ø16 孔 < Ø30 球头' },
+      { k: '零部件数量', v: '12 个零件 · 装配无干涉' },
+      { k: '总装尺寸', v: '652 × 1039 × 652 mm' },
+      { k: '空中端重量', v: '约 3.1 kg（含微桨与电池）' },
+      { k: '抗风能力', v: '峰值推力 15 N（抗 6 级阵风）' },
     ],
   },
   B01_Latch_Housing: {
@@ -598,7 +598,7 @@ function buildSidebarForRoute() {
 
   const isB = activeRoute === 'route-b';
   const asmKey = isB ? 'assembly_b' : 'assembly_a';
-  const asmMeta = isB ? '12 个零件实例 · 0 干涉 · 支持爆炸视图' : '13 个零件实例 · 支持爆炸视图';
+  const asmMeta = isB ? '12 个零件 · 支持爆炸拆解' : '13 个零件 · 支持爆炸拆解';
 
   let html = `
     <div class="part-group-title">总装配体</div>
