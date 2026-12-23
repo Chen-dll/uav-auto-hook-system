@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=9';
+import { initInteractiveSimB } from './sim_player_b.js?v=10';
 import { initLatch3DViewer } from './latch_3d_viewer.js?v=7';
+import { initThrusterDemo } from './thruster_demo.js?v=1';
 
 // ============================================================================
 // 1. Route B & Route A Parts & Assembly Catalogs (Exact SolidWorks 2024 coords in mm)
@@ -924,8 +925,9 @@ setupSimPane(
   '__resizeSim3D'
 );
 
-// Init latch 3D cutaway immediately (lightweight 38 KB JSON), then stagger CAD viewer & lazy-load 30m sim!
+// Init latch 3D cutaway & 4-duct vector control demo immediately (lightweight), then stagger CAD viewer & lazy-load 30m sim!
 initLatch3DViewer();
+initThrusterDemo();
 switchRoute('route-b');
 animateCad();
 

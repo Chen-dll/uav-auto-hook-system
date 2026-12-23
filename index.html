@@ -23,6 +23,7 @@
       <nav class="nav-links">
         <a href="#overview">设计方案</a>
         <a href="#latch-design">核心锁钩设计</a>
+        <a href="#thruster-control" class="route-b-only">涵道抗风控制</a>
         <a href="#viewer3d">3D 零件与装配</a>
         <a href="#sw-renders">工程视图与校核</a>
         <a href="#simulation">仿真演示</a>
@@ -399,6 +400,67 @@
                 </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 1.6: 4-DUCTED-FAN ANTI-WIND VECTOR CONTROL (ROUTE B) ==================== -->
+    <section id="thruster-control" class="section route-b-only">
+      <div class="container">
+        <div class="section-head">
+          <h2>中腰 4 涵道抗风与矢量混控</h2>
+          <p>4 颗正交双向涵道微桨布置在漏斗中腰风压中心处，末端 5~8 s 主动合成任意 360° 水平纠偏推力，入锁后立刻断电停转。</p>
+        </div>
+
+        <div style="display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(280px,1fr);gap:20px;align-items:start;">
+          <!-- Left: Interactive Top-Down 4-Duct Vector Control Canvas -->
+          <div style="background:#0f172a;border:1px solid #26354d;border-radius:14px;padding:14px;box-shadow:0 12px 32px rgba(2,6,23,0.35);">
+            <canvas id="thruster-canvas" width="540" height="440" style="width:100%;height:auto;display:block;border-radius:10px;border:1px solid #1e293b;"></canvas>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;">
+              <button class="chapter-btn thruster-mode-btn active" data-mode="wind6">顶 6 级阵风对中</button>
+              <button class="chapter-btn thruster-mode-btn" data-mode="moveX">+X 水平平移拉正</button>
+              <button class="chapter-btn thruster-mode-btn" data-mode="moveY">+Y 水平平移拉正</button>
+              <button class="chapter-btn thruster-mode-btn" data-mode="locked">入锁即断电 (0 W)</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;background:#162032;padding:10px 12px;border-radius:8px;border:1px solid #26354d;font-size:12.5px;color:#cbd5e1;">
+              <label style="display:flex;flex-direction:column;gap:4px;">
+                <span style="display:flex;justify-content:space-between;"><span>阵风/扰动风速</span><strong id="thruster-wind-val" style="color:#fbbf24;">10.8 m/s · 6 级强风</strong></span>
+                <input id="thruster-wind-slider" type="range" min="0" max="12" step="0.2" value="10.8" style="width:100%;accent-color:#f59e0b;" />
+              </label>
+              <label style="display:flex;flex-direction:column;gap:4px;">
+                <span style="display:flex;justify-content:space-between;"><span>来风 / 偏心方向</span><strong id="thruster-dir-val" style="color:#38bdf8;">35°</strong></span>
+                <input id="thruster-dir-slider" type="range" min="0" max="360" step="5" value="35" style="width:100%;accent-color:#38bdf8;" />
+              </label>
+            </div>
+
+            <div id="thruster-readout" style="margin-top:10px;font-size:12px;color:#cbd5e1;"></div>
+          </div>
+
+          <!-- Right: 3 Concise Engineering Points + Mixing Law -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="card" style="margin:0;">
+              <div class="card-num">01 · 中腰布局</div>
+              <h3>推力对齐风压中心，顶风不歪斜</h3>
+              <p>4 涵道安装在漏斗中腰（<code>z = -150 mm</code>）并与 66 孔穿孔漏斗的侧风气动合力中心重合。顶着 6 级阵风拉正时只产生纯水平平移力，不会把漏斗吹歪或激起摆动；外廓缩在 Ø580 漏斗轮廓内，防磕碰。</p>
+            </div>
+
+            <div class="card" style="margin:0;">
+              <div class="card-num">02 · 4 路矢量混控</div>
+              <h3>正交 45° 布局，免舵面合成 360° 推力</h3>
+              <p>4 颗 Ø80 mm 双向涵道呈 45° / 135° / 225° / 315° 正交布置，通过双向电调实时差速混控即可输出任意方向水平推力（总峰值 15 N），且相邻涵道采用正反桨抵消反扭矩：</p>
+              <div style="margin-top:8px;padding:8px 10px;background:#0f172a;border-radius:6px;border:1px solid #26354d;font-family:ui-monospace,monospace;font-size:12px;color:#e2e8f0;line-height:1.6;">
+                T<sub>i</sub> = −½ · (F<sub>x</sub> cos θ<sub>i</sub> + F<sub>y</sub> sin θ<sub>i</sub>)，&nbsp; θ<sub>i</sub> ∈ {45°, 135°, 225°, 315°}
+              </div>
+            </div>
+
+            <div class="card" style="margin:0;">
+              <div class="card-num">03 · 短时低耗</div>
+              <h3>仅末端 5~8 s 工作，入锁即全面断电</h3>
+              <p>无人机 30 m 长绳飞抵货物上方后，底缘双下视相机锁定靶环，涵道仅在最后 5~8 s 末端对中阶段工作；蘑菇头入锁瞬间全系统自动断电停转（0 W），机载轻量化锂电可连续完成 30+ 架次吊运。</p>
+            </div>
           </div>
         </div>
       </div>
@@ -905,6 +967,6 @@
     </div>
   </footer>
 
-  <script type="module" src="./web/app.js?v=21"></script>
+  <script type="module" src="./web/app.js?v=22"></script>
 </body>
 </html>

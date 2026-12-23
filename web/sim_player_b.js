@@ -231,6 +231,52 @@ export async function initInteractiveSimB() {
   const pFerruleB = new THREE.Vector3();
   const ropeDir = new THREE.Vector3();
 
+  // 4 Spinning 5-Blade Impellers + Translucent Airflow Plumes inside the 4 Ø80 mm green ducts (45/135/225/315 deg)
+  const ductImpellers = [];
+  const ductPlumes = [];
+  const bladeMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.55, roughness: 0.28 });
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.35 });
+  const plumeMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  [45, 135, 225, 315].forEach((deg, idx) => {
+    const a = (deg * Math.PI) / 180;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    const ductMount = new THREE.Group();
+    ductMount.position.set(0.235 * ca, 0.235 * sa, -0.150);
+    // Align local +Y of ductMount along radial outward axis (ca, sa, 0)
+    ductMount.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ca, sa, 0));
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.010, 0.022, 14), hubMat);
+    ductMount.add(hub);
+
+    const spinner = new THREE.Group();
+    for (let b = 0; b < 5; b++) {
+      const ba = (b / 5) * Math.PI * 2;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.003, 0.0085), bladeMat);
+      blade.position.set(Math.cos(ba) * 0.018, 0, Math.sin(ba) * 0.018);
+      blade.rotation.y = -ba;
+      blade.rotation.x = 0.38; // aerodynamic pitch
+      spinner.add(blade);
+    }
+    ductMount.add(spinner);
+    ductImpellers.push({ spinner, chirality: idx % 2 === 0 ? 1 : -1 });
+
+    // Translucent jet plume cone extending outward (+Y of ductMount)
+    const plume = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.14, 16, 1, true), plumeMat);
+    plume.rotation.x = Math.PI; // narrow at duct, flares outward
+    plume.position.set(0, 0.088, 0);
+    ductMount.add(plume);
+    ductPlumes.push(plume);
+
+    bFunnel.add(ductMount);
+  });
+
   // Orange bumper trim around Ø580 mm funnel bottom rim + blue lenses on dual rim cams
   const rimTrim = new THREE.Mesh(new THREE.TorusGeometry(0.290, 0.007, 10, 48), mats.ringY);
   rimTrim.position.set(0, 0, -0.308);
@@ -362,6 +408,7 @@ export async function initInteractiveSimB() {
   const scenSel = document.getElementById('sim3d-scenario-b');
   await loadScenario(scenSel?.value || 'm1');
 
+  let currentThrustN = 0.0;
   let simTime = 0.0;
   let isPlaying = true;
   let playSpeed = 1.0;
@@ -494,6 +541,7 @@ export async function initInteractiveSimB() {
     const latched = activeData[metaBase] > 0.5;
     const phaseIdx = Math.round(activeData[metaBase + 1]);
     const thrustN = activeData[metaBase + 2] || 0;
+    currentThrustN = thrustN;
     const proofPassed = activeData[metaBase + 3] > 0.5;
     const radErrMm = activeData[metaBase + 4] || 0;
 
@@ -552,6 +600,19 @@ export async function initInteractiveSimB() {
       if (simTime > durationS) simTime = 0.0;
       applyFrame(simTime);
     }
+    // Spin the 4 mid-cone ducted impellers proportional to live MuJoCo thrustN (stops dead when latched / 0 N)
+    const activeSpin = currentThrustN > 0.15;
+    const omega = activeSpin ? (12.0 + currentThrustN * 2.4) * Math.max(0.5, playSpeed) : 0.0;
+    for (let i = 0; i < ductImpellers.length; i++) {
+      if (activeSpin) {
+        ductImpellers[i].spinner.rotation.y += ductImpellers[i].chirality * omega * dt;
+      }
+      const pScale = activeSpin ? Math.min(1.2, 0.35 + (currentThrustN / 15.0) * 0.85) : 0.001;
+      ductPlumes[i].scale.set(1, pScale, 1);
+      ductPlumes[i].visible = activeSpin;
+    }
+    plumeMat.opacity = activeSpin ? Math.min(0.42, 0.12 + (currentThrustN / 15.0) * 0.28) : 0.0;
+
     controls.update();
     renderer.render(scene, camera);
   }
