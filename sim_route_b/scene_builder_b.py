@@ -27,6 +27,8 @@ CARGO_HEIGHT_M = 0.600
 CARGO_HALF_X = 0.450
 CARGO_HALF_Y = 0.350
 DROPOFF_X_M = 12.0
+SIDE_STAND_X_M = -1.35            # Standalone foldable orange pyramid stand sits 1.35 m BESIDE cargo!
+SIDE_STAND_TOP_Z_M = 0.420        # Top quick-release collar height above ground
 
 # Hinge articulation pivot height inside aerial_funnel_unit = exact centerline of B04 upper ring
 CLEVIS_PIN_Z_LOCAL = 0.139
@@ -40,6 +42,8 @@ _STL_NAMES = (
     "B03_Vented_Funnel_Cone.STL",
     "B04_Upper_Swivel_Clevis.STL",
     "B05_Target_Mushroom_Stem_v2.STL",
+    "B06_Side_Ground_Pyramid_v7.STL",
+    "B10_Optical_Target_Ring_v5.STL",
 )
 
 
@@ -300,7 +304,7 @@ def build_mjcf_xml_route_b(
     tripod_stiffness: float = 95.0,
 ) -> str:
     del tripod_stiffness
-    uav_hover_z0 = 1.85 + sling_length_m
+    uav_hover_z0 = 1.55 + sling_length_m
     tilt_rad = math.radians(target_tilt_deg)
     t_quat = f"{math.cos(0.5 * tilt_rad):.6f} 0 {math.sin(0.5 * tilt_rad):.6f} 0"
 
@@ -349,6 +353,8 @@ def build_mjcf_xml_route_b(
     <mesh name="b03_cone" file="B03_Vented_Funnel_Cone.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b04_swivel" file="B04_Upper_Swivel_Clevis.STL" scale="0.001 0.001 0.001"/>
     <mesh name="b05_stem" file="B05_Target_Mushroom_Stem_v2.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b06_pyramid" file="B06_Side_Ground_Pyramid_v7.STL" scale="0.001 0.001 0.001"/>
+    <mesh name="b10_ring" file="B10_Optical_Target_Ring_v5.STL" scale="0.001 0.001 0.001"/>
   </asset>
 
   <worldbody>
@@ -457,7 +463,31 @@ def build_mjcf_xml_route_b(
       </body>
     </body>
 
-    <!-- ==================== 4. CARGO WITH CROSS-CRADLE HARNESS + TRUSS TRIPOD ==================== -->
+    <!-- ==================== 4. STANDALONE SIDE FOLDABLE ORANGE PYRAMID STAND (STAYS ON GROUND!) ==================== -->
+    <body name="side_ground_pyramid" pos="{SIDE_STAND_X_M:.2f} 0 {SIDE_STAND_TOP_Z_M:.3f}" quat="{t_quat}">
+      <geom name="b06_side_pyramid_vis" type="mesh" mesh="b06_pyramid" pos="0 0 0" quat="0.707107 0.707107 0 0"
+            rgba="0.96 0.45 0.09 1" contype="0" conaffinity="0"/>
+      <geom name="b10_side_ring_vis" type="mesh" mesh="b10_ring" pos="0 0 0.008" quat="0.707107 0.707107 0 0"
+            rgba="0.96 0.98 1.00 1" contype="0" conaffinity="0"/>
+      <geom name="b10_side_ring_blk" type="cylinder" size="0.052 0.004" pos="0 0 0.011"
+            rgba="0.08 0.11 0.16 1" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- ==================== 5. EXTRACTABLE B05 MUSHROOM STEM (PULLS STRAIGHT OUT OF SIDE STAND!) ==================== -->
+    <body name="folding_orange_target" pos="{SIDE_STAND_X_M:.2f} 0 {SIDE_STAND_TOP_Z_M:.3f}" quat="{t_quat}">
+      <freejoint name="stem_free"/>
+      <inertial pos="0 0 0.04" mass="2.5" diaginertia="0.045 0.045 0.025"/>
+      <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.175" quat="0.707107 0.707107 0 0"
+            rgba="0.94 0.78 0.18 1" mass="0.01" contype="0" conaffinity="0"/>
+      <geom name="b05_stem_neck" type="capsule" group="3" fromto="0 0 -0.10 0 0 0.17" size="0.011"
+            rgba="0.78 0.82 0.86 0" mass="0.01" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.02 1"/>
+      <geom name="b05_mushroom_head" type="sphere" group="3" size="0.0155" pos="0 0 0.192"
+            rgba="0.96 0.84 0.16 0" mass="0.01" contype="4" conaffinity="2" friction="0.06 0.002 0.0005" solref="0.02 1"/>
+      <site name="target_latch_neck" pos="0 0 0.175" size="0.014" rgba="0.98 0.25 0.15 0.9"/>
+      <site name="stem_shackle_site" pos="0 0 -0.105" size="0.014" rgba="0.95 0.80 0.14 0.9"/>
+    </body>
+
+    <!-- ==================== 6. CARGO WITH CROSS-CRADLE HARNESS (BESIDE STAND AT X = 0) ==================== -->
     <body name="cargo_load" pos="0 0 {0.5 * CARGO_HEIGHT_M:.3f}">
       <freejoint name="cargo_free"/>
       <geom name="cargo_crate_geom" type="box" size="{CARGO_HALF_X:.3f} {CARGO_HALF_Y:.3f} {0.5 * CARGO_HEIGHT_M:.3f}"
@@ -478,43 +508,28 @@ def build_mjcf_xml_route_b(
       <site name="cargo_dring_site_1" pos="-0.31 0 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
       <site name="cargo_dring_site_2" pos="0 0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
       <site name="cargo_dring_site_3" pos="0 -0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
-
-      <body name="folding_orange_target" pos="0 0 {0.5 * CARGO_HEIGHT_M:.3f}" quat="{t_quat}">
-        <joint name="target_tip_x" type="hinge" axis="1 0 0" range="-0.18 0.18" stiffness="420" damping="18"/>
-        <joint name="target_tip_y" type="hinge" axis="0 1 0" range="-0.18 0.18" stiffness="420" damping="18"/>
-{_build_target_truss_xml()}
-        <!-- Real SolidWorks B05_v2 42CrMo Extended Mushroom Stem (+70 mm shank, 6-deg undercut seat, >= 22 deg clearance!) -->
-        <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.748" quat="0.707107 0.707107 0 0"
-              rgba="0.94 0.78 0.18 1" mass="0.01" contype="0" conaffinity="0"/>
-        <geom name="b05_stem_hub" type="cylinder" group="3" size="0.032 0.020" pos="0 0 0.500" rgba="0.26 0.28 0.32 0" mass="0.18" contype="0" conaffinity="0"/>
-        <geom name="b05_stem_neck" type="capsule" group="3" fromto="0 0 0.500 0 0 {LATCH_NECK_Z_LOCAL + 0.018:.4f}" size="0.009"
-              rgba="0.78 0.82 0.86 0" mass="0.15" contype="4" conaffinity="2" friction="0.10 0.002 0.0005"/>
-        <geom name="b05_mushroom_head" type="sphere" group="3" size="0.0155" pos="0 0 {STEM_TIP_Z_LOCAL - 0.016:.4f}"
-              rgba="0.96 0.84 0.16 0" mass="0.12" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.008 1"/>
-        <site name="target_latch_neck" pos="0 0 {LATCH_NECK_Z_LOCAL:.4f}" size="0.014" rgba="0.98 0.25 0.15 0.9"/>
-      </body>
       <camera name="cam_cargo_harness" mode="track" pos="0.85 -1.15 0.78" xyaxes="0.80 0.60 0 -0.22 0.29 0.93" fovy="44"/>
       <camera name="cam_mission_wide" mode="track" pos="0.0 -7.2 2.8" xyaxes="1 0 0 0 0.28 0.96" fovy="46"/>
     </body>
 
     <camera name="cam_wide" pos="5.5 -14.8 4.8" xyaxes="1 0 0 0 0.18 0.98" fovy="46"/>
-    <camera name="cam_dock" pos="0.0 -2.35 1.48" xyaxes="1 0 0 0 0.08 0.997" fovy="42"/>
+    <camera name="cam_dock" pos="-0.65 -2.65 1.38" xyaxes="1 0 0 0 0.08 0.997" fovy="44"/>
   </worldbody>
 
   <tendon>
-    <spatial name="sling_strap_px" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.534" stiffness="35000" damping="220">
+    <spatial name="sling_strap_px" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
       <site site="stem_shackle_site"/>
       <site site="cargo_dring_site_0"/>
     </spatial>
-    <spatial name="sling_strap_nx" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.534" stiffness="35000" damping="220">
+    <spatial name="sling_strap_nx" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
       <site site="stem_shackle_site"/>
       <site site="cargo_dring_site_1"/>
     </spatial>
-    <spatial name="sling_strap_py" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.512" stiffness="35000" damping="220">
+    <spatial name="sling_strap_py" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
       <site site="stem_shackle_site"/>
       <site site="cargo_dring_site_2"/>
     </spatial>
-    <spatial name="sling_strap_ny" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 0.512" stiffness="35000" damping="220">
+    <spatial name="sling_strap_ny" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
       <site site="stem_shackle_site"/>
       <site site="cargo_dring_site_3"/>
     </spatial>
@@ -522,7 +537,9 @@ def build_mjcf_xml_route_b(
 
   <equality>
     <connect name="auto_latch_lock" site1="funnel_latch_center" site2="target_latch_neck"
-             active="false" solref="0.006 1" solimp="0.96 0.995 0.0005"/>
+             active="false" solref="0.025 1" solimp="0.92 0.98 0.002"/>
+    <weld name="stand_hold_weld" body1="folding_orange_target" body2="side_ground_pyramid"
+          active="true" solref="0.025 1" solimp="0.90 0.96 0.002"/>
   </equality>
 
   <actuator>

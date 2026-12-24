@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=10';
+import { initInteractiveSimB } from './sim_player_b.js?v=11';
 import { initLatch3DViewer } from './latch_3d_viewer.js?v=8';
 import { initThrusterDemo } from './thruster_demo.js?v=1';
 

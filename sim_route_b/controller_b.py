@@ -17,15 +17,15 @@ import math
 import numpy as np
 import mujoco
 
-from scene_builder_b import DROPOFF_X_M, SLING_LENGTH_M
+from scene_builder_b import DROPOFF_X_M, SIDE_STAND_X_M, SLING_LENGTH_M
 
 
 PHASE_NAMES = [
     "0. 30m长绳进场摆动",
-    "1. 闭环对中与逆风配平",
+    "1. 6S单向涵道对中旁置锥架",
     "2. 垂直下放套入漏斗",
-    "3. 机械自锁 + 微提30cm停顿1s验锁",
-    "4. 验锁通过 · 重载垂直起吊",
+    "3. 抽离锥架 + 微提30cm验锁",
+    "4. 验锁通过 · 拉紧吊网起吊",
     "5. 消摆巡航 +12m",
     "6. 卸货区精准缓降",
     "7. 延时脱钩升空撤离",
@@ -64,8 +64,8 @@ class RouteBController:
         self.q_sw_y = self._j_qpos("sling_swing_y")
         self.v_sw_x = self._j_qvel("sling_swing_x")
         self.v_sw_y = self._j_qvel("sling_swing_y")
-        self.q_tip_x = self._j_qpos("target_tip_x")
-        self.q_tip_y = self._j_qpos("target_tip_y")
+        self.q_tip_x = self._j_qpos_opt("target_tip_x")
+        self.q_tip_y = self._j_qpos_opt("target_tip_y")
 
         self.bid_uav = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "uav_carrier")
         self.bid_funnel = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "aerial_funnel_unit")
@@ -73,6 +73,7 @@ class RouteBController:
         self.sid_funnel = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "funnel_latch_center")
         self.sid_stem = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "target_latch_neck")
         self.eq_latch = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_EQUALITY, "auto_latch_lock")
+        self.eq_stand = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_EQUALITY, "stand_hold_weld")
         self.gid_led = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "latch_status_led")
 
         self.act_x = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_uav_x")
@@ -117,6 +118,10 @@ class RouteBController:
         jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
         return int(self.model.jnt_qposadr[jid])
 
+    def _j_qpos_opt(self, name: str) -> int:
+        jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
+        return int(self.model.jnt_qposadr[jid]) if jid >= 0 else -1
+
     def _j_qvel(self, name: str) -> int:
         jid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name)
         return int(self.model.jnt_dofadr[jid])
@@ -139,7 +144,7 @@ class RouteBController:
         self.wind_force_n = wind_force_n
         self.gps_bias_xy = np.array(gps_bias_xy, dtype=float)
 
-        self.data.qpos[self.q_uav_x] = self.gps_bias_xy[0]
+        self.data.qpos[self.q_uav_x] = SIDE_STAND_X_M + self.gps_bias_xy[0]
         self.data.qpos[self.q_uav_y] = self.gps_bias_xy[1]
         self.data.qpos[self.q_uav_z] = 0.15
 
@@ -150,6 +155,8 @@ class RouteBController:
         self.data.qvel[self.v_sw_x] = 0.02
 
         self.data.eq_active[self.eq_latch] = 0
+        if self.eq_stand >= 0:
+            self.data.eq_active[self.eq_stand] = 1
         self.latched = False
         self.proof_lift_passed = False
         self.proof_lift_start_cargo_z = 0.30
@@ -162,7 +169,7 @@ class RouteBController:
         self.phase_t0 = 0.0
         self.release_cmd_t = -1.0
         self.settle_hold_s = 0.0
-        self.uav_pos_cmd = np.array([self.gps_bias_xy[0], self.gps_bias_xy[1], 0.15], dtype=float)
+        self.uav_pos_cmd = np.array([SIDE_STAND_X_M + self.gps_bias_xy[0], self.gps_bias_xy[1], 0.15], dtype=float)
         self.uav_vel_cmd = np.zeros(2)
         self.r_eq_hat = np.zeros(2)
 
@@ -318,7 +325,7 @@ class RouteBController:
             if f_norm > self.metrics["peak_thruster_n"]:
                 self.metrics["peak_thruster_n"] = f_norm
 
-        tilt_deg = math.degrees(math.hypot(self.data.qpos[self.q_tip_x], self.data.qpos[self.q_tip_y]))
+        tilt_deg = math.degrees(math.hypot(self.data.qpos[self.q_tip_x], self.data.qpos[self.q_tip_y])) if self.q_tip_x >= 0 else 0.0
         if tilt_deg > self.metrics["max_target_tilt_all_deg"]:
             self.metrics["max_target_tilt_all_deg"] = float(tilt_deg)
         if self.phase_idx == 2 and tilt_deg > self.metrics["max_target_tilt_deg"]:
@@ -330,7 +337,7 @@ class RouteBController:
         # PHASE 0: Arrival free swing (0.0 -> 0.8 s if thrusters on, else 1.5 s)
         # -----------------------------------------------------------------
         if self.phase_idx == 0:
-            self.uav_pos_cmd[0] = self.gps_bias_xy[0]
+            self.uav_pos_cmd[0] = SIDE_STAND_X_M + self.gps_bias_xy[0]
             self.uav_pos_cmd[1] = self.gps_bias_xy[1]
             self.uav_pos_cmd[2] = 0.15
             # Pre-estimate wind blow-back during observation window
@@ -346,8 +353,8 @@ class RouteBController:
         # -----------------------------------------------------------------
         elif self.phase_idx == 1:
             if self.enable_micro_thrusters:
-                # Stock FC200 UAV holds ordinary noisy GPS hover (ZERO flight controller hack!)
-                drift_x = self.gps_bias_xy[0] + 0.35 * math.sin(0.65 * t)
+                # Stock FC200 UAV holds ordinary noisy GPS hover above side pyramid stand!
+                drift_x = SIDE_STAND_X_M + self.gps_bias_xy[0] + 0.35 * math.sin(0.65 * t)
                 drift_y = self.gps_bias_xy[1] + 0.30 * math.cos(0.52 * t)
                 self.uav_pos_cmd[0] = drift_x
                 self.uav_pos_cmd[1] = drift_y
@@ -378,7 +385,7 @@ class RouteBController:
         elif self.phase_idx == 2:
             if self.enable_micro_thrusters:
                 # Stock UAV keeps drifting overhead while 4 micro-ducts lock the funnel dead-center!
-                self.uav_pos_cmd[0] = self.gps_bias_xy[0] + 0.35 * math.sin(0.65 * t)
+                self.uav_pos_cmd[0] = SIDE_STAND_X_M + self.gps_bias_xy[0] + 0.35 * math.sin(0.65 * t)
                 self.uav_pos_cmd[1] = self.gps_bias_xy[1] + 0.30 * math.cos(0.52 * t)
             elif self.enable_antiswing:
                 in_cone = (z_err < 0.34 and rad_err < 0.30)
@@ -401,6 +408,8 @@ class RouteBController:
             if rad_err < 0.045 and abs(z_err) < 0.052:
                 self.latched = True
                 self.data.eq_active[self.eq_latch] = 1
+                if self.eq_stand >= 0:
+                    self.data.eq_active[self.eq_stand] = 0  # Extract B05 stem straight OUT of side pyramid stand!
                 jaw_target = 0.0
                 self.proof_lift_passed = False
                 self.proof_lift_start_cargo_z = float(p_cargo[2])
@@ -414,26 +423,32 @@ class RouteBController:
                 self._enter_phase(7)
 
         # -----------------------------------------------------------------
-        # PHASE 3: Micro-Thrusters OFF + 30 cm Proof-Lift & 1.0 s Dwell Check
+        # PHASE 3: Extract B05 from Side Pyramid + Pull 1.72 m Sling Taut + 30 cm Proof-Lift Check
         # -----------------------------------------------------------------
         elif self.phase_idx == 3:
             jaw_target = 0.0
-            self.uav_pos_cmd[0] = float(self.data.qpos[self.q_uav_x])
-            self.uav_pos_cmd[1] = float(self.data.qpos[self.q_uav_y])
-            # Gently lift UAV by +0.42 m so cargo rises ~0.30 m off ground, then hold 1.0 s to verify lock!
-            target_proof_z = self.proof_lift_uav_z0 + 0.42
-            self.uav_pos_cmd[2] = min(target_proof_z, self.uav_pos_cmd[2] + 0.55 * dt)
+            dt_p = t - self.phase_t0
+            # First 1.0 s: climb straight up above side stand to cleanly pull B05 out of orange pyramid!
+            # Then smoothly translate X from -1.35 -> 0.0 directly over cargo while taking up 1.72 m sling slack!
+            s_x = min(1.0, max(0.0, (dt_p - 0.7) / 1.8))
+            target_x = SIDE_STAND_X_M * (1.0 - s_x)
+            self._update_uav_antiswing_xy(
+                dt, np.array([target_x, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
+            )
+            # Lift UAV until 1.72 m sling pulls taut and cargo rises ~0.30 m off ground!
+            target_proof_z = self.proof_lift_uav_z0 + 2.25
+            if self.proof_lift_delta_m < 0.28:
+                self.uav_pos_cmd[2] = min(target_proof_z, self.uav_pos_cmd[2] + 0.95 * dt)
             self.proof_lift_delta_m = float(p_cargo[2] - self.proof_lift_start_cargo_z)
             if self.proof_lift_delta_m >= 0.22:
                 self.proof_lift_hold_s += dt
-            if self.proof_lift_hold_s >= 1.00:
+            if self.proof_lift_hold_s >= 0.90:
                 self.proof_lift_passed = True
                 self.metrics["proof_lift_passed"] = True
                 self.metrics["proof_lift_delta_m"] = float(self.proof_lift_delta_m)
                 self.r_eq_hat[:] = 0.0
                 self._enter_phase(4)
-            elif t - self.phase_t0 >= 3.8:
-                # Safety abort if cargo failed to rise synchronously (false-latch guard)
+            elif dt_p >= 6.5:
                 self.latched = False
                 self.data.eq_active[self.eq_latch] = 0
                 self._enter_phase(7)
@@ -446,10 +461,10 @@ class RouteBController:
             self._update_uav_antiswing_xy(
                 dt, np.array([0.0, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
             )
-            self.uav_pos_cmd[2] = min(2.35, self.uav_pos_cmd[2] + 1.15 * dt)
+            self.uav_pos_cmd[2] = min(3.45, self.uav_pos_cmd[2] + 1.15 * dt)
             if p_cargo[2] > self.metrics["max_cargo_z_m"]:
                 self.metrics["max_cargo_z_m"] = float(p_cargo[2])
-            if self.uav_pos_cmd[2] >= 2.25 and (t - self.phase_t0 >= 2.6):
+            if self.uav_pos_cmd[2] >= 3.30 and (t - self.phase_t0 >= 2.2):
                 self._enter_phase(5)
 
         # -----------------------------------------------------------------
@@ -469,7 +484,7 @@ class RouteBController:
                 )
             else:
                 self.uav_pos_cmd[:2] = target_xy
-            self.uav_pos_cmd[2] = 2.35
+            self.uav_pos_cmd[2] = 3.45
 
             sw_deg = math.degrees(math.hypot(th_x, th_y))
             if sw_deg > self.metrics["max_cruise_swing_deg"]:
@@ -477,7 +492,7 @@ class RouteBController:
             if p_cargo[2] > self.metrics["max_cargo_z_m"]:
                 self.metrics["max_cargo_z_m"] = float(p_cargo[2])
 
-            if dt_p >= cruise_dur + 3.2 and abs(p_cargo[0] - DROPOFF_X_M) < 0.25:
+            if dt_p >= cruise_dur + 2.8 and abs(p_cargo[0] - DROPOFF_X_M) < 0.30:
                 self._enter_phase(6)
 
         # -----------------------------------------------------------------
@@ -488,9 +503,9 @@ class RouteBController:
             self._update_uav_antiswing_xy(
                 dt, np.array([DROPOFF_X_M, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
             )
-            self.uav_pos_cmd[2] = max(-0.72, self.uav_pos_cmd[2] - 1.05 * dt)
+            self.uav_pos_cmd[2] = max(0.35, self.uav_pos_cmd[2] - 1.15 * dt)
 
-            if p_cargo[2] <= 0.325 and self.uav_pos_cmd[2] <= -0.55:
+            if p_cargo[2] <= 0.325 and self.uav_pos_cmd[2] <= 0.65:
                 if self.release_cmd_t < 0.0:
                     self.release_cmd_t = t
                 if t - self.release_cmd_t >= 0.50:
@@ -509,7 +524,7 @@ class RouteBController:
             jaw_target = 0.48
             self.uav_pos_cmd[0] = float(self.data.qpos[self.q_uav_x])
             self.uav_pos_cmd[1] = float(self.data.qpos[self.q_uav_y])
-            self.uav_pos_cmd[2] = min(2.20, self.uav_pos_cmd[2] + 1.25 * dt)
+            self.uav_pos_cmd[2] = min(3.40, self.uav_pos_cmd[2] + 1.25 * dt)
             self.metrics["retract_clearance_m"] = float(max(0.0, p_f[2] - p_s[2]))
 
         if self.gid_led >= 0:

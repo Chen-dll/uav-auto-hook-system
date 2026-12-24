@@ -129,7 +129,7 @@ export async function initInteractiveSimB() {
     cone: 'web/models/B03_Vented_Funnel_Cone.STL?v=4',
     clevis: 'web/models/B04_Upper_Swivel_Clevis.STL?v=3',
     stem: 'web/models/B05_Target_Mushroom_Stem_v2.STL?v=1',
-    tripod: 'web/models/B06_Truss_Tripod_v6.STL?v=2',
+    tripod: 'web/models/B06_Side_Ground_Pyramid_v7.STL?v=1',
     ducts: 'web/models/B07_MidCone_Thruster_Ring_v6.STL?v=2',
     avionics: 'web/models/B08_Avionics_Battery_LED_v7.STL?v=2',
     camPod: 'web/models/B09_Rim_Vision_Pod_v6.STL?v=2',
@@ -324,19 +324,22 @@ export async function initInteractiveSimB() {
     bCargo.add(dring);
   });
 
-  // 7. Ground Target Unit (Real SolidWorks B05_v2 +70 mm shank + B06_v5 + B10_v5 concentric optical target ring!)
-  const bTarget = makeBody('folding_orange_target');
-  addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.748]);
-  addSTL(bTarget, 'tripod', mats.orange, [0, 0, 0.502]);
-  addSTL(bTarget, 'targetRing', mats.targetW, [0, 0, 0.503]);
-
-  // High-contrast black inner ring on B10 optical target for realistic vision target look
+  // 7A. Static Standalone Side Foldable Orange Pyramid Stand on Ground at X = -1.35 m (STAYS ON GROUND!)
+  const sideStand = new THREE.Group();
+  sideStand.position.set(-1.35, 0, 0.42);
+  addSTL(sideStand, 'tripod', mats.orange, [0, 0, 0]);
+  addSTL(sideStand, 'targetRing', mats.targetW, [0, 0, 0.008]);
   const blackRing = new THREE.Mesh(new THREE.RingGeometry(0.036, 0.051, 36), mats.targetB);
-  blackRing.position.set(0, 0, 0.510);
-  bTarget.add(blackRing);
+  blackRing.position.set(0, 0, 0.015);
+  sideStand.add(blackRing);
+  simRoot.add(sideStand);
+
+  // 7B. Extractable B05 Mushroom Stem (Pulls straight OUT of the orange pyramid stand on lift-off!)
+  const bTarget = makeBody('folding_orange_target');
+  addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.175]);
 
   const shackleRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 10, 24), mats.steel);
-  shackleRing.position.set(0, 0, 0.456);
+  shackleRing.position.set(0, 0, -0.105);
   shackleRing.rotation.y = Math.PI / 2;
   bTarget.add(shackleRing);
 
@@ -352,7 +355,7 @@ export async function initInteractiveSimB() {
   simRoot.add(ropeMesh);
 
   // Load manifest + scenarios
-  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=3')).json();
+  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=4')).json();
   const bodyNames = manifest.bodies;
   const siteNames = manifest.sites;
   const stride = manifest.floats_per_frame;
@@ -396,7 +399,7 @@ export async function initInteractiveSimB() {
         loadingEl.style.display = 'flex';
         loadingEl.textContent = '正在加载 30 m 长绳与 4 涵道微桨物理轨迹...';
       }
-      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=3`);
+      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=4`);
       const buf = await resp.arrayBuffer();
       scenarioCache.set(activeScenarioKey, new Float32Array(buf));
     }
@@ -480,7 +483,7 @@ export async function initInteractiveSimB() {
   const pDringWorld = new THREE.Vector3();
   const tmpPos = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();
-  const shackleLocal = new THREE.Vector3(0, 0, 0.452);
+  const shackleLocal = new THREE.Vector3(0, 0, -0.105);
 
   function applyFrame(t) {
     if (!activeData) return;
