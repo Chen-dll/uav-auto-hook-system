@@ -293,29 +293,28 @@ export async function initInteractiveSimB() {
   const bJawR = makeBody('b02_latch_jaw_right');
   addSTL(bJawR, 'jaw', mats.jaw, [0, 0, 0], SW_TO_MJ_FLIP);
 
-  // 6. Cargo Crate (200 kg) wrapped in 4-Corner Lifting Net + Single Central Top Gathering Ring (matches reference video!)
+  // 6. Cargo Crate (200 kg) wrapped in Soft 4-Corner Lifting Net + Dynamic Collapsing Apex Ring!
   const bCargo = makeBody('cargo_load');
   bCargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.70, 0.60), mats.cargo));
-  // Translucent dark mesh cargo net wrapping the bundle + criss-cross net webbing
+  // Translucent dark mesh cargo net wrapping the bundle
   const netMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, wireframe: true, transparent: true, opacity: 0.72 });
   bCargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.925, 0.725, 0.620, 6, 5, 4), netMat));
-  // 4 corner net riser straps converging cleanly to the central top gathering ring at Z = +0.92 m
-  const netApexLocal = new THREE.Vector3(0, 0, 0.92);
-  const netCorners = [
-    new THREE.Vector3(0.42, 0.32, 0.28),
-    new THREE.Vector3(-0.42, 0.32, 0.28),
-    new THREE.Vector3(-0.42, -0.32, 0.28),
-    new THREE.Vector3(0.42, -0.32, 0.28),
+
+  // 4 soft corner net riser straps + gathering ring live on simRoot so they collapse flat onto cargo top when slack
+  // and pull straight & taut into a pyramid ONLY when the main tether lifts up!
+  const netCornersLocal = [
+    new THREE.Vector3(0.42, 0.32, 0.29),
+    new THREE.Vector3(-0.42, 0.32, 0.29),
+    new THREE.Vector3(-0.42, -0.32, 0.29),
+    new THREE.Vector3(0.42, -0.32, 0.29),
   ];
-  netCorners.forEach((cPt) => {
-    const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 10), mats.strap);
-    orientCylinderBetween(riser, cPt, netApexLocal);
-    bCargo.add(riser);
+  const netRiserMeshes = netCornersLocal.map(() => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 1.0, 10), mats.strap);
+    simRoot.add(m);
+    return m;
   });
   const apexRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 10, 24), mats.steel);
-  apexRing.position.copy(netApexLocal);
-  apexRing.rotation.y = Math.PI / 2;
-  bCargo.add(apexRing);
+  simRoot.add(apexRing);
 
   // 7. Side Foldable Orange Pyramid + B10 Optical Ring + B05 Mushroom Stem (FLIES UP WITH FUNNEL & SETS DOWN AT DROP-OFF!)
   const bTarget = makeBody('folding_orange_target');
@@ -331,9 +330,13 @@ export async function initInteractiveSimB() {
   shackleRing.rotation.y = Math.PI / 2;
   bTarget.add(shackleRing);
 
-  // ONE SINGLE Dynamic Yellow 3T Main Tether connecting Orange Pyramid Bottom (B05) to Cargo Net Apex Ring!
-  const mainTetherMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.0, 12), mats.rope);
-  simRoot.add(mainTetherMesh);
+  // Multi-segment dynamic yellow 3T main tether (sags naturally along grass when slack, pulls straight when lifting!)
+  const TETHER_SEGS = 10;
+  const tetherSegMeshes = Array.from({ length: TETHER_SEGS }, () => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.0, 10), mats.rope);
+    simRoot.add(m);
+    return m;
+  });
 
   // Dynamic 30 m Dyneema tether connecting UAV belly to Funnel shackle ferrule
   const ropeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.0, 12), mats.rope);
@@ -518,10 +521,46 @@ export async function initInteractiveSimB() {
     pFerruleB.copy(pClevis).addScaledVector(ropeDir, 0.056);
     orientCylinderBetween(ferrule, pFerruleA, pFerruleB);
 
-    // Update ONE SINGLE dynamic yellow 3T main tether between Orange Pyramid bottom shackle & Cargo Net apex ring
+    // Soft Cargo Net + Sagging Main Tether kinematics:
+    // When slack (on ground before lift-off / after drop-off), the gathering ring rests flat on top of the cargo
+    // and the 4 soft net straps lie collapsed across the cargo top while the yellow main tether sags naturally to the grass!
+    // When the orange pyramid rises and pulls the tether taut, the gathering ring lifts smoothly up to +0.62 m above cargo top!
     pShackleTop.copy(shackleLocal).applyMatrix4(bTarget.matrix);
-    pDringWorld.copy(netApexLocal).applyMatrix4(bCargo.matrix);
-    orientCylinderBetween(mainTetherMesh, pShackleTop, pDringWorld);
+    const pCargoTop = new THREE.Vector3(0, 0, 0.315).applyMatrix4(bCargo.matrix);
+    const dirToShackle = new THREE.Vector3().subVectors(pShackleTop, pCargoTop);
+    const distSC = dirToShackle.length();
+    // Smooth tautness factor: 0 when slack on ground (distSC < 1.65 or shackle low), 1 when lifting (distSC >= 2.15)
+    const liftZ = Math.max(0, pShackleTop.z - pCargoTop.z);
+    const tautness = Math.max(0, Math.min(1, Math.min((liftZ - 0.15) / 0.75, (distSC - 1.55) / 0.55)));
+    const pApex = pCargoTop.clone().add(new THREE.Vector3(0, 0, 0.02));
+    if (distSC > 0.05 && tautness > 0.001) {
+      const pullVec = dirToShackle.clone().normalize().multiplyScalar(0.62 * tautness);
+      if (pullVec.z < 0.02) pullVec.z = 0.02;
+      pApex.copy(pCargoTop).add(pullVec);
+    }
+    apexRing.position.copy(pApex);
+    apexRing.rotation.set(tautness > 0.3 ? 0 : Math.PI / 2, Math.PI / 2, 0);
+
+    // Orient the 4 soft corner net straps from cargo corners to live gathering ring
+    for (let k = 0; k < 4; k++) {
+      pDringWorld.copy(netCornersLocal[k]).applyMatrix4(bCargo.matrix);
+      orientCylinderBetween(netRiserMeshes[k], pDringWorld, pApex);
+    }
+
+    // Orient multi-segment yellow main tether with natural catenary sag when slack (never clipping below ground Z=0.015!)
+    const segSpan = pShackleTop.distanceTo(pApex);
+    const maxSag = Math.max(0, (1.0 - tautness) * Math.min(0.45, segSpan * 0.34));
+    const pPrev = new THREE.Vector3();
+    const pCurr = new THREE.Vector3();
+    for (let s = 0; s < TETHER_SEGS; s++) {
+      const u0 = s / TETHER_SEGS;
+      const u1 = (s + 1) / TETHER_SEGS;
+      pPrev.lerpVectors(pShackleTop, pApex, u0);
+      pPrev.z = Math.max(0.016, pPrev.z - 4.0 * u0 * (1.0 - u0) * maxSag);
+      pCurr.lerpVectors(pShackleTop, pApex, u1);
+      pCurr.z = Math.max(0.016, pCurr.z - 4.0 * u1 * (1.0 - u1) * maxSag);
+      orientCylinderBetween(tetherSegMeshes[s], pPrev, pCurr);
+    }
 
     const metaBase = off0 + bodyNames.length * 7 + siteNames.length * 3;
     const latched = activeData[metaBase] > 0.5;
