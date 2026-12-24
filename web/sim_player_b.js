@@ -547,18 +547,48 @@ export async function initInteractiveSimB() {
       orientCylinderBetween(netRiserMeshes[k], pDringWorld, pApex);
     }
 
-    // Orient multi-segment yellow main tether with natural catenary sag when slack (never clipping below ground Z=0.015!)
-    const segSpan = pShackleTop.distanceTo(pApex);
-    const maxSag = Math.max(0, (1.0 - tautness) * Math.min(0.45, segSpan * 0.34));
+    // Orient multi-segment yellow main tether: when slack, route cleanly OVER the near cargo top-edge
+    // so it NEVER clips through the cargo crate wall; smoothly straightens as tautness -> 1!
+    const cargoLocalShackle = pShackleTop.clone().applyMatrix4(bCargo.matrix.clone().invert());
+    const edgeX = Math.max(-0.465, Math.min(0.465, cargoLocalShackle.x));
+    const edgeY = Math.max(-0.365, Math.min(0.365, cargoLocalShackle.y));
+    // Snap edge waypoint onto the nearest vertical side face at cargo top-rim (Z = +0.325)
+    const pEdgeLocal = new THREE.Vector3(
+      Math.abs(cargoLocalShackle.x) / 0.465 >= Math.abs(cargoLocalShackle.y) / 0.365
+        ? Math.sign(cargoLocalShackle.x || -1) * 0.472
+        : edgeX,
+      Math.abs(cargoLocalShackle.x) / 0.465 >= Math.abs(cargoLocalShackle.y) / 0.365
+        ? edgeY
+        : Math.sign(cargoLocalShackle.y || 1) * 0.372,
+      0.325
+    );
+    const pEdgeWorld = pEdgeLocal.applyMatrix4(bCargo.matrix);
+    // Blend control point between over-edge waypoint (slack) and straight midpoint (taut)
+    const pMidStraight = new THREE.Vector3().lerpVectors(pShackleTop, pApex, 0.55);
+    const pCtrl = new THREE.Vector3().lerpVectors(pEdgeWorld, pMidStraight, tautness);
     const pPrev = new THREE.Vector3();
     const pCurr = new THREE.Vector3();
+    // Quadratic Bezier through pShackleTop -> pCtrl -> pApex with ground clamp Z >= 0.016
+    const evalTether = (u, out) => {
+      const a = (1 - u) * (1 - u);
+      const b = 2 * (1 - u) * u;
+      const c = u * u;
+      out.set(
+        a * pShackleTop.x + b * pCtrl.x + c * pApex.x,
+        a * pShackleTop.y + b * pCtrl.y + c * pApex.y,
+        a * pShackleTop.z + b * pCtrl.z + c * pApex.z
+      );
+      // Slight ground-side sag only on the outside span (u < 0.48) when slack
+      if (tautness < 0.85 && u < 0.50) {
+        const s = u / 0.50;
+        out.z -= (1 - tautness) * 0.22 * 4 * s * (1 - s);
+      }
+      if (out.z < 0.016) out.z = 0.016;
+      return out;
+    };
     for (let s = 0; s < TETHER_SEGS; s++) {
-      const u0 = s / TETHER_SEGS;
-      const u1 = (s + 1) / TETHER_SEGS;
-      pPrev.lerpVectors(pShackleTop, pApex, u0);
-      pPrev.z = Math.max(0.016, pPrev.z - 4.0 * u0 * (1.0 - u0) * maxSag);
-      pCurr.lerpVectors(pShackleTop, pApex, u1);
-      pCurr.z = Math.max(0.016, pCurr.z - 4.0 * u1 * (1.0 - u1) * maxSag);
+      evalTether(s / TETHER_SEGS, pPrev);
+      evalTether((s + 1) / TETHER_SEGS, pCurr);
       orientCylinderBetween(tetherSegMeshes[s], pPrev, pCurr);
     }
 
