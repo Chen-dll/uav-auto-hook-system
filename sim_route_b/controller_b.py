@@ -24,10 +24,10 @@ PHASE_NAMES = [
     "0. 30m长绳进场摆动",
     "1. 6S单向涵道对中旁置锥架",
     "2. 垂直下放套入漏斗",
-    "3. 抽离锥架 + 微提30cm验锁",
-    "4. 验锁通过 · 拉紧吊网起吊",
+    "3. 锁死连锥架升空 + 微提30cm验锁",
+    "4. 验锁通过 · 单主绳拉起兜底货网",
     "5. 消摆巡航 +12m",
-    "6. 卸货区精准缓降",
+    "6. 卸货区缓降放稳货网与锥架",
     "7. 延时脱钩升空撤离",
 ]
 
@@ -435,10 +435,10 @@ class RouteBController:
             self._update_uav_antiswing_xy(
                 dt, np.array([target_x, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
             )
-            # Lift UAV until 1.72 m sling pulls taut and cargo rises ~0.30 m off ground!
-            target_proof_z = self.proof_lift_uav_z0 + 2.25
+            # Lift UAV until single 1.68 m tether pulls taut over cargo net apex and cargo rises ~0.30 m level!
+            target_proof_z = self.proof_lift_uav_z0 + 2.95
             if self.proof_lift_delta_m < 0.28:
-                self.uav_pos_cmd[2] = min(target_proof_z, self.uav_pos_cmd[2] + 0.95 * dt)
+                self.uav_pos_cmd[2] = min(target_proof_z, self.uav_pos_cmd[2] + 1.05 * dt)
             self.proof_lift_delta_m = float(p_cargo[2] - self.proof_lift_start_cargo_z)
             if self.proof_lift_delta_m >= 0.22:
                 self.proof_lift_hold_s += dt
@@ -461,10 +461,10 @@ class RouteBController:
             self._update_uav_antiswing_xy(
                 dt, np.array([0.0, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
             )
-            self.uav_pos_cmd[2] = min(3.45, self.uav_pos_cmd[2] + 1.15 * dt)
+            self.uav_pos_cmd[2] = min(4.15, self.uav_pos_cmd[2] + 1.15 * dt)
             if p_cargo[2] > self.metrics["max_cargo_z_m"]:
                 self.metrics["max_cargo_z_m"] = float(p_cargo[2])
-            if self.uav_pos_cmd[2] >= 3.30 and (t - self.phase_t0 >= 2.2):
+            if self.uav_pos_cmd[2] >= 4.00 and (t - self.phase_t0 >= 2.2):
                 self._enter_phase(5)
 
         # -----------------------------------------------------------------
@@ -484,7 +484,7 @@ class RouteBController:
                 )
             else:
                 self.uav_pos_cmd[:2] = target_xy
-            self.uav_pos_cmd[2] = 3.45
+            self.uav_pos_cmd[2] = 4.15
 
             sw_deg = math.degrees(math.hypot(th_x, th_y))
             if sw_deg > self.metrics["max_cruise_swing_deg"]:
@@ -503,9 +503,9 @@ class RouteBController:
             self._update_uav_antiswing_xy(
                 dt, np.array([DROPOFF_X_M, 0.0]), r_xy, vr_xy, a_r_xy, a_uav_meas, self.K_cruise, update_wind_obs=False
             )
-            self.uav_pos_cmd[2] = max(0.35, self.uav_pos_cmd[2] - 1.15 * dt)
+            self.uav_pos_cmd[2] = max(0.85, self.uav_pos_cmd[2] - 1.25 * dt)
 
-            if p_cargo[2] <= 0.325 and self.uav_pos_cmd[2] <= 0.65:
+            if p_cargo[2] <= 0.325 and self.uav_pos_cmd[2] <= 1.25:
                 if self.release_cmd_t < 0.0:
                     self.release_cmd_t = t
                 if t - self.release_cmd_t >= 0.50:

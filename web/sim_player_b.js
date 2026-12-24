@@ -293,69 +293,54 @@ export async function initInteractiveSimB() {
   const bJawR = makeBody('b02_latch_jaw_right');
   addSTL(bJawR, 'jaw', mats.jaw, [0, 0, 0], SW_TO_MJ_FLIP);
 
-  // 6. Cargo Crate (200 kg) with black cross-cradle harness & 4 permanent steel D-rings
+  // 6. Cargo Crate (200 kg) wrapped in 4-Corner Lifting Net + Single Central Top Gathering Ring (matches reference video!)
   const bCargo = makeBody('cargo_load');
   bCargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.70, 0.60), mats.cargo));
-  [-0.31, 0.31].forEach((sx) => {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.716, 0.616), mats.strap);
-    st.position.set(sx, 0, 0);
-    bCargo.add(st);
-  });
-  [-0.27, 0.27].forEach((sy) => {
-    const st = new THREE.Mesh(new THREE.BoxGeometry(0.916, 0.055, 0.616), mats.strap);
-    st.position.set(0, sy, 0);
-    bCargo.add(st);
-  });
-
-  const dringLocalPts = [
-    new THREE.Vector3(0.31, 0.0, 0.318),
-    new THREE.Vector3(-0.31, 0.0, 0.318),
-    new THREE.Vector3(0.0, 0.27, 0.318),
-    new THREE.Vector3(0.0, -0.27, 0.318),
+  // Translucent dark mesh cargo net wrapping the bundle + criss-cross net webbing
+  const netMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, wireframe: true, transparent: true, opacity: 0.72 });
+  bCargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.925, 0.725, 0.620, 6, 5, 4), netMat));
+  // 4 corner net riser straps converging cleanly to the central top gathering ring at Z = +0.92 m
+  const netApexLocal = new THREE.Vector3(0, 0, 0.92);
+  const netCorners = [
+    new THREE.Vector3(0.42, 0.32, 0.28),
+    new THREE.Vector3(-0.42, 0.32, 0.28),
+    new THREE.Vector3(-0.42, -0.32, 0.28),
+    new THREE.Vector3(0.42, -0.32, 0.28),
   ];
-  dringLocalPts.forEach((pt, idx) => {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.012), mats.steel);
-    pad.position.set(pt.x, pt.y, pt.z - 0.012);
-    bCargo.add(pad);
-    const dring = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 10, 20), mats.steel);
-    dring.position.set(pt.x, pt.y, pt.z + 0.006);
-    dring.rotation.y = Math.PI / 2;
-    dring.rotation.z = idx >= 2 ? Math.PI / 2 : 0;
-    bCargo.add(dring);
+  netCorners.forEach((cPt) => {
+    const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 1.0, 10), mats.strap);
+    orientCylinderBetween(riser, cPt, netApexLocal);
+    bCargo.add(riser);
   });
+  const apexRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.008, 10, 24), mats.steel);
+  apexRing.position.copy(netApexLocal);
+  apexRing.rotation.y = Math.PI / 2;
+  bCargo.add(apexRing);
 
-  // 7A. Static Standalone Side Foldable Orange Pyramid Stand on Ground at X = -1.35 m (STAYS ON GROUND!)
-  const sideStand = new THREE.Group();
-  sideStand.position.set(-1.35, 0, 0.42);
-  addSTL(sideStand, 'tripod', mats.orange, [0, 0, 0]);
-  addSTL(sideStand, 'targetRing', mats.targetW, [0, 0, 0.008]);
+  // 7. Side Foldable Orange Pyramid + B10 Optical Ring + B05 Mushroom Stem (FLIES UP WITH FUNNEL & SETS DOWN AT DROP-OFF!)
+  const bTarget = makeBody('folding_orange_target');
+  addSTL(bTarget, 'tripod', mats.orange, [0, 0, 0]);
+  addSTL(bTarget, 'targetRing', mats.targetW, [0, 0, 0.008]);
   const blackRing = new THREE.Mesh(new THREE.RingGeometry(0.036, 0.051, 36), mats.targetB);
   blackRing.position.set(0, 0, 0.015);
-  sideStand.add(blackRing);
-  simRoot.add(sideStand);
-
-  // 7B. Extractable B05 Mushroom Stem (Pulls straight OUT of the orange pyramid stand on lift-off!)
-  const bTarget = makeBody('folding_orange_target');
+  bTarget.add(blackRing);
   addSTL(bTarget, 'stem', mats.stem, [0, 0, 0.175]);
 
   const shackleRing = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0055, 10, 24), mats.steel);
-  shackleRing.position.set(0, 0, -0.105);
+  shackleRing.position.set(0, 0, -0.115);
   shackleRing.rotation.y = Math.PI / 2;
   bTarget.add(shackleRing);
 
-  // 4 Dynamic Taut Yellow Pre-Tensioned Straps (matching MuJoCo <tendon><spatial>, NEVER detach from D-rings!)
-  const strapMeshes = dringLocalPts.map(() => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 1.0, 12), mats.rope);
-    simRoot.add(m);
-    return m;
-  });
+  // ONE SINGLE Dynamic Yellow 3T Main Tether connecting Orange Pyramid Bottom (B05) to Cargo Net Apex Ring!
+  const mainTetherMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.0, 12), mats.rope);
+  simRoot.add(mainTetherMesh);
 
   // Dynamic 30 m Dyneema tether connecting UAV belly to Funnel shackle ferrule
   const ropeMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 1.0, 12), mats.rope);
   simRoot.add(ropeMesh);
 
   // Load manifest + scenarios
-  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=4')).json();
+  const manifest = await (await fetch('./web/media/sim_manifest_b.json?v=5')).json();
   const bodyNames = manifest.bodies;
   const siteNames = manifest.sites;
   const stride = manifest.floats_per_frame;
@@ -399,7 +384,7 @@ export async function initInteractiveSimB() {
         loadingEl.style.display = 'flex';
         loadingEl.textContent = '正在加载 30 m 长绳与 4 涵道微桨物理轨迹...';
       }
-      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=4`);
+      const resp = await fetch(`./${manifest.scenarios[activeScenarioKey].file}?v=5`);
       const buf = await resp.arrayBuffer();
       scenarioCache.set(activeScenarioKey, new Float32Array(buf));
     }
@@ -483,7 +468,7 @@ export async function initInteractiveSimB() {
   const pDringWorld = new THREE.Vector3();
   const tmpPos = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();
-  const shackleLocal = new THREE.Vector3(0, 0, -0.105);
+  const shackleLocal = new THREE.Vector3(0, 0, -0.115);
 
   function applyFrame(t) {
     if (!activeData) return;
@@ -533,12 +518,10 @@ export async function initInteractiveSimB() {
     pFerruleB.copy(pClevis).addScaledVector(ropeDir, 0.056);
     orientCylinderBetween(ferrule, pFerruleA, pFerruleB);
 
-    // Update 4 dynamic pre-tensioned yellow lifting straps between stem shackle & cargo D-rings
+    // Update ONE SINGLE dynamic yellow 3T main tether between Orange Pyramid bottom shackle & Cargo Net apex ring
     pShackleTop.copy(shackleLocal).applyMatrix4(bTarget.matrix);
-    for (let k = 0; k < 4; k++) {
-      pDringWorld.copy(dringLocalPts[k]).applyMatrix4(bCargo.matrix);
-      orientCylinderBetween(strapMeshes[k], pShackleTop, pDringWorld);
-    }
+    pDringWorld.copy(netApexLocal).applyMatrix4(bCargo.matrix);
+    orientCylinderBetween(mainTetherMesh, pShackleTop, pDringWorld);
 
     const metaBase = off0 + bodyNames.length * 7 + siteNames.length * 3;
     const latched = activeData[metaBase] > 0.5;

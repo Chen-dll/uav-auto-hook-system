@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
 import { initInteractiveSim } from './sim_player.js';
-import { initInteractiveSimB } from './sim_player_b.js?v=11';
+import { initInteractiveSimB } from './sim_player_b.js?v=12';
 import { initLatch3DViewer } from './latch_3d_viewer.js?v=8';
 import { initThrusterDemo } from './thruster_demo.js?v=1';
 
@@ -234,18 +234,18 @@ const PARTS_B = {
   B06_Folding_Target_Tripod: {
     id: 'B06_Folding_Target_Tripod',
     group: 'ground',
-    name: 'B06 旁置独立折叠橙色地面锥架（不放货顶·起吊留原地）',
-    shortName: 'B06 旁置独立折叠地面锥架',
+    name: 'B06 旁置折叠橙色锥架 + 兜底货网总成（连架带网起吊）',
+    shortName: 'B06 旁置折叠锥架与货网',
     cadFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.SLDPRT',
     stepFile: 'cad/route_b_funnel/B06_Truss_Tripod_v5.STEP',
     stlFile: 'web/models/B06_Side_Ground_Pyramid_v7.STL?v=1',
     color: '#f97316',
-    desc: '对齐 95%+ 真实重载工况：独立摆放在货物旁 1.5~2 m 地面（不架货顶、完全不挑货箱形状）。3 片 120° 镂空折叠橙色锥翼抗 FC200 下洗气流与 6 级阵风，底配 3 根快踩地钉压脚；顶口带 36° 侧向开口快脱卡座，锁死蘑菇头向上起吊时仅需 ~15 N 即抽离 B05 与旁连 3T 柔性吊带，橙色锥架留在原地零空中死重。',
+    desc: '对齐参考视频与 95%+ 真实重载工况：轻量化 3 片镂空橙色折叠锥架套在 B05 承重杆外侧，独立摆放在货物旁 1.35~2 m 地面，底部由单根 3T 主绳连向旁侧 4 角兜底货网。锁死蘑菇头后连同橙色锥架一起升空拉紧货网（货物全程水平不歪斜），到达落区放下货网与锥架后自动脱钩。',
     specs: [
-      { k: '布置方式', v: '独立置地（货物旁 1.5~2 m），零形状限制' },
-      { k: '起吊抽离', v: '顶口快脱卡槽 ~15 N 抽离，架体留原地' },
-      { k: '抗风结构', v: '3 片大泄风窗镂空折叠锥翼 + 3× L 形地钉' },
-      { k: '承载路径', v: '200 kg 经 B05 → 旁连 3T 柔性吊带 → 兜底货网' },
+      { k: '布置方式', v: '独立置地（货物旁 1.35~2 m），不架货顶' },
+      { k: '承载链路', v: 'B05 → 单根 3T 主绳 → 货网收口总环 → 4 角兜底网' },
+      { k: '抗风结构', v: '3 片大泄风窗镂空折叠锥翼，轻量化随钩升空' },
+      { k: '适用货物', v: '木箱 / 散装砂石桶 / 电力铁塔器材全通用' },
     ],
   },
   B10_Optical_Target_Ring: {

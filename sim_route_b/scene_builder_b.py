@@ -463,83 +463,64 @@ def build_mjcf_xml_route_b(
       </body>
     </body>
 
-    <!-- ==================== 4. STANDALONE SIDE FOLDABLE ORANGE PYRAMID STAND (STAYS ON GROUND!) ==================== -->
-    <body name="side_ground_pyramid" pos="{SIDE_STAND_X_M:.2f} 0 {SIDE_STAND_TOP_Z_M:.3f}" quat="{t_quat}">
+    <!-- ==================== 4. SIDE FOLDABLE ORANGE PYRAMID + B05 STEM (FLIES WITH FUNNEL LIKE VIDEO!) ==================== -->
+    <body name="folding_orange_target" pos="{SIDE_STAND_X_M:.2f} 0 {SIDE_STAND_TOP_Z_M:.3f}" quat="{t_quat}">
+      <freejoint name="stem_free"/>
+      <inertial pos="0 0 -0.10" mass="2.2" diaginertia="0.08 0.08 0.05"/>
       <geom name="b06_side_pyramid_vis" type="mesh" mesh="b06_pyramid" pos="0 0 0" quat="0.707107 0.707107 0 0"
             rgba="0.96 0.45 0.09 1" contype="0" conaffinity="0"/>
       <geom name="b10_side_ring_vis" type="mesh" mesh="b10_ring" pos="0 0 0.008" quat="0.707107 0.707107 0 0"
             rgba="0.96 0.98 1.00 1" contype="0" conaffinity="0"/>
       <geom name="b10_side_ring_blk" type="cylinder" size="0.052 0.004" pos="0 0 0.011"
             rgba="0.08 0.11 0.16 1" contype="0" conaffinity="0"/>
-    </body>
-
-    <!-- ==================== 5. EXTRACTABLE B05 MUSHROOM STEM (PULLS STRAIGHT OUT OF SIDE STAND!) ==================== -->
-    <body name="folding_orange_target" pos="{SIDE_STAND_X_M:.2f} 0 {SIDE_STAND_TOP_Z_M:.3f}" quat="{t_quat}">
-      <freejoint name="stem_free"/>
-      <inertial pos="0 0 0.04" mass="2.5" diaginertia="0.045 0.045 0.025"/>
+      <!-- Ground contact proxy feet so the pyramid sits upright on the grass before lift-off and after drop-off! -->
+      <geom name="pyramid_foot_0" type="sphere" group="3" size="0.024" pos="0.22 0.127 -0.396" rgba="0.9 0.4 0.1 0" friction="0.9 0.01 0.001" contype="1" conaffinity="1"/>
+      <geom name="pyramid_foot_1" type="sphere" group="3" size="0.024" pos="-0.22 0.127 -0.396" rgba="0.9 0.4 0.1 0" friction="0.9 0.01 0.001" contype="1" conaffinity="1"/>
+      <geom name="pyramid_foot_2" type="sphere" group="3" size="0.024" pos="0.0 -0.255 -0.396" rgba="0.9 0.4 0.1 0" friction="0.9 0.01 0.001" contype="1" conaffinity="1"/>
       <geom name="b05_stem_vis" type="mesh" mesh="b05_stem" pos="0 0 0.175" quat="0.707107 0.707107 0 0"
-            rgba="0.94 0.78 0.18 1" mass="0.01" contype="0" conaffinity="0"/>
+            rgba="0.94 0.78 0.18 1" contype="0" conaffinity="0"/>
       <geom name="b05_stem_neck" type="capsule" group="3" fromto="0 0 -0.10 0 0 0.17" size="0.011"
-            rgba="0.78 0.82 0.86 0" mass="0.01" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.02 1"/>
+            rgba="0.78 0.82 0.86 0" contype="4" conaffinity="2" friction="0.08 0.002 0.0005" solref="0.02 1"/>
       <geom name="b05_mushroom_head" type="sphere" group="3" size="0.0155" pos="0 0 0.192"
-            rgba="0.96 0.84 0.16 0" mass="0.01" contype="4" conaffinity="2" friction="0.06 0.002 0.0005" solref="0.02 1"/>
+            rgba="0.96 0.84 0.16 0" contype="4" conaffinity="2" friction="0.06 0.002 0.0005" solref="0.02 1"/>
       <site name="target_latch_neck" pos="0 0 0.175" size="0.014" rgba="0.98 0.25 0.15 0.9"/>
-      <site name="stem_shackle_site" pos="0 0 -0.105" size="0.014" rgba="0.95 0.80 0.14 0.9"/>
+      <site name="stem_shackle_site" pos="0 0 -0.115" size="0.014" rgba="0.95 0.80 0.14 0.9"/>
     </body>
 
-    <!-- ==================== 6. CARGO WITH CROSS-CRADLE HARNESS (BESIDE STAND AT X = 0) ==================== -->
+    <!-- ==================== 5. CARGO WRAPPED IN 4-CORNER LIFTING NET + SINGLE TOP APEX RING ==================== -->
     <body name="cargo_load" pos="0 0 {0.5 * CARGO_HEIGHT_M:.3f}">
       <freejoint name="cargo_free"/>
       <geom name="cargo_crate_geom" type="box" size="{CARGO_HALF_X:.3f} {CARGO_HALF_Y:.3f} {0.5 * CARGO_HEIGHT_M:.3f}"
-            rgba="0.62 0.46 0.29 1" mass="{cargo_mass_kg:.2f}" friction="0.85 0.01 0.001" contype="1" conaffinity="1"/>
-      <geom name="cargo_strap_xl" type="box" size="0.028 {CARGO_HALF_Y + 0.006:.3f} {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
-            pos="-0.31 0 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
-      <geom name="cargo_strap_xr" type="box" size="0.028 {CARGO_HALF_Y + 0.006:.3f} {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
-            pos="0.31 0 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
-      <geom name="cargo_strap_yf" type="box" size="{CARGO_HALF_X + 0.006:.3f} 0.028 {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
-            pos="0 -0.27 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
-      <geom name="cargo_strap_yb" type="box" size="{CARGO_HALF_X + 0.006:.3f} 0.028 {0.5 * CARGO_HEIGHT_M + 0.006:.3f}"
-            pos="0 0.27 0" rgba="0.18 0.20 0.24 1" mass="0.2" contype="0" conaffinity="0"/>
-      <geom name="cargo_dring_0" type="cylinder" size="0.024 0.008" pos="0.31 0 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
-      <geom name="cargo_dring_1" type="cylinder" size="0.024 0.008" pos="-0.31 0 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
-      <geom name="cargo_dring_2" type="cylinder" size="0.024 0.008" pos="0 0.27 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
-      <geom name="cargo_dring_3" type="cylinder" size="0.024 0.008" pos="0 -0.27 0.308" rgba="0.78 0.82 0.86 1" contype="0" conaffinity="0"/>
-      <site name="cargo_dring_site_0" pos="0.31 0 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
-      <site name="cargo_dring_site_1" pos="-0.31 0 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
-      <site name="cargo_dring_site_2" pos="0 0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
-      <site name="cargo_dring_site_3" pos="0 -0.27 0.316" size="0.012" rgba="0.80 0.84 0.88 1"/>
+            rgba="0.58 0.44 0.28 1" mass="{cargo_mass_kg:.2f}" friction="0.85 0.01 0.001" contype="1" conaffinity="1"/>
+      <!-- Dark mesh cargo net wrapping the bundle -->
+      <geom name="cargo_net_wrap" type="box" size="{CARGO_HALF_X + 0.012:.3f} {CARGO_HALF_Y + 0.012:.3f} {0.5 * CARGO_HEIGHT_M + 0.010:.3f}"
+            rgba="0.12 0.16 0.22 0.45" mass="0.8" contype="0" conaffinity="0"/>
+      <!-- 4 corner net riser straps converging cleanly to the central top gathering ring (Z = +0.92 m above cargo center!) -->
+      <geom name="net_riser_0" type="capsule" fromto="0.42 0.32 0.28 0 0 0.92" size="0.008" rgba="0.16 0.20 0.26 1" contype="0" conaffinity="0"/>
+      <geom name="net_riser_1" type="capsule" fromto="-0.42 0.32 0.28 0 0 0.92" size="0.008" rgba="0.16 0.20 0.26 1" contype="0" conaffinity="0"/>
+      <geom name="net_riser_2" type="capsule" fromto="-0.42 -0.32 0.28 0 0 0.92" size="0.008" rgba="0.16 0.20 0.26 1" contype="0" conaffinity="0"/>
+      <geom name="net_riser_3" type="capsule" fromto="0.42 -0.32 0.28 0 0 0.92" size="0.008" rgba="0.16 0.20 0.26 1" contype="0" conaffinity="0"/>
+      <geom name="net_apex_ring_vis" type="cylinder" size="0.032 0.009" pos="0 0 0.92" rgba="0.82 0.85 0.88 1" contype="0" conaffinity="0"/>
+      <site name="cargo_net_apex_site" pos="0 0 0.92" size="0.018" rgba="0.95 0.80 0.14 0.9"/>
       <camera name="cam_cargo_harness" mode="track" pos="0.85 -1.15 0.78" xyaxes="0.80 0.60 0 -0.22 0.29 0.93" fovy="44"/>
       <camera name="cam_mission_wide" mode="track" pos="0.0 -7.2 2.8" xyaxes="1 0 0 0 0.28 0.96" fovy="46"/>
     </body>
 
     <camera name="cam_wide" pos="5.5 -14.8 4.8" xyaxes="1 0 0 0 0.18 0.98" fovy="46"/>
-    <camera name="cam_dock" pos="-0.65 -2.65 1.38" xyaxes="1 0 0 0 0.08 0.997" fovy="44"/>
+    <camera name="cam_dock" pos="-0.65 -3.45 1.55" xyaxes="1 0 0 0 0.08 0.997" fovy="46"/>
   </worldbody>
 
   <tendon>
-    <spatial name="sling_strap_px" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
+    <!-- ONE SINGLE MAIN 3T TETHER ROPE from bottom of orange pyramid (B05) to top gathering ring of the cargo net! -->
+    <spatial name="main_net_tether" width="0.012" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.68" stiffness="16000" damping="320">
       <site site="stem_shackle_site"/>
-      <site site="cargo_dring_site_0"/>
-    </spatial>
-    <spatial name="sling_strap_nx" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
-      <site site="stem_shackle_site"/>
-      <site site="cargo_dring_site_1"/>
-    </spatial>
-    <spatial name="sling_strap_py" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
-      <site site="stem_shackle_site"/>
-      <site site="cargo_dring_site_2"/>
-    </spatial>
-    <spatial name="sling_strap_ny" width="0.009" rgba="0.95 0.80 0.14 1" limited="true" range="0 1.72" stiffness="12000" damping="260">
-      <site site="stem_shackle_site"/>
-      <site site="cargo_dring_site_3"/>
+      <site site="cargo_net_apex_site"/>
     </spatial>
   </tendon>
 
   <equality>
     <connect name="auto_latch_lock" site1="funnel_latch_center" site2="target_latch_neck"
              active="false" solref="0.025 1" solimp="0.92 0.98 0.002"/>
-    <weld name="stand_hold_weld" body1="folding_orange_target" body2="side_ground_pyramid"
-          active="true" solref="0.025 1" solimp="0.90 0.96 0.002"/>
   </equality>
 
   <actuator>

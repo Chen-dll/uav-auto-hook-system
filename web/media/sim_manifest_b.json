@@ -22,10 +22,10 @@
     "0. 30m长绳进场摆动",
     "1. 6S单向涵道对中旁置锥架",
     "2. 垂直下放套入漏斗",
-    "3. 抽离锥架 + 微提30cm验锁",
-    "4. 验锁通过 · 拉紧吊网起吊",
+    "3. 锁死连锥架升空 + 微提30cm验锁",
+    "4. 验锁通过 · 单主绳拉起兜底货网",
     "5. 消摆巡航 +12m",
-    "6. 卸货区精准缓降",
+    "6. 卸货区缓降放稳货网与锥架",
     "7. 延时脱钩升空撤离"
   ],
   "scenarios": {
@@ -37,18 +37,18 @@
         "1": 0.75,
         "2": 6.15,
         "3": 7.4,
-        "4": 10.55,
-        "5": 12.75,
-        "6": 24.0,
-        "7": 27.35
+        "4": 12.95,
+        "5": 15.15,
+        "6": 26.75,
+        "7": 29.55
       },
       "metrics": {
-        "latch_time_s": 7.37,
-        "latch_radial_err_mm": 0.9,
+        "latch_time_s": 7.36,
+        "latch_radial_err_mm": 5.2,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 342.5,
+        "proof_lift_delta_mm": 227.7,
         "max_target_tilt_all_deg": 0.0,
-        "dropoff_err_mm": 285.0
+        "dropoff_err_mm": 74.2
       }
     },
     "m3": {
@@ -58,19 +58,19 @@
         "0": 0.0,
         "1": 0.75,
         "2": 6.3,
-        "3": 7.55,
-        "4": 10.6,
-        "5": 12.8,
-        "6": 23.95,
+        "3": 7.5,
+        "4": 11.25,
+        "5": 13.45,
+        "6": 24.45,
         "7": 27.3
       },
       "metrics": {
-        "latch_time_s": 7.51,
-        "latch_radial_err_mm": 3.7,
+        "latch_time_s": 7.5,
+        "latch_radial_err_mm": 5.0,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 279.7,
+        "proof_lift_delta_mm": 236.0,
         "max_target_tilt_all_deg": 0.0,
-        "dropoff_err_mm": 346.7
+        "dropoff_err_mm": 288.6
       }
     },
     "b1": {
@@ -80,19 +80,19 @@
         "0": 0.0,
         "1": 1.55,
         "2": 8.2,
-        "3": 9.5,
-        "4": 12.7,
-        "5": 14.9,
-        "6": 26.15,
-        "7": 29.5
+        "3": 9.45,
+        "4": 15.75,
+        "5": 17.95,
+        "6": 29.85,
+        "7": 32.7
       },
       "metrics": {
-        "latch_time_s": 9.47,
-        "latch_radial_err_mm": 38.5,
+        "latch_time_s": 9.44,
+        "latch_radial_err_mm": 21.7,
         "proof_lift_passed": true,
-        "proof_lift_delta_mm": 336.8,
+        "proof_lift_delta_mm": 234.3,
         "max_target_tilt_all_deg": 0.0,
-        "dropoff_err_mm": 399.2
+        "dropoff_err_mm": 94.9
       }
     }
   }
